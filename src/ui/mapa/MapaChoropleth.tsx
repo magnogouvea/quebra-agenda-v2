@@ -42,7 +42,7 @@ export function MapaChoropleth({ dados }: { dados: Record<string, UfDado | undef
   const caixaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetch("/geo/br-uf.min.geojson")
+    fetch(`${import.meta.env.BASE_URL}geo/br-uf.min.geojson`)
       .then((r) => r.json())
       .then((g: Geo) => {
         for (const f of g.features) NOME_UF[f.properties.sigla] = f.properties.name;
