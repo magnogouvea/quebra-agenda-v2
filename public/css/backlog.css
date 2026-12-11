@@ -1,0 +1,478 @@
+/* =========================================================
+   Páginas no topo (Painel / Backlog) e página BACKLOG
+   (arquivo separado: não mexe no quebra.css)
+   ========================================================= */
+
+/* Links das páginas no topo: ficam no base.css (valem para todas as páginas). */
+
+/* ---------- Cartões ----------
+   Dois quadros de leitura (status | equipes), divididos por filetes,
+   como a leitura do dia no Painel. */
+.bk-cartoes {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: 0.75rem;
+}
+.bk-cartoes .kpis-grade {
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 0;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+.bk-cartoes .kpis-grade > .kpi {
+  margin: -1px 0 0 -1px;
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  border-left: 1px solid var(--border-color);
+  border-radius: 0;
+}
+@media (max-width: 1199px) {
+  .bk-cartoes {
+    grid-template-columns: 1fr;
+  }
+}
+.bk-cartoes .kpi.bk-kpi-ativo {
+  background: var(--bg-secondary);
+  box-shadow: inset 0 -3px 0 var(--cor);
+}
+.bk-kpi-ativo .kpi-label {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ---------- Filtros ---------- */
+.bk-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.4rem;
+}
+.bk-grupo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bk-rotulo {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.bk-busca {
+  flex: 1 1 22rem;
+  justify-content: flex-end;
+}
+.bk-busca input {
+  max-width: 26rem;
+}
+.bk-filtros {
+  padding-top: 0.75rem;
+}
+
+/* ---------- Tabela ---------- */
+.tabela-backlog td {
+  vertical-align: middle;
+}
+.tabela-backlog .bk-end {
+  min-width: 10rem;
+  max-width: 16rem;
+  white-space: normal;
+  font-size: 0.82rem;
+}
+.tabela-backlog .bk-col-obs {
+  min-width: 14rem;
+}
+.bk-concluida td {
+  color: var(--text-secondary);
+}
+.bk-reinc {
+  display: inline-block;
+  min-width: 0;
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  font-stretch: 100%;
+}
+
+/* "Há X dias" */
+.bk-dias {
+  display: inline-block;
+  min-width: 2.4rem;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.95rem;
+  font-stretch: var(--largura-condensada);
+  font-weight: 700;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+.bk-dias.dias-ok {
+  color: var(--text-primary);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border-color);
+}
+.bk-dias.dias-atencao {
+  color: #fff;
+  background: var(--faixa-alerta);
+}
+.bk-dias.dias-critico {
+  color: #fff;
+  background: var(--faixa-critico);
+}
+.bk-dias.dias-fim {
+  color: #fff;
+  background: var(--editor);
+}
+
+/* Pílulas das equipes (como os sistemas do painel de atividades) */
+.pilulas-equipe {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0.2rem;
+}
+.pilula-equipe {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+.pilula-equipe input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pilula-equipe:hover {
+  border-color: var(--cor);
+  color: var(--text-primary);
+}
+.pilula-equipe::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid var(--cor);
+  border-radius: 1px;
+}
+.pilula-equipe:has(input:checked) {
+  color: #fff;
+  background: var(--cor);
+  border-color: var(--cor);
+}
+.pilula-equipe:has(input:checked)::before {
+  background: #fff;
+  border-color: #fff;
+}
+.pilula-equipe:has(input:focus-visible) {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+.pilula-equipe.so-leitura,
+.pilula-equipe.so-leitura input {
+  cursor: default;
+}
+.pilula-equipe.so-leitura:not(:has(input:checked)) {
+  display: none; /* em somente leitura mostra só as equipes marcadas */
+}
+.bk-manual {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* Status do backlog */
+.bk-status-grupo {
+  display: inline-grid;
+  grid-template-columns: repeat(2, auto);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.bk-status-op {
+  position: relative;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bk-status-op {
+  margin: 0 -1px -1px 0;
+  border-right: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  text-align: center;
+}
+.bk-status-op input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.bk-status-op:has(input:checked) {
+  color: #fff;
+  background: var(--cor);
+}
+.bk-status-op:hover {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+.bk-status-op:has(input:focus-visible) {
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}
+.bk-status-badge {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--cor);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+/* Observação */
+.bk-obs {
+  min-height: 2rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  /* cresce com o texto (sem rolagem e sem a alça de puxar) */
+  field-sizing: content;
+  resize: none;
+  overflow: hidden;
+}
+.bk-obs-texto {
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+}
+
+@media print {
+  .bk-filtros,
+  #bk-exportar,
+  .nav-paginas {
+    display: none !important;
+  }
+}
+
+/* nomes compridos das equipes (CANCELAMENTO, IMPLANTAÇÃO) cabem no cartão */
+#bk-kpis-equipes .kpi-label {
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tabela-backlog .bk-parceiro {
+  max-width: 13rem;
+  font-size: 0.8rem;
+  white-space: normal;
+}
+
+/* Código de baixa: número em destaque + descrição (quebra de linha sem partir a borda) */
+.tabela-backlog .bk-col-cod {
+  min-width: 9.5rem;
+  max-width: 15rem;
+}
+.bk-cod {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  padding: 0.15rem 0 0.15rem 0.5rem;
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+  border-left: 3px solid var(--faixa-critico);
+  border-radius: 0;
+}
+.bk-cod-num {
+  font-size: 1rem;
+  font-stretch: var(--largura-condensada);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--faixa-critico);
+}
+.bk-cod-txt {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+.tabela-backlog .bk-tos {
+  min-width: 11rem;
+  max-width: 14rem;
+  font-size: 0.78rem;
+  white-space: normal;
+}
+
+/* Quebra que voltou para a agenda / revertida */
+.bk-volta {
+  display: inline-block;
+  margin-top: 0.2rem;
+  padding: 0.05rem 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+.bk-volta-aberta {
+  background: var(--cinza-selo);
+}
+.bk-volta-quebrou {
+  background: var(--faixa-critico);
+}
+.bk-volta-revertida {
+  background: var(--faixa-atencao);
+}
+
+/* Filtro de data da quebra */
+.bk-datas input[type="date"] {
+  width: auto;
+  min-width: 9rem;
+}
+
+/* Código de baixa clicável (filtra por ele) */
+button.bk-cod {
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+button.bk-cod:hover,
+button.bk-cod.ativo {
+  background: color-mix(in srgb, var(--faixa-critico) 8%, transparent);
+}
+button.bk-cod.ativo {
+  box-shadow: inset 0 -2px 0 var(--faixa-critico);
+}
+.bk-cod-icone {
+  margin-left: 0.2rem;
+  font-size: 0.6rem;
+  opacity: 0;
+}
+button.bk-cod:hover .bk-cod-icone,
+button.bk-cod.ativo .bk-cod-icone {
+  opacity: 0.8;
+}
+.bk-menu-codigo {
+  min-width: 22rem;
+}
+.bk-opcoes-codigo {
+  max-height: 20rem;
+  overflow: auto;
+}
+.bk-opcao-codigo {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0.15rem 0 0.15rem 1.6rem;
+  font-size: 0.8rem;
+}
+
+/* Linha alterada agora que saiu dos filtros: continua na tela, apagada */
+.bk-fora-filtro td {
+  opacity: 0.55;
+  background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--fibra-ardosia) 8%, transparent) 10px 20px);
+}
+.bk-tag-fora {
+  display: inline-block;
+  margin-top: 0.2rem;
+  padding: 0.02rem 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border: 1px dashed var(--linha-forte);
+  border-radius: var(--radius-sm);
+}
+.bk-opcao-codigo .form-check-label {
+  flex: 1;
+  text-align: left;
+}
+
+#bk-limpar-filtros {
+  white-space: nowrap;
+}
+
+/* ---------- v6.7 · Modo ADM e troca de equipe com validação ---------- */
+.btn-acesso.acesso-adm {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--fibra-violeta, #7a3fb0);
+  --bs-btn-border-color: var(--fibra-violeta, #7a3fb0);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--fibra-violeta, #7a3fb0);
+  --bs-btn-hover-border-color: var(--fibra-violeta, #7a3fb0);
+}
+.bk-aviso-pedidos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.55rem 0.9rem;
+  background: color-mix(in srgb, var(--fibra-violeta, #7a3fb0) 9%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--fibra-violeta, #7a3fb0) 35%, var(--border-color));
+  border-left: 4px solid var(--fibra-violeta, #7a3fb0);
+  border-radius: var(--radius-lg);
+}
+.bk-pedir {
+  padding: 0.1rem 0.45rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+.bk-pedido {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  max-width: 21rem;
+  margin-top: 0.35rem;
+  padding: 0.35rem 0.5rem;
+  background: color-mix(in srgb, var(--fibra-violeta, #7a3fb0) 8%, var(--bg-card));
+  border-left: 3px solid var(--fibra-violeta, #7a3fb0);
+  border-radius: var(--radius);
+}
+.bk-pedido-selo {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--fibra-violeta, #7a3fb0);
+}
+.bk-pedido-motivo {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  white-space: normal;
+}
+.bk-pedido-botoes {
+  display: flex;
+  gap: 0.3rem;
+}
+.bk-pedido-botoes .btn {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.7rem;
+}
+.bk-pedido-cancelar {
+  font-size: 0.7rem;
+}
+#pedido-equipes .pilula-equipe {
+  font-size: 0.75rem;
+}
+
+/* Filtros de UF, Cidade, U.N e Subcluster */
+.bk-filtro-local {
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.bk-menu-local {
+  min-width: 16rem;
+}

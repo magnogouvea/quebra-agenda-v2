@@ -1,0 +1,223 @@
+/* =========================================================
+   tema.css — TODAS as cores, espaçamentos, raios e fontes do painel.
+   Para mudar uma cor, mude aqui (vale para Painel, Backlog e Dashboard).
+
+   v6.4 · visual "código de cores da fibra":
+   - As cores de status e de série seguem o código de cores da fibra óptica
+     (azul, laranja, verde, violeta, rosa, ardósia...), a linguagem do campo.
+   - O vermelho da marca Claro fica só no filete do topo e no logo.
+     O vermelho de QUEBRA / CRÍTICO é o único outro vermelho da tela.
+   - Uma fonte só (Roboto variável, em vendor/fonts): condensada para números
+     e títulos, normal para o texto.
+
+   - :root = tema claro; [data-bs-theme="dark"] = tema escuro.
+   - O tema é trocado pelo botão da lua/sol (js/theme.js).
+   - No fim de cada bloco, as variáveis do Bootstrap (--bs-*) apontam para as
+     nossas: tabelas, formulários, modais etc. já saem com as cores certas.
+   Carregar DEPOIS do bootstrap.min.css e ANTES dos outros CSS.
+   ========================================================= */
+
+/* Fonte embutida (funciona sem internet). Licença: vendor/fonts/OFL.txt */
+@font-face {
+  font-family: "Roboto Painel";
+  src: url("../vendor/fonts/Roboto-Variavel.woff") format("woff");
+  font-weight: 100 900;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-bs-theme="light"] {
+  /* ---------- Marca ---------- */
+  --marca: #da291c; /* vermelho Claro: só filete do topo e logo */
+  --primary: #1b2228; /* ação principal = tinta (o vermelho fica para quebra) */
+  --primary-dark: #000000;
+  --primary-rgb: 27, 34, 40;
+  --azul-noite: #1b2228; /* nome antigo: botões ativos */
+
+  /* ---------- Código de cores da fibra ---------- */
+  --fibra-azul: #1c5fb8;
+  --fibra-laranja: #e07800;
+  --fibra-verde: #1e8c45;
+  --fibra-verde-escuro: #146b35;
+  --fibra-marrom: #8a5a2b;
+  --fibra-ardosia: #66737c;
+  --fibra-vermelho: #c8281e;
+  --fibra-amarelo: #d9a400;
+  --fibra-violeta: #7a3fb0;
+  --fibra-rosa: #d14d8a;
+  --fibra-agua: #158f94;
+
+  /* ---------- Faixas de QB% e cores de estado ---------- */
+  --faixa-ok: var(--fibra-verde);
+  --faixa-atencao: var(--fibra-azul);
+  --faixa-alerta: var(--fibra-laranja);
+  --faixa-critico: var(--fibra-vermelho);
+  --faixa-vazio: #9aa3a8; /* QB% sem concluídas */
+  --success: var(--fibra-verde);
+  --success-dark: var(--fibra-verde-escuro);
+  --warning: var(--fibra-laranja);
+  --warning-dark: #b86200;
+  --danger: var(--fibra-vermelho);
+  --danger-dark: #a11f17;
+  --info: var(--fibra-azul);
+  --editor: var(--fibra-verde-escuro); /* botão "Modo edição" */
+  --pasta-ok: #2fae5c; /* bolinha da pasta conectada */
+  --cinza-selo: var(--fibra-ardosia); /* selos neutros (ex.: VOLTOU P/ AGENDA) */
+
+  /* ---------- Dashboard (gráficos e cartões) ---------- */
+  --db-produtivo: var(--fibra-verde);
+  --db-improdutivo: var(--fibra-vermelho);
+  --db-meta: var(--fibra-laranja); /* tracejado da meta */
+  --db-neutro: var(--fibra-azul); /* medidas sem "bom/ruim" */
+  --db-tecnicos: var(--fibra-agua);
+  --db-credenciada: var(--fibra-violeta);
+
+  /* ---------- Superfícies e texto ---------- */
+  --bg-primary: #e9ecec; /* fundo da página: cinza-cabo */
+  --bg-secondary: #f3f5f5; /* linhas alternadas, hover, cabeçalhos */
+  --bg-card: #ffffff; /* quadros */
+  --text-primary: #1b2228; /* tinta */
+  --text-secondary: #56626b;
+  --border-color: #d3d9dc; /* filete fino */
+  --linha-forte: #aab3b8; /* filete que separa grupos */
+  --table-header-bg: var(--bg-card);
+  --table-header-color: var(--text-secondary);
+  --table-row-hover: #f0f3f3;
+  --tabela-painel-titulo-bg: var(--bg-card);
+  --tabela-painel-titulo-cor: var(--text-secondary);
+  --painel-titulo-bg: transparent;
+  --segmento-ativo-bg: var(--primary);
+  --botao-ativo-bg: var(--primary);
+  --card-header-bg: transparent;
+  --modal-header-bg: var(--bg-card);
+  --check-bg: #ffffff;
+  --check-borda: #8d979d;
+  --scroll-trilho: transparent;
+  --scroll-barra: #b9c1c5;
+  --scroll-barra-hover: #8d979d;
+  --foco: #1c5fb8;
+
+  /* ---------- Espaçamento ---------- */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.25rem;
+
+  /* ---------- Raios e sombras (quase nada: o desenho é feito de filetes) ---------- */
+  --radius: 4px; /* botões, campos, selos retangulares */
+  --radius-lg: 6px; /* quadros */
+  --radius-sm: 3px;
+  --shadow-sm: none;
+  --shadow-md: 0 2px 6px rgba(27, 34, 40, 0.12); /* só em menus e janelas */
+  --shadow-lg: 0 8px 24px rgba(27, 34, 40, 0.18);
+  --sombra-suave: none;
+
+  /* ---------- Fonte ---------- */
+  --fonte: "Roboto Painel", "Segoe UI", Roboto, Arial, sans-serif;
+  --largura-condensada: 78%; /* números e títulos */
+  /* Para testar a San Francisco (Apple): abra a página com ?fonte=apple (veja [data-fonte="apple"] no fim) */
+
+  /* ---------- Bootstrap 5.3 usando as cores acima ---------- */
+  --bs-body-font-family: var(--fonte);
+  --bs-body-font-size: 0.9375rem;
+  --bs-body-bg: var(--bg-primary);
+  --bs-body-color: var(--text-primary);
+  --bs-emphasis-color: var(--text-primary);
+  --bs-secondary-color: var(--text-secondary); /* .text-muted */
+  --bs-secondary-bg: var(--bg-secondary);
+  --bs-tertiary-bg: var(--bg-secondary);
+  --bs-border-color: var(--border-color);
+  --bs-border-radius: var(--radius);
+  --bs-border-radius-sm: var(--radius-sm);
+  --bs-border-radius-lg: var(--radius-lg);
+  --bs-border-radius-pill: 999px;
+  --bs-primary: var(--primary);
+  --bs-primary-rgb: var(--primary-rgb);
+  --bs-link-color: var(--fibra-azul);
+  --bs-link-color-rgb: 28, 95, 184;
+  --bs-link-hover-color: #134a91;
+  --bs-focus-ring-color: rgba(28, 95, 184, 0.25);
+}
+
+[data-bs-theme="dark"] {
+  --primary: #e6eaec;
+  --primary-dark: #ffffff;
+  --primary-rgb: 230, 234, 236;
+  --azul-noite: #e6eaec;
+
+  /* fibras um pouco mais claras para ler no escuro */
+  --fibra-azul: #5b93e0;
+  --fibra-laranja: #f2963a;
+  --fibra-verde: #45b56b;
+  --fibra-verde-escuro: #2f9a55;
+  --fibra-ardosia: #93a0a8;
+  --fibra-vermelho: #ef5b4f;
+  --fibra-amarelo: #e8c23a;
+  --fibra-violeta: #a77ad8;
+  --fibra-rosa: #e57aaa;
+  --fibra-agua: #3cbcc1;
+  --faixa-vazio: #6f7a80;
+  --pasta-ok: #45b56b;
+
+  --bg-primary: #14191d;
+  --bg-secondary: #1c2328;
+  --bg-card: #1f272c;
+  --text-primary: #e6eaec;
+  --text-secondary: #9aa6ad;
+  --border-color: #323d44;
+  --linha-forte: #4a575f;
+  --table-row-hover: #263036;
+  --check-bg: #1f272c;
+  --check-borda: #6f7a80;
+  --scroll-barra: #3c484f;
+  --scroll-barra-hover: #55636b;
+  --foco: #5b93e0;
+
+  --bs-body-bg: var(--bg-primary);
+  --bs-body-color: var(--text-primary);
+  --bs-emphasis-color: var(--text-primary);
+  --bs-secondary-color: var(--text-secondary);
+  --bs-secondary-bg: var(--bg-secondary);
+  --bs-tertiary-bg: var(--bg-secondary);
+  --bs-border-color: var(--border-color);
+  --bs-primary: var(--primary);
+  --bs-primary-rgb: var(--primary-rgb);
+  --bs-link-color: var(--fibra-azul);
+  --bs-link-color-rgb: 91, 147, 224;
+  --bs-link-hover-color: #8db4ea;
+}
+
+/* Impressão / PDF: sempre com as cores do tema claro, fundo branco */
+@media print {
+  :root,
+  [data-bs-theme="dark"] {
+    --primary: #1b2228;
+    --fibra-azul: #1c5fb8;
+    --fibra-laranja: #e07800;
+    --fibra-verde: #1e8c45;
+    --fibra-vermelho: #c8281e;
+    --fibra-ardosia: #66737c;
+    --bg-primary: #fff;
+    --bg-secondary: #f3f5f5;
+    --bg-card: #fff;
+    --text-primary: #1b2228;
+    --text-secondary: #56626b;
+    --border-color: #c9d0d4;
+    --linha-forte: #aab3b8;
+    --bs-body-bg: #fff;
+    --bs-body-color: #1b2228;
+  }
+}
+
+/* ---------- Teste: fonte San Francisco (Apple) ----------
+   Ligada com ?fonte=apple no endereço da página (desliga com ?fonte=padrao).
+   A SF é do sistema da Apple: aparece no Mac, iPhone e iPad. A licença não deixa
+   embutir o arquivo, então no Windows cai na Segoe UI. Ela não tem versão
+   condensada, por isso números e títulos ficam na largura normal. */
+[data-fonte="apple"] {
+  --fonte: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  --largura-condensada: 100%;
+}

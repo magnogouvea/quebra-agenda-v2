@@ -45,45 +45,65 @@ export function ArquivoBrutoPanel({ versao }: { versao: number }) {
   }
 
   return (
-    <section className="secao">
-      <div className="secao-titulo">
-        <h2>Arquivo bruto do TOA</h2>
-        <span className="nota">tudo que vem do TOA, guardado inteiro (todas as colunas e linhas) — à parte do que o painel mostra</span>
+    <div className="row g-3 mb-4">
+      <div className="col-12">
+        <div className="card">
+          <div className="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 className="h6 mb-0">
+              <i className="fas fa-box-archive me-2" aria-hidden="true"></i>Arquivo bruto do TOA
+            </h2>
+            <small className="text-muted fw-normal">
+              tudo que vem do TOA, guardado inteiro (todas as colunas e linhas) — à parte do que o painel mostra
+            </small>
+          </div>
+          <div className="card-body">
+            {erro ? (
+              <div className="alert alert-danger py-2" role="alert">
+                {erro}
+              </div>
+            ) : null}
+            {!itens.length ? (
+              <p className="text-muted mb-0">Nenhum arquivo bruto guardado ainda. Importe uma extração do TOA para arquivar.</p>
+            ) : (
+              <div className="table-responsive">
+                <table className="table table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Arquivo</th>
+                      <th>Gerado em</th>
+                      <th>Importado</th>
+                      <th className="text-end">Linhas</th>
+                      <th className="text-end">Colunas</th>
+                      <th className="text-end">Tamanho</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {itens.map((m) => (
+                      <tr key={m.id}>
+                        <td className="fw-semibold">{m.nome}</td>
+                        <td>{dataHora(m.modificadoEm)}</td>
+                        <td>{dataHora(m.importadoEm)}</td>
+                        <td className="text-end">{fmtNum(m.linhas)}</td>
+                        <td className="text-end">{fmtNum(m.colunas)}</td>
+                        <td className="text-end">{tamanho(m.tamanho)}</td>
+                        <td className="text-end text-nowrap">
+                          <button className="btn btn-sm btn-outline-primary me-1" onClick={() => baixar(m)}>
+                            <i className="fas fa-download me-1"></i>Baixar
+                          </button>
+                          <button className="btn btn-sm btn-outline-danger" onClick={() => remover(m)}>
+                            <i className="fas fa-trash me-1"></i>Remover
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
-      {erro ? <div className="erro">{erro}</div> : null}
-      {!itens.length ? (
-        <p className="vazio-bruto">Nenhum arquivo bruto guardado ainda. Importe uma extração do TOA para arquivar.</p>
-      ) : (
-        <table className="tabela-bruto">
-          <thead>
-            <tr>
-              <th>Arquivo</th>
-              <th>Gerado em</th>
-              <th>Importado</th>
-              <th>Linhas</th>
-              <th>Colunas</th>
-              <th>Tamanho</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {itens.map((m) => (
-              <tr key={m.id}>
-                <td className="tb-nome">{m.nome}</td>
-                <td>{dataHora(m.modificadoEm)}</td>
-                <td>{dataHora(m.importadoEm)}</td>
-                <td className="tb-num">{fmtNum(m.linhas)}</td>
-                <td className="tb-num">{fmtNum(m.colunas)}</td>
-                <td className="tb-num">{tamanho(m.tamanho)}</td>
-                <td className="tb-acoes">
-                  <button className="mini" onClick={() => baixar(m)}>Baixar</button>
-                  <button className="mini mini-del" onClick={() => remover(m)}>Remover</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </section>
+    </div>
   );
 }

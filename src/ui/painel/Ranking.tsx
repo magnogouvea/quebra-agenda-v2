@@ -1,100 +1,119 @@
 import { useMemo, useState } from "react";
-import { fmtNum, fmtPct } from "../domain";
+import { corFaixa, fmtNum, fmtPct } from "../../core/utils.js";
+import { CONFIG } from "../domain";
 import { QuebraService as QS } from "../domain";
-import type { Atividade, Grupo } from "../types";
+import type { Atividade } from "../types";
 
-const DIMS: { id: keyof Atividade; rotulo: string; vazio: string }[] = [
-  { id: "subcluster", rotulo: "Subcluster", vazio: "(sem subcluster)" },
-  { id: "cid", rotulo: "Cidade", vazio: "(sem cidade)" },
-  { id: "un", rotulo: "U.N", vazio: "(sem U.N)" },
-  { id: "canal", rotulo: "Canal", vazio: "(sem canal)" },
-];
-
-function corQb(qb: number | null) {
-  const f = QS.faixa(qb);
-  return f ? f.cor : "#cbd3dc";
+function LegendaFaixas() {
+  return (
+    <div className="legenda-faixas" data-legenda="">
+      {(CONFIG.faixas || [])
+        .slice()
+        .reverse()
+        .map((f: any) => (
+          <span key={f.chave}>
+            <i style={{ background: corFaixa(f) }} />
+            {f.legenda}
+          </span>
+        ))}
+    </div>
+  );
 }
 
-function Filhos({ grupo }: { grupo: Grupo }) {
-  // Quebras do grupo, abertas por código de baixa (igual ao drill-down do sistema)
-  const quebras = grupo.itens.filter((a) => a.quebra);
-  const porCb = QS.agrupar(quebras, "cb", "total", "(sem código)").slice(0, 8);
-  if (!quebras.length) return <div className="rank-filhos">Nenhuma quebra neste grupo.</div>;
+const DIMS: { id: keyof Atividade; rotulo: string; nome: string; vazio: string }[] = [
+  { id: "subcluster", rotulo: "Subcluster", nome: "subcluster", vazio: "(sem subcluster)" },
+  { id: "cid", rotulo: "Cidade", nome: "cidade", vazio: "(sem cidade)" },
+  { id: "un", rotulo: "U.N", nome: "U.N", vazio: "(sem U.N)" },
+];
+
+function PillQb({ qb }: { qb: number | null }) {
+  const f = QS.faixa(qb);
+  if (!f || qb === null) return null;
   return (
-    <div className="rank-filhos">
-      {porCb.map((g: any) => (
-        <div className="rank-sub" key={g.chave}>
-          <span>{g.chave}</span>
-          <span>{fmtNum(g.total)}</span>
-          <span>—</span>
-          <span className="rank-num quebra">{fmtNum(g.total)}</span>
-          <span>{fmtPct((g.total * 100) / quebras.length)}</span>
-        </div>
-      ))}
+    <span className={`pill-qb faixa-${f.chave}`} title="QB% = quebras ÷ concluídas">
+      {fmtPct(qb)}
+    </span>
+  );
+}
+
+// Corpo do nó: quebras abertas por código de baixa (igual ao drill-down do sistema).
+function Corpo({ grupo }: { grupo: any }) {
+  const quebras = grupo.itens.filter((a: Atividade) => a.quebra);
+  if (!quebras.length) return <div className="arv-corpo">Nenhuma quebra neste grupo.</div>;
+  const porCb = QS.agrupar(quebras, "cb", "total", "(sem código)").slice(0, 10);
+  return (
+    <div className="arv-corpo">
+      <table className="arv-tabela">
+        <tbody>
+          {porCb.map((g: any) => (
+            <tr key={g.chave}>
+              <td>{g.chave}</td>
+              <td className="txt-quebra">{fmtNum(g.total)}</td>
+              <td>{fmtPct((g.total * 100) / quebras.length)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
 export function Ranking({ lista }: { lista: Atividade[] }) {
   const [dim, setDim] = useState<keyof Atividade>("subcluster");
-  const [aberto, setAberto] = useState<string | null>(null);
-
   const def = DIMS.find((d) => d.id === dim)!;
   const grupos = useMemo(() => QS.agrupar(lista, dim, "qb", def.vazio), [lista, dim, def.vazio]);
-  const maxQb = Math.max(1, ...grupos.map((g: any) => g.qb ?? 0));
 
   return (
-    <section className="secao">
-      <div className="secao-titulo">
-        <h2>Ranking por {def.rotulo.toLowerCase()} · QB%</h2>
-        <div className="chips">
+    <section className="painel h-100">
+      <div className="painel-titulo d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h2 className="mb-0">
+          Ranking <span id="ranking-nome">{def.nome}</span>
+        </h2>
+        <div className="btn-group btn-group-sm" id="ranking-dim" role="group" aria-label="Agrupar ranking por">
           {DIMS.map((d) => (
-            <span
+            <button
               key={d.id as string}
-              className={`chip${d.id === dim ? " on" : ""}`}
-              onClick={() => {
-                setDim(d.id);
-                setAberto(null);
-              }}
+              type="button"
+              className={`btn ${d.id === dim ? "btn-primary" : "btn-outline-primary"}`}
+              data-dim={d.id as string}
+              onClick={() => setDim(d.id)}
             >
               {d.rotulo}
-            </span>
+            </button>
           ))}
         </div>
       </div>
+      <LegendaFaixas />
 
-      <div className="rank-cab">
-        <span>{def.rotulo}</span>
-        <span>Total</span>
-        <span>Concl</span>
-        <span>Quebra</span>
-        <span>QB%</span>
+      <div className="arvore" id="ranking">
+        {grupos.map((g: any, i: number) => {
+          const f = QS.faixa(g.qb);
+          const classe = f ? ` faixa-${f.chave}` : "";
+          return (
+            <details className={`arv-no nivel-0${classe}`} key={g.chave} data-no={`${dim as string}:${g.chave}`} data-nivel="0">
+              <summary className="arv-resumo">
+                <span className="arv-titulo">
+                  <span className={`rank-pos${classe}`}>{i + 1}</span>
+                  <strong>{g.chave}</strong>
+                </span>
+                <span className="arv-direita">
+                  <span className="arv-num">
+                    Total: <b>{fmtNum(g.total)}</b>
+                  </span>
+                  <span className="arv-num">
+                    Concl: <b className="txt-ok">{fmtNum(g.concl)}</b>
+                  </span>
+                  <span className="arv-num">
+                    Quebra: <b className="txt-quebra">{fmtNum(g.quebras)}</b>
+                  </span>
+                  <PillQb qb={g.qb} />
+                </span>
+              </summary>
+              <Corpo grupo={g} />
+            </details>
+          );
+        })}
       </div>
-
-      {grupos.map((g: any) => {
-        const f = QS.faixa(g.qb);
-        const estaAberto = aberto === g.chave;
-        return (
-          <div className={`rank-item${estaAberto ? " aberto" : ""}`} key={g.chave}>
-            <div className="rank-linha" onClick={() => setAberto(estaAberto ? null : g.chave)}>
-              <span className="rank-nome">
-                <span className="rank-chev">▶</span>
-                {g.chave}
-              </span>
-              <span className="rank-num">{fmtNum(g.total)}</span>
-              <span className="rank-num ok">{g.concl ? fmtNum(g.concl) : ""}</span>
-              <span className="rank-num quebra">{g.quebras ? fmtNum(g.quebras) : ""}</span>
-              <span className="rank-qb">
-                {f && g.qb !== null ? <span className={`pill faixa-${f.chave}`}>{fmtPct(g.qb)}</span> : <span className="pill pill-vazio">—</span>}
-                <div className="barra-qb">
-                  <i style={{ width: `${((g.qb ?? 0) / maxQb) * 100}%`, background: corQb(g.qb) }} />
-                </div>
-              </span>
-            </div>
-            {estaAberto ? <Filhos grupo={g} /> : null}
-          </div>
-        );
-      })}
     </section>
   );
 }

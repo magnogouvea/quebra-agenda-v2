@@ -176,43 +176,58 @@ function ProducaoHora({ lista }: { lista: Atividade[] }) {
   );
 }
 
+function CardGrafico({ icone, titulo, extra, children }: { icone: string; titulo: string; extra?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="col-md-6 col-xxl-3">
+      <div className="card h-100">
+        <div className="card-header">
+          <h2 className="h6 mb-0">
+            <i className={`fas ${icone} me-2`} aria-hidden="true"></i>
+            {titulo} {extra ? <small className="text-muted fw-normal">{extra}</small> : null}
+          </h2>
+        </div>
+        <div className="card-body">
+          <div className="chart-container">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Graficos({ lista }: { lista: Atividade[] }) {
   return (
     <>
-      <div className="grade-graf" style={{ marginBottom: 20 }}>
-        <div className="graf-card">
-          <h3>Status das atividades</h3>
-          <div className="graf-caixa">
-            <Status lista={lista} />
-          </div>
-        </div>
-        <div className="graf-card">
-          <h3>Atividades por janela</h3>
-          <div className="graf-caixa">
-            <Janelas lista={lista} />
-          </div>
-        </div>
-        <div className="graf-card">
-          <h3>
-            QB% por U.N <small>(12 piores)</small>
-          </h3>
-          <div className="graf-caixa">
-            <QbPorUn lista={lista} />
-          </div>
-        </div>
-        <div className="graf-card">
-          <h3>Códigos de baixa das quebras</h3>
-          <div className="graf-caixa">
-            <Codigos lista={lista} />
-          </div>
-        </div>
+      <div className="row g-3 mb-4 graficos-painel">
+        <CardGrafico icone="fa-chart-bar" titulo="Status das atividades">
+          <Status lista={lista} />
+        </CardGrafico>
+        <CardGrafico icone="fa-clock" titulo="Atividades por janela">
+          <Janelas lista={lista} />
+        </CardGrafico>
+        <CardGrafico icone="fa-building" titulo="QB% por U.N" extra="(12 piores)">
+          <QbPorUn lista={lista} />
+        </CardGrafico>
+        <CardGrafico icone="fa-barcode" titulo="Códigos de baixa das quebras">
+          <Codigos lista={lista} />
+        </CardGrafico>
       </div>
-      <div className="graf-card">
-        <h3>
-          Produção ao longo do dia <small>(conectados e quebras a cada 30 min, pela hora da baixa)</small>
-        </h3>
-        <div className="graf-caixa graf-larga">
-          <ProducaoHora lista={lista} />
+
+      <div className="row g-3 mb-4">
+        <div className="col-12">
+          <div className="card">
+            <div className="card-header">
+              <h2 className="h6 mb-0">
+                <i className="fas fa-chart-line me-2" aria-hidden="true"></i>
+                Produção ao longo do dia{" "}
+                <small className="text-muted fw-normal">(conectados e quebras a cada 30 min, pela hora da baixa)</small>
+              </h2>
+            </div>
+            <div className="card-body">
+              <div className="chart-container chart-container-hora">
+                <ProducaoHora lista={lista} />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </>
