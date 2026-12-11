@@ -1,9 +1,10 @@
 import { APP_NOME, APP_VERSION } from "../../core/utils.js";
 
-export type Aba = "painel" | "vitrine";
+export type Aba = "painel" | "nacional" | "vitrine";
 
 const PAGINAS: { rotulo: string; icone: string; aba?: Aba }[] = [
   { rotulo: "Painel", icone: "fa-chart-pie", aba: "painel" },
+  { rotulo: "Nacional", icone: "fa-map-location-dot", aba: "nacional" },
   { rotulo: "Vitrine", icone: "fa-wand-magic-sparkles", aba: "vitrine" },
   { rotulo: "Backlog", icone: "fa-list-check" },
   { rotulo: "Dashboard", icone: "fa-chart-line" },

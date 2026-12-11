@@ -1,0 +1,23 @@
+.mapa-wrap { max-width: 680px; margin: 0 auto; }
+.mapa-svg { width: 100%; height: auto; display: block; }
+.mapa-svg path:hover { stroke: #1f2937; stroke-width: 1.4; }
+.mapa-tip {
+  position: absolute;
+  pointer-events: none;
+  background: #fff;
+  border: 1px solid #d7dee6;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  z-index: 5;
+  min-width: 140px;
+}
+.mapa-tip strong { display: block; margin-bottom: 3px; }
+.mapa-tip-qb { font-weight: 700; margin-top: 3px; }
+
+/* Legenda de faixas do mapa nacional */
+.mapa-legenda { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 10px; font-size: 12px; }
+.mapa-legenda span { display: inline-flex; align-items: center; gap: 6px; color: #475569; }
+.mapa-legenda i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }

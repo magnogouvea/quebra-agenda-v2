@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ArquivoAcumulado, diaDe } from "../core/AcumuladoUf";
 import { ArquivoBruto } from "../core/ArquivoBruto";
 import { APP_NOME, APP_VERSION } from "../core/utils.js";
+import { PaginaNacional } from "./mapa/PaginaNacional";
 import { CONFIG, fmtNum, QuebraService as QS } from "./domain";
 import { ArquivoBrutoPanel } from "./painel/ArquivoBrutoPanel";
 import { Filtros } from "./painel/Filtros";
@@ -34,11 +36,17 @@ export default function App() {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [brutoVersao, setBrutoVersao] = useState(0);
+  const [acumVersao, setAcumVersao] = useState(0);
   const [aba, setAba] = useState<Aba>("painel");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setTodasGerais(processarRetrato(retratoDeExemplo(1600, 42), null));
+    const retrato = processarRetrato(retratoDeExemplo(1600, 42), null);
+    setTodasGerais(retrato);
+    // Semeia o acumulado com o exemplo (dia de hoje), só pra a aba Nacional não nascer vazia.
+    ArquivoAcumulado.registrar(retrato, diaDe(Date.now()))
+      .then(() => setAcumVersao((v) => v + 1))
+      .catch(() => {});
   }, []);
 
   const todas = useMemo(() => daRegionalPrincipal(todasGerais), [todasGerais]);
@@ -53,7 +61,8 @@ export default function App() {
     setCarregando(true);
     try {
       const retrato = await importarXlsx(file);
-      setTodasGerais(processarRetrato(retrato, null));
+      const processado = processarRetrato(retrato, null);
+      setTodasGerais(processado);
       setExcluidos({});
       setOrigem(`${fmtNum(retrato.linhas.length)} linhas · importado agora`);
       setNomeArquivo(file.name);
@@ -62,6 +71,13 @@ export default function App() {
         setBrutoVersao((v) => v + 1);
       } catch (arqErr) {
         console.warn("não consegui arquivar o bruto:", arqErr);
+      }
+      // Acumula por UF (visão Nacional), usando o dia do arquivo.
+      try {
+        await ArquivoAcumulado.registrar(processado, diaDe(file.lastModified || Date.now()));
+        setAcumVersao((v) => v + 1);
+      } catch (acErr) {
+        console.warn("não consegui acumular por UF:", acErr);
       }
     } catch (err: any) {
       setErro(err?.message || String(err));
@@ -78,7 +94,11 @@ export default function App() {
       <Navbar onImportar={() => inputRef.current?.click()} aba={aba} setAba={setAba} />
       <input ref={inputRef} type="file" accept=".xlsx,.xlsm,.xls,.csv" hidden onChange={aoEscolherArquivo} />
 
-      {aba === "vitrine" ? (
+      {aba === "nacional" ? (
+        <main className="container-fluid mt-3 mb-4">
+          <PaginaNacional versao={acumVersao} />
+        </main>
+      ) : aba === "vitrine" ? (
         <main className="container-fluid mt-3 mb-4">
           <Vitrine />
         </main>
