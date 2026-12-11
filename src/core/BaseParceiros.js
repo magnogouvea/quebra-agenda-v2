@@ -1,0 +1,267 @@
+import { CONFIG } from './config.js';
+import { ToaLeitor } from './ToaLeitor.js';
+
+/**
+ * BaseParceiros — o "PROCV" do painel.
+ *
+ * Lê a agenda D-0 Claro Empresas (aba "Base") — ou a planilha do backlog (aba
+ * "Planilha1", reconhecida pelo cabeçalho) — e guarda, para cada contrato:
+ *   PARCEIRO (NM_PARCEIRO, o nome da empresa; só a agenda tem),
+ *   SUBGRUPO (NM_CANAL_VENDA_SUBGRUPO) e CANAL DE VENDA (NM_CANAL_VENDA_GRUPO).
+ * O painel liga esse contrato ao Contrato do TOA. Os dois arquivos se completam:
+ * um arquivo sem o nome do parceiro não apaga o nome que já estava guardado.
+ *
+ *  - Cada agenda importada SOMA à base: o contrato que já existia é atualizado
+ *    e os outros continuam (uma atividade do TOA pode ter vindo da agenda de
+ *    outro dia).
+ *  - Contratos que não aparecem há mais de CONFIG.baseParceiros.manterDias
+ *    são descartados.
+ *
+ * Formato guardado: { formato, versao, atualizadoEm, arquivo, importadoPor,
+ *                     contratos: { "<contrato>": [parceiro, subgrupo, vistoEm, canal, cnpj, canalVenda] } }
+ *   subgrupo   = NM_CANAL_VENDA_SUBGRUPO
+ *   canal      = NM_CANAL_VENDA_GRUPO
+ *   canalVenda = NM_CANAL_VENDA (planilha geral). Na tela, o "Canal" é o canalVenda quando
+ *                existe; senão (contrato só na agenda PME), o NM_CANAL_VENDA_GRUPO.
+ *
+ * Nome do parceiro de um contrato (BaseParceiros.dados): o da agenda; senão o nome
+ * APRENDIDO pelo CNPJ (outro contrato com o mesmo CNPJ que veio na agenda com o nome);
+ * senão o CNPJ formatado; sem CNPJ (canais próprios: lojas, internet...) fica vazio.
+ */
+export class BaseParceiros {
+  static get FORMATO() {
+    return "quebra-agenda-parceiros";
+  }
+  static get VERSAO() {
+    // 1 = parceiro + subgrupo; 2 = (v6.12) canal de venda NO LUGAR do parceiro — descartada;
+    // 3 = parceiro + subgrupo + canal de venda
+    return 3;
+  }
+
+  /** Colunas lidas, pelo cabeçalho (sem o cabeçalho, o campo fica vazio). */
+  static get COLUNAS() {
+    return {
+      chave: { cabecalho: "NR_CONTRATO" },
+      parceiro: { cabecalho: "NM_PARCEIRO" },
+      subgrupo: { cabecalho: "NM_CANAL_VENDA_SUBGRUPO" },
+      canal: { cabecalho: "NM_CANAL_VENDA_GRUPO" },
+      cnpj: { cabecalho: "NR_CNPJ_PARCEIRO" },
+      canalVenda: { cabecalho: "NM_CANAL_VENDA" },
+    };
+  }
+
+  /** A linha de cabeçalho é da planilha geral (NR_CONTRATO + NM_CANAL_VENDA_GRUPO)? */
+  static ehCabecalhoCanal(linha) {
+    const cab = (linha || []).map((c) => ToaLeitor.normalizarCabecalho(c));
+    return cab.includes("NR_CONTRATO") && cab.includes("NM_CANAL_VENDA_GRUPO");
+  }
+
+  /** O arquivo é a agenda antiga (tem a aba configurada, "Base")? */
+  static ehAgenda(nomesAbas, cfg = CONFIG) {
+    const alvo = ToaLeitor.normalizarCabecalho(cfg.baseParceiros.aba);
+    return nomesAbas.some((n) => ToaLeitor.normalizarCabecalho(n) === alvo);
+  }
+
+  /** Contrato como texto comparável: "0170724793", 170724793 e "170724793.0" dão no mesmo. */
+  static chaveContrato(v) {
+    let s = String(v ?? "").trim();
+    if (/^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
+    s = s.replace(/\s+/g, "");
+    if (/^\d+$/.test(s)) s = s.replace(/^0+(?=\d)/, "");
+    return s.slice(0, 40);
+  }
+
+  static _indiceLetra(letra) {
+    const l = String(letra || "").trim().toUpperCase();
+    if (!/^[A-Z]{1,3}$/.test(l)) return -1;
+    let n = 0;
+    for (const c of l) n = n * 26 + (c.charCodeAt(0) - 64);
+    return n - 1;
+  }
+
+  /**
+   * Processador linha a linha (mesmo jeito do ToaLeitor).
+   *   p.linha(array) ... p.finalizar() -> { contratos, total }
+   */
+  static novoProcessador(vistoEm, cfg = CONFIG) {
+    const self = this;
+    const cols = this.COLUNAS;
+    const conf = { aba: "", ...(cfg.baseParceiros || {}), chave: cols.chave };
+    const campos = [
+      ["parceiro", cols.parceiro],
+      ["subgrupo", cols.subgrupo],
+      ["canal", cols.canal],
+      ["cnpj", cols.cnpj],
+      ["canalVenda", cols.canalVenda],
+    ];
+    let indices = null; // { chave, parceiro, subgrupo }
+    let antes = 0;
+    const contratos = Object.create(null);
+    let total = 0;
+
+    return {
+      linha(bruta) {
+        bruta = bruta || [];
+        if (!indices) {
+          if (antes++ >= 10) return;
+          const cab = bruta.map((c) => ToaLeitor.normalizarCabecalho(c));
+          const iChave = cab.indexOf(ToaLeitor.normalizarCabecalho(conf.chave.cabecalho));
+          if (iChave < 0) return;
+          indices = { chave: iChave };
+          for (const [k, c] of campos) {
+            const porNome = cab.indexOf(ToaLeitor.normalizarCabecalho(c.cabecalho));
+            indices[k] = porNome; // -1 = o arquivo não tem esta coluna
+          }
+          return;
+        }
+        const contrato = self.chaveContrato(bruta[indices.chave]);
+        if (!contrato || contrato.length > 30) return;
+        total++;
+        const val = (k) => (indices[k] >= 0 ? ToaLeitor.texto(bruta[indices[k]], 150) : "");
+        const naoInf = (v) => (/^(n[aã]o informado|-1)$/i.test(v) ? "" : v);
+        contratos[contrato] = [naoInf(val("parceiro")), naoInf(val("subgrupo")), vistoEm, naoInf(val("canal")), self.limparCnpj(val("cnpj")), naoInf(val("canalVenda"))];
+      },
+      finalizar() {
+        if (!indices) {
+          throw new Error(`Não encontrei a coluna ${conf.chave.cabecalho}. Este arquivo é a agenda D-0 Claro Empresas (canal de venda)?`);
+        }
+        if (!total) throw new Error("A planilha não tem contratos.");
+        return { contratos, total };
+      },
+    };
+  }
+
+  /** Junta duas bases: para cada contrato vale o visto por último. */
+  static mesclar(a, b) {
+    const out = Object.create(null);
+    for (const fonte of [a?.contratos, b?.contratos]) {
+      if (!fonte) continue;
+      for (const [c, v] of Object.entries(fonte)) {
+        const x = out[c];
+        if (!x) {
+          out[c] = v;
+          continue;
+        }
+        // vale o mais recente, campo a campo: um arquivo sem o nome do parceiro
+        // (planilha do backlog) não apaga o nome que veio da agenda
+        const [novo, velho] = v[2] > x[2] ? [v, x] : [x, v];
+        out[c] = [novo[0] || velho[0] || "", novo[1] || velho[1] || "", novo[2], novo[3] || velho[3] || "", novo[4] || velho[4] || "", novo[5] || velho[5] || ""];
+      }
+    }
+    return out;
+  }
+
+  /** Tira os contratos não vistos há mais de "dias". */
+  static podar(contratos, dias, agora = Date.now()) {
+    const limite = agora - dias * 86400000;
+    const out = Object.create(null);
+    for (const [c, v] of Object.entries(contratos)) if (v[2] >= limite) out[c] = v;
+    return out;
+  }
+
+  /** "2917443001300" / "02.917.443/0013-00" -> "02917443001300" (14 dígitos), ou "" */
+  static limparCnpj(v) {
+    const d = String(v ?? "").replace(/\.0+$/, "").replace(/\D/g, "");
+    return d.length >= 11 && d.length <= 14 && !/^0+$/.test(d) ? d.padStart(14, "0") : "";
+  }
+
+  static formatarCnpj(d) {
+    return d && d.length === 14 ? `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}` : d || "";
+  }
+
+  /**
+   * Tira QUALQUER CNPJ/CPF do texto que vai à tela (LGPD): a base traz o nome do
+   * parceiro às vezes com o número colado ("BRASILCENTER COMUNICACOES 02917443001220")
+   * e, sem nome, trazia só o CNPJ. Pega formatado e cru, e os rótulos "CNPJ"/"CPF".
+   */
+  static semCnpj(nome) {
+    let s = String(nome ?? "");
+    s = s.replace(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g, " "); // CNPJ (com ou sem máscara)
+    s = s.replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, " "); // CPF (com ou sem máscara)
+    s = s.replace(/\d{11,14}/g, " "); // qualquer sobra só de dígitos
+    s = s.replace(/\bCNPJ\b|\bCPF\b/gi, " "); // rótulos soltos
+    return s
+      .replace(/\s{2,}/g, " ")
+      .replace(/^[\s.\-–,/]+|[\s.\-–,/]+$/g, "")
+      .trim();
+  }
+
+  /** CNPJ -> nome do parceiro, aprendido dos contratos que têm os dois (o nome mais frequente). */
+  static nomesPorCnpj(contratos) {
+    const cont = new Map();
+    for (const v of Object.values(contratos || {})) {
+      if (!v[0] || !v[4]) continue;
+      const m = cont.get(v[4]) || new Map();
+      m.set(v[0], (m.get(v[0]) || 0) + 1);
+      cont.set(v[4], m);
+    }
+    const out = Object.create(null);
+    for (const [cnpj, m] of cont) out[cnpj] = [...m.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    return out;
+  }
+
+  /**
+   * Dados de um contrato: { parceiro, subgrupo, canal, cnpj, achou }.
+   * parceiro = nome da agenda, ou o nome aprendido pelo CNPJ (SEM o número — veja semCnpj).
+   * Nunca devolve CNPJ/CPF à tela: quando só existe o número, parceiro vem vazio.
+   */
+  static dados(base, contrato) {
+    const v = base && contrato ? base.contratos[this.chaveContrato(contrato)] : null;
+    if (!v) return { parceiro: "", subgrupo: "", canal: "", cnpj: "", achou: false };
+    const cnpj = v[4] || "";
+    const parceiro = this.semCnpj(v[0] || (cnpj && base.nomesCnpj && base.nomesCnpj[cnpj]) || "");
+    // Canal: NM_CANAL_VENDA (planilha geral) quando tem; senão o NM_CANAL_VENDA_GRUPO
+    return { parceiro, subgrupo: v[1] || "", canal: v[5] || v[3] || "", cnpj, achou: true };
+  }
+
+  static montar(contratos, extras = {}) {
+    let atualizadoEm = 0;
+    for (const v of Object.values(contratos)) if (v[2] > atualizadoEm) atualizadoEm = v[2];
+    const base = {
+      formato: this.FORMATO,
+      versao: this.VERSAO,
+      atualizadoEm,
+      arquivo: extras.arquivo || { nome: "", modificadoEm: 0 },
+      importadoPor: extras.importadoPor || null,
+      contratos,
+    };
+    // não é guardado: refeito a cada montagem (não vai para a pasta)
+    Object.defineProperty(base, "nomesCnpj", { value: this.nomesPorCnpj(contratos), enumerable: false, writable: true });
+    return base;
+  }
+
+  /** Confere uma base lida da pasta ou do navegador. Devolve a base limpa ou null. */
+  static validar(b) {
+    if (!b || typeof b !== "object" || b.formato !== this.FORMATO) return null;
+    // v2 (v6.12) guardou o canal de venda NO LUGAR do nome do parceiro: descartada.
+    // v1 (só parceiro + subgrupo) continua valendo.
+    if (Number(b.versao) === 2) return null;
+    if (!b.contratos || typeof b.contratos !== "object" || Array.isArray(b.contratos)) return null;
+    const contratos = Object.create(null);
+    let n = 0;
+    for (const [c, v] of Object.entries(b.contratos)) {
+      if (++n > 200000) break;
+      if (!Array.isArray(v) || c === "__proto__" || c === "constructor" || c === "prototype") continue;
+      const visto = Number(v[2]) || 0;
+      contratos[this.chaveContrato(c)] = [String(v[0] ?? "").slice(0, 150), String(v[1] ?? "").slice(0, 150), visto, String(v[3] ?? "").slice(0, 150), this.limparCnpj(v[4]), String(v[5] ?? "").slice(0, 150)];
+    }
+    const arq = b.arquivo && typeof b.arquivo === "object" ? b.arquivo : {};
+    const por = b.importadoPor && typeof b.importadoPor === "object" ? b.importadoPor : null;
+    return this.montar(contratos, {
+      arquivo: { nome: String(arq.nome || "").slice(0, 200), modificadoEm: Number(arq.modificadoEm) || 0 },
+      importadoPor: por ? { id: String(por.id || "").slice(0, 40), nome: String(por.nome || "").slice(0, 60) } : null,
+    });
+  }
+
+  static assinatura(b) {
+    if (!b) return "";
+    const vals = Object.values(b.contratos);
+    let soma = 0;
+    for (const v of vals) soma = (soma + (v[2] % 100000) + v[0].length + v[1].length) % 1e12;
+    return `${vals.length}|${b.atualizadoEm}|${soma}`;
+  }
+
+  static tamanho(b) {
+    return b ? Object.keys(b.contratos).length : 0;
+  }
+}

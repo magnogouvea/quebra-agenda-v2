@@ -1,0 +1,699 @@
+/* =========================================================
+   base.css — aparência geral sobre o Bootstrap 5.3
+   As cores vêm do tema.css. Aqui não há cor fixa: só var(--...).
+   Os componentes do Bootstrap são ajustados pelas variáveis deles
+   (--bs-btn-*, --bs-table-* ...).
+
+   Desenho (v6.4): quadros brancos com filete fino, sem sombra, raio pequeno.
+   Números e títulos na fonte condensada (.num, h1–h6, .kpi-valor...).
+   ========================================================= */
+
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  background-color: var(--bg-primary);
+}
+body {
+  min-height: 100vh;
+  font-family: var(--fonte);
+  font-size: var(--bs-body-font-size);
+  font-stretch: 100%;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  -webkit-font-smoothing: antialiased;
+}
+/* O atributo hidden sempre esconde (mesmo com d-flex do Bootstrap) */
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+.text-white {
+  color: #fff;
+}
+/* Números alinham em coluna em todo o painel */
+table,
+.kpi-valor,
+.pill-qb,
+.badge,
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Títulos: fonte condensada, peso firme, caixa normal */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+  font-family: var(--fonte);
+  font-stretch: var(--largura-condensada);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--text-primary);
+}
+.texto-suave {
+  color: var(--text-secondary);
+}
+
+/* ---------- Barra do topo ----------
+   Branca, com o filete vermelho da marca no alto. As páginas são abas
+   sublinhadas; a escolhida tem o sublinhado em tinta. */
+.navbar {
+  min-height: 52px;
+  padding: 0;
+  background: var(--bg-card);
+  border-top: 3px solid var(--marca);
+  border-bottom: 1px solid var(--border-color);
+}
+.navbar > .container-fluid {
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  align-items: stretch;
+}
+.navbar > .container-fluid > div {
+  min-height: 48px;
+}
+.navbar .navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  font-size: 1.15rem;
+  font-stretch: var(--largura-condensada);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.navbar .navbar-brand:hover {
+  color: var(--text-primary);
+}
+.navbar .navbar-brand > i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-right: 0.55rem !important;
+  font-size: 0.85rem;
+  color: #fff;
+  background: var(--marca);
+  border-radius: var(--radius-sm);
+}
+.navbar .versao {
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-stretch: 100%;
+  color: var(--text-secondary);
+}
+.nav-paginas {
+  display: flex;
+  align-self: stretch;
+  gap: 0.25rem;
+  margin-left: 0.75rem;
+}
+.nav-pagina {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.nav-pagina i {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.nav-pagina:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--border-color);
+}
+.nav-pagina.ativa {
+  font-weight: 700;
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+}
+
+/* ---------- Quadros (card do Bootstrap) ---------- */
+.card {
+  margin-bottom: var(--esp-3);
+  color: var(--text-primary);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+.card-header {
+  padding: var(--esp-3) var(--esp-4) var(--esp-2);
+  color: var(--text-primary);
+  background: transparent;
+  border-bottom: 0;
+}
+.card-header:first-child {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.card-header h2,
+.card-header .h6 {
+  font-size: 1.05rem;
+}
+.card-header i {
+  color: var(--text-secondary);
+}
+.card-body {
+  padding: var(--esp-2) var(--esp-4) var(--esp-4);
+}
+
+/* ---------- Botões ----------
+   Principal = tinta sólida. Os demais = contorno neutro.
+   (btn-light / btn-outline-light eram para a barra escura antiga:
+   agora seguem o mesmo desenho, sobre fundo claro.) */
+.btn {
+  --bs-btn-padding-x: 0.75rem;
+  --bs-btn-padding-y: 0.35rem;
+  --bs-btn-font-size: 0.875rem;
+  --bs-btn-font-weight: 500;
+  --bs-btn-border-radius: var(--radius);
+  --bs-btn-focus-box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--foco);
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+.btn-sm {
+  --bs-btn-padding-y: 0.25rem;
+  --bs-btn-padding-x: 0.6rem;
+  --bs-btn-font-size: 0.8125rem;
+  --bs-btn-border-radius: var(--radius);
+}
+.btn-primary,
+.btn-light {
+  --bs-btn-color: var(--bg-card);
+  --bs-btn-bg: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-color: var(--bg-card);
+  --bs-btn-hover-bg: var(--primary-dark);
+  --bs-btn-hover-border-color: var(--primary-dark);
+  --bs-btn-active-color: var(--bg-card);
+  --bs-btn-active-bg: var(--primary-dark);
+  --bs-btn-active-border-color: var(--primary-dark);
+  --bs-btn-disabled-color: var(--bg-card);
+  --bs-btn-disabled-bg: var(--primary);
+  --bs-btn-disabled-border-color: var(--primary);
+  background-image: none;
+}
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-light {
+  --bs-btn-color: var(--text-primary);
+  --bs-btn-bg: var(--bg-card);
+  --bs-btn-border-color: var(--border-color);
+  --bs-btn-hover-color: var(--text-primary);
+  --bs-btn-hover-bg: var(--bg-secondary);
+  --bs-btn-hover-border-color: var(--linha-forte);
+  --bs-btn-active-color: var(--bg-card);
+  --bs-btn-active-bg: var(--primary);
+  --bs-btn-active-border-color: var(--primary);
+  --bs-btn-disabled-color: var(--text-secondary);
+  --bs-btn-disabled-bg: var(--bg-card);
+  --bs-btn-disabled-border-color: var(--border-color);
+  border-width: 1px;
+}
+/* botão "escolhido" dentro de grupos (Subcluster / Cidade / U.N ...) */
+.btn-group > .btn-primary,
+.btn-group > .btn.active {
+  z-index: 1;
+}
+.btn-outline-success {
+  --bs-btn-color: var(--fibra-verde-escuro);
+  --bs-btn-border-color: var(--border-color);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--fibra-verde-escuro);
+  --bs-btn-hover-border-color: var(--fibra-verde-escuro);
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--fibra-vermelho);
+  --bs-btn-border-color: color-mix(in srgb, var(--fibra-vermelho) 45%, var(--border-color));
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--fibra-vermelho);
+  --bs-btn-hover-border-color: var(--fibra-vermelho);
+}
+.btn-outline-warning {
+  --bs-btn-color: var(--warning-dark);
+  --bs-btn-border-color: color-mix(in srgb, var(--fibra-laranja) 50%, var(--border-color));
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--fibra-laranja);
+  --bs-btn-hover-border-color: var(--fibra-laranja);
+}
+.btn-danger {
+  --bs-btn-bg: var(--fibra-vermelho);
+  --bs-btn-border-color: var(--fibra-vermelho);
+  --bs-btn-hover-bg: var(--danger-dark);
+  --bs-btn-hover-border-color: var(--danger-dark);
+}
+.btn-warning {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--fibra-laranja);
+  --bs-btn-border-color: var(--fibra-laranja);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--warning-dark);
+  --bs-btn-hover-border-color: var(--warning-dark);
+}
+.btn-link {
+  --bs-btn-color: var(--bs-link-color);
+  --bs-btn-hover-color: var(--bs-link-hover-color);
+}
+[data-bs-theme="dark"] .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ---------- Formulários ---------- */
+.form-control,
+.form-select {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+.form-select {
+  padding-right: 2rem;
+}
+.form-control:focus,
+.form-select:focus {
+  color: var(--text-primary);
+  background-color: var(--bg-card);
+  border-color: var(--foco);
+  box-shadow: 0 0 0 1px var(--foco);
+}
+.form-control::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+.form-label {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.form-check-input {
+  background-color: var(--check-bg);
+  border-color: var(--check-borda);
+  border-radius: var(--radius-sm);
+}
+.form-check-input:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+[data-bs-theme="dark"] .form-check-input:checked[type="checkbox"] {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%231f272c' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+
+/* ---------- Tabelas ----------
+   Cabeçalho em texto pequeno cinza (caixa normal) sobre filete forte;
+   linhas separadas por filete fino. */
+.table {
+  --bs-table-color: var(--text-primary);
+  --bs-table-bg: var(--bg-card);
+  --bs-table-border-color: var(--border-color);
+  --bs-table-hover-color: var(--text-primary);
+  --bs-table-hover-bg: var(--table-row-hover);
+  margin-bottom: 0;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.55rem var(--esp-2) 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--table-header-color);
+  background: var(--table-header-bg);
+  border-bottom: 1px solid var(--linha-forte);
+}
+.table tbody td,
+.table tbody th {
+  padding: 0.45rem var(--esp-2);
+  vertical-align: middle;
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+}
+.table tbody tr:hover > td,
+.table tbody tr:hover > th {
+  background-color: var(--table-row-hover);
+}
+.table-responsive {
+  max-height: calc(100vh - 230px);
+  overflow: auto;
+}
+
+/* ---------- Selos (badges) ---------- */
+.badge {
+  padding: 0.25rem 0.5rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+.bg-primary {
+  background-color: var(--primary) !important;
+  color: var(--bg-card);
+}
+.bg-success {
+  background-color: var(--fibra-verde) !important;
+}
+.bg-warning {
+  background-color: var(--fibra-laranja) !important;
+}
+.bg-danger {
+  background-color: var(--fibra-vermelho) !important;
+}
+.bg-info {
+  background-color: var(--fibra-azul) !important;
+}
+.text-danger {
+  color: var(--fibra-vermelho) !important;
+}
+.text-success {
+  color: var(--fibra-verde) !important;
+}
+
+/* ---------- Janelas (modais) ---------- */
+.modal-content {
+  color: var(--text-primary);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.modal-header {
+  background: var(--modal-header-bg);
+  border-bottom: 1px solid var(--border-color);
+}
+.modal-title {
+  font-size: 1.2rem;
+}
+.modal-footer {
+  border-top: 1px solid var(--border-color);
+}
+.dropdown-menu {
+  --bs-dropdown-bg: var(--bg-card);
+  --bs-dropdown-color: var(--text-primary);
+  --bs-dropdown-border-color: var(--border-color);
+  --bs-dropdown-border-radius: var(--radius-lg);
+  --bs-dropdown-link-hover-bg: var(--bg-secondary);
+  --bs-dropdown-link-active-bg: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+/* ---------- Avisos (toasts) ----------
+   Quadro branco com uma barra da cor do tipo à esquerda (não mais a
+   caixa inteira colorida). */
+.toast-container {
+  max-width: 22rem;
+}
+.toast,
+.toast.bg-success,
+.toast.bg-warning,
+.toast.bg-danger,
+.toast.bg-info {
+  color: var(--text-primary) !important;
+  background-color: var(--bg-card) !important;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--cor-aviso, var(--fibra-azul));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  font-size: 0.85rem;
+}
+.toast.bg-success {
+  --cor-aviso: var(--fibra-verde);
+}
+.toast.bg-warning {
+  --cor-aviso: var(--fibra-laranja);
+}
+.toast.bg-danger {
+  --cor-aviso: var(--fibra-vermelho);
+}
+.toast .btn-close-white {
+  filter: none;
+}
+[data-bs-theme="dark"] .toast .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+.toast-body strong {
+  font-stretch: var(--largura-condensada);
+  font-size: 0.95rem;
+}
+
+/* ---------- Cabeçalho da página ----------
+   Sem caixa: o título fica direto no fundo, grande e condensado. */
+.dashboard-header {
+  padding: var(--esp-2) 0 var(--esp-3);
+  margin-bottom: var(--esp-3);
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--linha-forte);
+  border-radius: 0;
+}
+.dashboard-header h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+/* Painel: o titulo repetia o nome da barra do topo — fica menor, só pra marcar
+   a regional (que muda conforme o filtro). As outras paginas seguem no tamanho normal. */
+.dashboard-header h1.titulo-compacto {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.dashboard-header h1 #titulo-regiao {
+  font-weight: 500 !important;
+  color: var(--text-secondary);
+}
+.dashboard-header p {
+  max-width: 70ch;
+}
+
+/* ---------- Cartões de resumo (KPIs) ----------
+   Leitura: rótulo pequeno com a amostra de cor (código da fibra) e o
+   número grande condensado. Sem ícone em quadradinho, sem faixa no alto. */
+.kpi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  height: 100%;
+  padding: 0.6rem 0.8rem 0.7rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+.kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+.kpi-label::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--cor, var(--fibra-ardosia));
+  border-radius: 1px;
+}
+.kpi-valor {
+  font-size: 1.85rem;
+  font-stretch: var(--largura-condensada);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+.kpi-sub {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.kpi-icone {
+  display: none;
+}
+.chart-container {
+  position: relative;
+  height: 280px;
+}
+
+/* ---------- Barra de rolagem ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scroll-trilho);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-barra);
+  border: 2px solid var(--bg-card);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-barra-hover);
+}
+
+/* ---------- Telas pequenas ---------- */
+@media (max-width: 768px) {
+  .container-fluid {
+    padding-left: var(--esp-3);
+    padding-right: var(--esp-3);
+  }
+  .navbar .navbar-brand span {
+    font-size: 1rem;
+  }
+  .nav-paginas {
+    margin-left: 0;
+  }
+  .dashboard-header h1 {
+    font-size: 1.6rem;
+  }
+  .table-responsive {
+    max-height: none;
+    font-size: 0.8rem;
+  }
+  .table thead th {
+    padding: var(--esp-2) var(--esp-1);
+  }
+  .table tbody td {
+    padding: 0.375rem var(--esp-1);
+  }
+  .card {
+    margin-bottom: var(--esp-2);
+  }
+  .card-body {
+    padding: var(--esp-2) var(--esp-3) var(--esp-3);
+  }
+  .kpi-valor {
+    font-size: 1.5rem;
+  }
+}
+@media (max-width: 576px) {
+  body {
+    font-size: 0.9rem;
+  }
+  .navbar .versao {
+    display: none;
+  }
+}
+
+/* Quem pede menos movimento no sistema não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Rodapé: crédito do desenvolvedor, data/hora e versão */
+.footer-info {
+  padding: 0.6rem 0.9rem;
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-color);
+}
+.footer-info a {
+  color: inherit;
+  text-decoration: none;
+}
+.footer-info a:hover {
+  text-decoration: underline;
+}
+@media print {
+  .footer-info a {
+    text-decoration: none;
+  }
+}
+.footer-info .footer-emails {
+  word-break: break-word;
+}
+
+/* ---------- Tela de carregamento (modo nuvem) ---------- */
+.carregando-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary, #e9ecec);
+  opacity: 0.96;
+  transition: opacity 0.25s ease;
+}
+.carregando-overlay.saindo {
+  opacity: 0;
+  pointer-events: none;
+}
+.carregando-caixa {
+  text-align: center;
+  padding: 1.5rem 2rem;
+}
+.carregando-spinner {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 0.9rem;
+  border: 4px solid rgba(var(--primary-rgb, 27, 34, 40), 0.18);
+  border-top-color: var(--primary, #1b2228);
+  border-radius: 50%;
+  animation: carregando-gira 0.8s linear infinite;
+}
+.carregando-texto {
+  margin: 0;
+  font-weight: 600;
+  color: var(--primary, #1b2228);
+}
+@keyframes carregando-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carregando-spinner {
+    animation-duration: 2s;
+  }
+}
+
+/* Botão "Atualizar" (nuvem) no topo: ponto que gira enquanto relê */
+.nuvem-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #35c46a;
+  vertical-align: middle;
+}
+#nuvem-atualizar.atualizando .nuvem-dot {
+  background: #f0ad4e;
+  animation: carregando-gira 0.8s linear infinite;
+}
