@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ArquivoBruto } from "../core/ArquivoBruto";
 import { CONFIG, fmtNum, QuebraService as QS } from "./domain";
+import { ArquivoBrutoPanel } from "./painel/ArquivoBrutoPanel";
 import { Filtros } from "./painel/Filtros";
 import { Graficos } from "./painel/Graficos";
 import { KpiCards } from "./painel/KpiCards";
@@ -14,6 +16,7 @@ export default function App() {
   const [origem, setOrigem] = useState("dados de exemplo");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const [brutoVersao, setBrutoVersao] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -35,6 +38,13 @@ export default function App() {
       setTodasGerais(processarRetrato(retrato, null));
       setExcluidos({});
       setOrigem(`${file.name} · ${fmtNum(retrato.linhas.length)} linhas`);
+      // Armazena TUDO do TOA (arquivo inteiro + todas as colunas), à parte do painel.
+      try {
+        await ArquivoBruto.arquivar(file);
+        setBrutoVersao((v) => v + 1);
+      } catch (arqErr) {
+        console.warn("não consegui arquivar o bruto:", arqErr);
+      }
     } catch (err: any) {
       setErro(err?.message || String(err));
     } finally {
@@ -96,6 +106,8 @@ export default function App() {
         </div>
 
         <Graficos lista={filtrada} />
+
+        <ArquivoBrutoPanel versao={brutoVersao} />
 
         <div className="rodape">
           <b>quebra-agenda-v2</b> · mesmas regras do núcleo (QuebraService, ToaLeitor, LeitorXlsx) · pipeline 1:1

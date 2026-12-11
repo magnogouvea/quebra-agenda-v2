@@ -206,3 +206,17 @@ body {
 .seg-tab small { margin-left: 6px; opacity: 0.6; font-weight: 700; }
 .seg-tab.on { background: var(--claro); border-color: var(--claro); color: #fff; }
 .seg-tab.on small { opacity: 0.85; }
+
+/* ---------- Arquivo bruto do TOA ---------- */
+.vazio-bruto { color: var(--txt-2); font-size: 13.5px; margin: 6px 0 0; }
+.tabela-bruto { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tabela-bruto th { text-align: left; color: var(--txt-2); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; padding: 6px 10px; border-bottom: 1px solid var(--borda); }
+.tabela-bruto td { padding: 8px 10px; border-bottom: 1px solid #eef2f6; }
+.tabela-bruto tr:last-child td { border-bottom: 0; }
+.tabela-bruto .tb-nome { font-weight: 600; color: var(--navy); }
+.tabela-bruto .tb-num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabela-bruto .tb-acoes { text-align: right; white-space: nowrap; }
+.mini { font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--borda); background: #fff; color: var(--navy); padding: 4px 10px; border-radius: 8px; margin-left: 6px; }
+.mini:hover { background: #f5f8fc; }
+.mini-del { color: var(--claro); }
+.mini-del:hover { background: #fff5f5; }

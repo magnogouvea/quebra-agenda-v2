@@ -28,9 +28,13 @@ export async function importarXlsx(file: File): Promise<any> {
     { nome: file.name, tamanho: file.size, modificadoEm: file.lastModified },
     CONFIG,
   );
+  let uteis: Set<number> | null = null; // leitor espera um Set (não um array)
   await LeitorXlsx.lerLinhas(file, {
     aoLinha: (l: any[]) => proc.linha(l),
-    colunasUteis: () => proc.indicesUteis(),
+    colunasUteis: () => {
+      if (!uteis && proc.temCabecalho) uteis = new Set<number>(proc.indicesUteis());
+      return uteis;
+    },
   });
   return ToaLeitor.ajustarDatas(proc.finalizar());
 }
