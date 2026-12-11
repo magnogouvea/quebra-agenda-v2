@@ -1,15 +1,18 @@
 import { APP_NOME, APP_VERSION } from "../../core/utils.js";
 
-const PAGINAS = [
-  { rotulo: "Painel", icone: "fa-chart-pie", ativa: true },
+export type Aba = "painel" | "vitrine";
+
+const PAGINAS: { rotulo: string; icone: string; aba?: Aba }[] = [
+  { rotulo: "Painel", icone: "fa-chart-pie", aba: "painel" },
+  { rotulo: "Vitrine", icone: "fa-wand-magic-sparkles", aba: "vitrine" },
   { rotulo: "Backlog", icone: "fa-list-check" },
   { rotulo: "Dashboard", icone: "fa-chart-line" },
   { rotulo: "Produção", icone: "fa-table-list" },
   { rotulo: "Técnicos", icone: "fa-users-gear" },
 ];
 
-// Reproduz o markup do Navbar.js do sistema atual (só a aba Painel está ativa no v2).
-export function Navbar({ onImportar }: { onImportar: () => void }) {
+// Reproduz o markup do Navbar.js do sistema atual.
+export function Navbar({ onImportar, aba, setAba }: { onImportar: () => void; aba: Aba; setAba: (a: Aba) => void }) {
   return (
     <nav className="navbar navbar-dark">
       <div className="container-fluid flex-wrap gap-2">
@@ -20,18 +23,24 @@ export function Navbar({ onImportar }: { onImportar: () => void }) {
             <small className="versao ms-2">v{String(APP_VERSION)}</small>
           </a>
           <nav className="nav-paginas" aria-label="Páginas">
-            {PAGINAS.map((p) => (
-              <a
-                key={p.rotulo}
-                className={`nav-pagina${p.ativa ? " ativa" : ""}`}
-                href="#"
-                aria-current={p.ativa ? "page" : undefined}
-                onClick={(e) => e.preventDefault()}
-              >
-                <i className={`fas ${p.icone} me-1`}></i>
-                {p.rotulo}
-              </a>
-            ))}
+            {PAGINAS.map((p) => {
+              const ativa = !!p.aba && p.aba === aba;
+              return (
+                <a
+                  key={p.rotulo}
+                  className={`nav-pagina${ativa ? " ativa" : ""}`}
+                  href="#"
+                  aria-current={ativa ? "page" : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (p.aba) setAba(p.aba);
+                  }}
+                >
+                  <i className={`fas ${p.icone} me-1`}></i>
+                  {p.rotulo}
+                </a>
+              );
+            })}
           </nav>
         </div>
         <div className="d-flex align-items-center flex-wrap gap-2">

@@ -6,8 +6,9 @@ import { ArquivoBrutoPanel } from "./painel/ArquivoBrutoPanel";
 import { Filtros } from "./painel/Filtros";
 import { Graficos } from "./painel/Graficos";
 import { KpiCards } from "./painel/KpiCards";
-import { Navbar } from "./painel/Navbar";
+import { Navbar, type Aba } from "./painel/Navbar";
 import { Ranking } from "./painel/Ranking";
+import { Vitrine } from "./vitrine/Vitrine";
 import { aplicar, daRegionalPrincipal, importarXlsx, processarRetrato, retratoDeExemplo } from "./pipeline";
 import type { Atividade, Excluidos } from "./types";
 
@@ -33,6 +34,7 @@ export default function App() {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [brutoVersao, setBrutoVersao] = useState(0);
+  const [aba, setAba] = useState<Aba>("painel");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -73,9 +75,14 @@ export default function App() {
 
   return (
     <>
-      <Navbar onImportar={() => inputRef.current?.click()} />
+      <Navbar onImportar={() => inputRef.current?.click()} aba={aba} setAba={setAba} />
       <input ref={inputRef} type="file" accept=".xlsx,.xlsm,.xls,.csv" hidden onChange={aoEscolherArquivo} />
 
+      {aba === "vitrine" ? (
+        <main className="container-fluid mt-3 mb-4">
+          <Vitrine />
+        </main>
+      ) : (
       <main className="container-fluid mt-3 mb-4" id="conteudo">
         <header className="dashboard-header d-flex flex-wrap justify-content-between align-items-center gap-3">
           <div>
@@ -163,6 +170,7 @@ export default function App() {
           </footer>
         </section>
       </main>
+      )}
     </>
   );
 }
