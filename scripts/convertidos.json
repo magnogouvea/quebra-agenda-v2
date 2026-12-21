@@ -11,5 +11,10 @@
     "ignorar": [
       "^const APP_VERSION = .*$"
     ]
+  },
+  "ToaLeitor": {
+    "farol": "js/services/ToaLeitor.js",
+    "sha256": "32288b3482b61514470b3de0416b6767cf4f4e7ffa133c2c106c979945c0a740",
+    "versao": "6.77"
   }
 }

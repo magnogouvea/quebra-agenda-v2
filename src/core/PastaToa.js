@@ -9,7 +9,7 @@ import { BaseReincidentes } from "./BaseReincidentes.js";
 import { CONFIG } from "./config.js";
 import { Dashboard } from "./Dashboard.js";
 import { Historico } from "./Historico";
-import { ToaLeitor } from "./ToaLeitor.js";
+import { ToaLeitor } from "./ToaLeitor";
 import { ToaStorage } from "./ToaStorage.js";
 import { APP_VERSION } from "./utils";
 /**

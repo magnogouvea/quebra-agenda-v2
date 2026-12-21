@@ -5,7 +5,7 @@
 // (npm run test:farol) conferem.
 import { CONFIG } from "./config.js";
 import { QuebraService } from "./QuebraService.js";
-import { ToaLeitor } from "./ToaLeitor.js";
+import { ToaLeitor } from "./ToaLeitor";
 import { agruparPor } from "./utils";
 
 /** [total, concluídas, quebras, revertidas] */

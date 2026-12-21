@@ -4,7 +4,7 @@
 // @ts-nocheck
 import { BaseParceiros } from "./BaseParceiros.js";
 import { CONFIG } from "./config.js";
-import { ToaLeitor } from "./ToaLeitor.js";
+import { ToaLeitor } from "./ToaLeitor";
 import { agruparPor } from "./utils";
 /**
  * QuebraService — regras de quebra, segmentos, filtros e agrupamentos.

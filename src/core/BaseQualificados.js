@@ -4,7 +4,7 @@
 // @ts-nocheck
 import { BaseParceiros } from "./BaseParceiros.js";
 import { NomesTec } from "./NomesTec.js";
-import { ToaLeitor } from "./ToaLeitor.js";
+import { ToaLeitor } from "./ToaLeitor";
 import { ToaStorage } from "./ToaStorage.js";
 /**
  * BaseQualificados — contratos QUALIFICADOS (RETORNO - QUALIFICAÇÕES D-1).

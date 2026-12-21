@@ -3,7 +3,7 @@
 /* eslint-disable */
 // @ts-nocheck
 import { CONFIG } from "./config.js";
-import { ToaLeitor } from "./ToaLeitor.js";
+import { ToaLeitor } from "./ToaLeitor";
 /**
  * BaseParceiros — o "PROCV" do painel.
  *

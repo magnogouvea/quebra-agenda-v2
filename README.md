@@ -39,7 +39,8 @@ paridade 1:1 com a aba **Painel** do sistema atual e, a partir daí, evoluir
    - [x] `Historico` (resumo diário: evolução, dia × dia anterior, regionais)
    - [x] `utils` (formatação, avisos, agrupamento). A versão do Farol (`APP_VERSION`) fica fora
      da trava: a sincronização a grava em `src/core/versao-farol.js`, que continua gerado.
-   - [ ] as demais (QuebraService, ToaLeitor, …)
+   - [x] `ToaLeitor` (leitura do arquivo do TOA, mapa de colunas, retrato e compactação)
+   - [ ] as demais (QuebraService, …)
 
 **Repositório público:** dados internos não vêm do Farol. O script deixa vazios os
 hashes de senha (`config.js`) e a lista de endereços de alarme com as regras de acesso

@@ -1,9 +1,72 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/services/ToaLeitor.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
+// CONVERTIDO para TypeScript a partir do Farol (js/services/ToaLeitor.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e o script avisa quando ele muda lá (aí a mudança tem
+// de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes dele
+// (npm run test:farol) conferem.
 import { CONFIG } from "./config.js";
 import { fmtNum } from "./utils";
+
+/** Coluna do TOA que o painel lê: chave interna -> cabeçalho no TOA. */
+export interface ColunaToa {
+  k: string;
+  h: string;
+  /** o TOA repete alguns nomes: qual ocorrência usar (1 = a primeira) */
+  ocorrencia?: number;
+  /** sem a ocorrência pedida, NÃO cai na última (fica sem a coluna) */
+  somenteEssa?: boolean;
+  obrigatoria?: boolean;
+}
+
+export interface ArquivoInfo {
+  nome?: string;
+  tamanho?: number;
+  modificadoEm?: number;
+}
+
+/** Retrato: a planilha do TOA reduzida às colunas usadas (linhas = valores em texto). */
+export interface Retrato {
+  formato: string;
+  versao: number;
+  arquivo: { nome: string; tamanho: number; modificadoEm: number };
+  importadoEm: number;
+  importadoPor: { id: string; nome: string } | null;
+  regiao: string;
+  versaoPainel?: string;
+  ufs: string[];
+  dataRef: string;
+  totalArquivo: number;
+  foraDaRegiao: number;
+  colunas: string[];
+  linhas: string[][];
+  avisos: string[];
+}
+
+/** Retrato no formato compacto (colunas repetitivas viram dicionário + índice). */
+export type RetratoCompacto = Omit<Retrato, "linhas"> & { dic: Record<string, string[]>; linhas: (string | number | undefined)[][] };
+
+export interface MapaColunas {
+  linhaCabecalho: number;
+  indices: Record<string, number>;
+  faltando: string[];
+  idxRec: number | undefined;
+}
+
+export interface ProcessadorToa {
+  readonly temCabecalho: boolean;
+  indicesUteis(): number[] | null;
+  linha(bruta: unknown[] | null | undefined): void;
+  finalizar(): Retrato;
+}
+
+interface ConfigLeitor {
+  regiao: string;
+  ufs: string[];
+  regionais?: Record<string, { ufs?: string[] }>;
+  regionalSP?: { uf?: string };
+}
+
+type Celula = unknown;
+
 /**
  * ToaLeitor — transforma a planilha exportada do TOA em um "retrato" enxuto.
  *
@@ -12,17 +75,20 @@ import { fmtNum } from "./utils";
  *  - Guarda as atividades das UFs de todas as regionais (CONFIG.regionais).
  *  - Não depende de tela: recebe a matriz de linhas e devolve o retrato.
  */
-class ToaLeitor {
-  static get FORMATO() {
+export class ToaLeitor {
+  /** nomes de técnico (login -> NOME) da última importação; nunca vão para o retrato */
+  static _ultimosNomes: Record<string, string> | undefined;
+
+  static get FORMATO(): string {
     return "quebra-agenda-toa";
   }
-  static get VERSAO() {
+  static get VERSAO(): number {
     return 1;
   }
 
   // chave interna -> cabeçalho no TOA. "ocorrencia": o TOA repete alguns nomes
   // (há duas "Janela de Serviço" e dois "Tipo de Atividade").
-  static get COLUNAS() {
+  static get COLUNAS(): ColunaToa[] {
     return [
       { k: "id", h: "ID da Atividade" },
       { k: "login", h: "Login do Técnico" },
@@ -113,11 +179,11 @@ class ToaLeitor {
    * "33687753|ACESSO VIRTUA|pendente33687754|BL 600M IP FIXO EMP PME PON FID|pendente33687754|..."
    * (id|NOME|status, colados). Devolve "BL 600M IP FIXO EMP PME PON FID (pendente)" ou "".
    */
-  static ipFixo(v) {
+  static ipFixo(v: Celula): string {
     const s = String(v ?? "");
     if (!/IP\s*FIXO/i.test(s)) return "";
     const partes = s.split("|");
-    const achados = [];
+    const achados: string[] = [];
     for (let i = 1; i < partes.length; i++) {
       const nome = partes[i].replace(/\s+/g, " ").trim();
       if (!/IP\s*FIXO/i.test(nome)) continue;
@@ -128,44 +194,44 @@ class ToaLeitor {
     return (achados.join(" + ") || "IP FIXO").slice(0, 200);
   }
 
-  static normalizarCabecalho(v) {
+  static normalizarCabecalho(v: Celula): string {
     return String(v ?? "")
       .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .replace(/\s+/g, " ")
       .trim()
       .toUpperCase();
   }
 
-  static texto(v, max = 300) {
+  static texto(v: Celula, max = 300): string {
     if (v === null || v === undefined) return "";
     if (v instanceof Date) {
       if (Number.isNaN(v.getTime())) return "";
-      const p = (n) => String(n).padStart(2, "0");
+      const p = (n: number) => String(n).padStart(2, "0");
       return `${p(v.getDate())}/${p(v.getMonth() + 1)}/${String(v.getFullYear()).slice(-2)}`;
     }
     return String(v).replace(/\s+/g, " ").trim().slice(0, max);
   }
 
   /** Acha a linha de cabeçalho (até a 10ª linha) e o índice de cada coluna. */
-  static mapearColunas(matriz) {
+  static mapearColunas(matriz: Celula[][]): MapaColunas | null {
     for (let r = 0; r < Math.min(10, matriz.length); r++) {
       const linha = matriz[r] || [];
-      const posicoes = new Map(); // cabeçalho normalizado -> [índices]
+      const posicoes = new Map<string, number[]>(); // cabeçalho normalizado -> [índices]
       linha.forEach((c, i) => {
         const n = this.normalizarCabecalho(c);
         if (!n) return;
         if (!posicoes.has(n)) posicoes.set(n, []);
-        posicoes.get(n).push(i);
+        posicoes.get(n)!.push(i);
       });
       if (!posicoes.has(this.normalizarCabecalho("Status da Atividade"))) continue;
 
-      const indices = {};
-      const faltando = [];
+      const indices: Record<string, number> = {};
+      const faltando: string[] = [];
       for (const col of this.COLUNAS) {
         const lista = posicoes.get(this.normalizarCabecalho(col.h)) || [];
         const n = col.ocorrencia || 1;
-        let idx = lista[n - 1];
+        let idx: number | undefined = lista[n - 1];
         if (idx === undefined && !col.somenteEssa) idx = lista[lista.length - 1];
         if (idx === undefined) {
           if (col.obrigatoria) faltando.push(col.h);
@@ -188,13 +254,13 @@ class ToaLeitor {
    * em inglês), "11/12/26" seria 11 de dezembro: troca dia e mês quando só a troca
    * fica perto do dia em que o arquivo foi gerado. Devolve a data corrigida (dd/mm/aa).
    */
-  static corrigirData(d, refMs) {
+  static corrigirData<T extends string | null | undefined>(d: T, refMs: number | null | undefined): T | string {
     const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(String(d || "").trim());
     if (!m || !refMs) return d;
     const ano = Number(m[3].length === 2 ? "20" + m[3] : m[3]);
     const a = Number(m[1]);
     const b = Number(m[2]);
-    const longe = (dia, mes) =>
+    const longe = (dia: number, mes: number) =>
       mes < 1 || mes > 12 || dia < 1 || dia > 31 ? Infinity : Math.abs(Date.UTC(ano, mes - 1, dia) - refMs) / 86400000;
     const LIMITE = 3; // dias
     if (longe(a, b) > LIMITE && longe(b, a) <= LIMITE) {
@@ -204,9 +270,9 @@ class ToaLeitor {
   }
 
   /** Corrige dataRef e a coluna Data do retrato (formato americano), pelo dia em que o arquivo foi gerado. */
-  static ajustarDatas(r) {
+  static ajustarDatas<R extends Retrato | null | undefined>(r: R): R {
     const ref = r && r.arquivo && r.arquivo.modificadoEm;
-    if (!ref || !r.dataRef) return r;
+    if (!r || !ref || !r.dataRef) return r;
     const jd = r.colunas.indexOf("data");
     if (jd >= 0 && new Set(r.linhas.slice(0, 5000).map((l) => l[jd])).size > 2) return r; // histórico (várias datas): não mexe
     const novo = this.corrigirData(r.dataRef, ref);
@@ -218,10 +284,10 @@ class ToaLeitor {
   }
 
   /** Data do Excel guardada como número (dias desde 1900) -> dd/mm/aa */
-  static dataDeSerial(n) {
+  static dataDeSerial(n: Celula): string | null {
     if (typeof n !== "number" || n < 20000 || n > 80000) return null;
     const d = new Date(Math.round((n - 25569) * 86400000));
-    const p = (x) => String(x).padStart(2, "0");
+    const p = (x: number) => String(x).padStart(2, "0");
     return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${String(d.getUTCFullYear()).slice(-2)}`;
   }
 
@@ -232,22 +298,22 @@ class ToaLeitor {
    *   p.finalizar()     -> retrato pronto (lança erro se o arquivo não servir)
    */
   /** UFs guardadas na importação: as de todas as regionais (ou só CONFIG.ufs, se não houver regionais). */
-  static ufsImportadas(cfg = CONFIG) {
-    const ufs = new Set();
+  static ufsImportadas(cfg: ConfigLeitor = CONFIG): string[] {
+    const ufs = new Set<string>();
     for (const r of Object.values(cfg.regionais || {})) for (const u of r.ufs || []) ufs.add(u.toUpperCase());
     if (cfg.regionalSP && cfg.regionalSP.uf) ufs.add(cfg.regionalSP.uf.toUpperCase());
     if (!ufs.size) for (const u of cfg.ufs) ufs.add(u.toUpperCase());
     return [...ufs];
   }
 
-  static novoProcessador(arquivo = {}, cfg = CONFIG) {
+  static novoProcessador(arquivo: ArquivoInfo = {}, cfg: ConfigLeitor = CONFIG): ProcessadorToa {
     const self = this;
     const ufs = new Set(this.ufsImportadas(cfg));
-    const linhas = [];
-    const contagemData = new Map();
-    const nomes = new Map(); // login -> NOME do técnico (coluna "Recurso"); fica à parte do retrato
-    let mapa = null;
-    let chaves = null;
+    const linhas: string[][] = [];
+    const contagemData = new Map<string, number>();
+    const nomes = new Map<string, string>(); // login -> NOME do técnico (coluna "Recurso"); fica à parte do retrato
+    let mapa: MapaColunas | null = null;
+    let chaves: string[] = [];
     let antesDoCabecalho = 0;
     let totalArquivo = 0;
     let foraDaRegiao = 0;
@@ -269,26 +335,31 @@ class ToaLeitor {
           if (!m) return;
           if (m.faltando.length) throw new Error(`Faltam colunas no arquivo: ${m.faltando.join(", ")}.`);
           mapa = m;
-          chaves = self.COLUNAS.map((c) => c.k).filter((k) => k in mapa.indices);
+          chaves = self.COLUNAS.map((c) => c.k).filter((k) => k in m.indices);
           return;
         }
         if (!bruta || !bruta.some((c) => c !== null && c !== undefined && c !== "")) return;
         totalArquivo++;
+        const ix = mapa.indices;
         // NOME do técnico (coluna "Recurso") por login — guardado à parte, nunca no retrato.
-        if (mapa.indices.login !== undefined && mapa.idxRec !== undefined) {
-          const login = self.texto(bruta[mapa.indices.login], 40);
+        if (ix.login !== undefined && mapa.idxRec !== undefined) {
+          const login = self.texto(bruta[ix.login], 40);
           const nome = self.texto(bruta[mapa.idxRec], 80);
           if (login && nome) nomes.set(login, nome);
         }
-        const uf = self.texto(bruta[mapa.indices.uf], 5).toUpperCase();
+        const uf = self.texto(bruta[ix.uf], 5).toUpperCase();
         if (!ufs.has(uf)) {
           foraDaRegiao++;
           return;
         }
         const linha = chaves.map((k) => {
-          const bruto = bruta[mapa.indices[k]];
+          const bruto = bruta[ix[k]];
           let v =
-            k === "ipfixo" ? self.ipFixo(bruto) : k === "data" && typeof bruto === "number" ? self.dataDeSerial(bruto) || self.texto(bruto) : self.texto(bruto);
+            k === "ipfixo"
+              ? self.ipFixo(bruto)
+              : k === "data" && typeof bruto === "number"
+                ? self.dataDeSerial(bruto) || self.texto(bruto)
+                : self.texto(bruto);
           if (k === "st") v = v.toLowerCase();
           if (k === "uf") v = uf;
           if (k === "cid") v = v.toUpperCase();
@@ -313,7 +384,7 @@ class ToaLeitor {
    * arquivo: { nome, tamanho, modificadoEm } (só para registro).
    * Devolve o retrato pronto para guardar/compartilhar. Lança erro se não for do TOA.
    */
-  static processarMatriz(matriz, arquivo = {}, cfg = CONFIG) {
+  static processarMatriz(matriz: Celula[][], arquivo: ArquivoInfo = {}, cfg: ConfigLeitor = CONFIG): Retrato {
     if (!Array.isArray(matriz) || matriz.length < 2) {
       throw new Error("A planilha está vazia.");
     }
@@ -322,14 +393,30 @@ class ToaLeitor {
     return p.finalizar();
   }
 
-  static _montarRetrato({ arquivo, cfg, chaves, linhas, contagemData, totalArquivo, foraDaRegiao }) {
+  static _montarRetrato({
+    arquivo,
+    cfg,
+    chaves,
+    linhas,
+    contagemData,
+    totalArquivo,
+    foraDaRegiao,
+  }: {
+    arquivo: ArquivoInfo;
+    cfg: ConfigLeitor;
+    chaves: string[];
+    linhas: string[][];
+    contagemData: Map<string, number>;
+    totalArquivo: number;
+    foraDaRegiao: number;
+  }): Retrato {
     if (totalArquivo === 0) throw new Error("A planilha não tem atividades.");
 
     let dataRef = "";
     let maior = 0;
     for (const [d, n] of contagemData) if (n > maior) [dataRef, maior] = [d, n];
 
-    const avisos = [];
+    const avisos: string[] = [];
     if (!linhas.length) {
       avisos.push(`Nenhuma atividade das UFs das regionais no arquivo (${fmtNum(totalArquivo)} atividades sem UF reconhecida).`);
     }
@@ -362,28 +449,31 @@ class ToaLeitor {
    * Confere um retrato lido da pasta ou do navegador (nunca confia no conteúdo).
    * Devolve o retrato limpo ou null.
    */
-  static validarRetrato(r) {
+  static validarRetrato(entrada: unknown): Retrato | null {
+    const r = entrada as Record<string, any> | null;
     if (!r || typeof r !== "object" || r.formato !== this.FORMATO) return null;
     if (!Array.isArray(r.colunas) || !Array.isArray(r.linhas) || r.linhas.length > 300000) return null;
-    if (!r.colunas.every((k) => typeof k === "string")) return null;
-    for (const k of ["st", "uf", "cid", "stos"]) if (!r.colunas.includes(k)) return null;
+    if (!r.colunas.every((k: unknown) => typeof k === "string")) return null;
+    const colunas = r.colunas as string[];
+    for (const k of ["st", "uf", "cid", "stos"]) if (!colunas.includes(k)) return null;
 
     // Formato compacto (r.dic): a coluna guarda o índice do valor no dicionário
-    const dic = r.dic && typeof r.dic === "object" && !Array.isArray(r.dic) ? r.dic : null;
-    const dicDe = r.colunas.map((k) => (dic && Array.isArray(dic[k]) ? dic[k] : null));
+    const dic = r.dic && typeof r.dic === "object" && !Array.isArray(r.dic) ? (r.dic as Record<string, unknown>) : null;
+    const dicDe = colunas.map((k) => (dic && Array.isArray(dic[k]) ? (dic[k] as unknown[]) : null));
 
     // Só as colunas conhecidas ficam. Colunas antigas (ex.: "tec", o nome do técnico,
     // retirado por LGPD) são descartadas ao carregar arquivos importados antes.
     const conhecidas = new Set(this.COLUNAS.map((c) => c.k));
-    const manter = r.colunas.map((k, i) => (conhecidas.has(k) ? i : -1)).filter((i) => i >= 0);
-    const n = r.colunas.length;
-    const linhas = [];
-    for (const l of r.linhas) {
+    const manter = colunas.map((k, i) => (conhecidas.has(k) ? i : -1)).filter((i) => i >= 0);
+    const n = colunas.length;
+    const linhas: string[][] = [];
+    for (const l of r.linhas as unknown[]) {
       if (!Array.isArray(l) || l.length !== n) continue;
       linhas.push(
         manter.map((i) => {
-          let v = l[i];
-          if (dicDe[i]) v = Number.isInteger(v) && v >= 0 && v < dicDe[i].length ? dicDe[i][v] : "";
+          let v: unknown = l[i];
+          const d = dicDe[i];
+          if (d) v = Number.isInteger(v) && (v as number) >= 0 && (v as number) < d.length ? d[v as number] : "";
           return typeof v === "string" ? v.slice(0, 300) : typeof v === "number" ? String(v) : "";
         }),
       );
@@ -399,18 +489,16 @@ class ToaLeitor {
         modificadoEm: Number(arq.modificadoEm) || 0,
       },
       importadoEm: Number(r.importadoEm) || 0,
-      importadoPor: por
-        ? { id: String(por.id || "").slice(0, 40), nome: String(por.nome || "").slice(0, 60) }
-        : null,
+      importadoPor: por ? { id: String(por.id || "").slice(0, 40), nome: String(por.nome || "").slice(0, 60) } : null,
       regiao: String(r.regiao || "").slice(0, 20),
       versaoPainel: String(r.versaoPainel || "").slice(0, 10),
-      ufs: Array.isArray(r.ufs) ? r.ufs.map((u) => String(u).slice(0, 5)) : [],
+      ufs: Array.isArray(r.ufs) ? r.ufs.map((u: unknown) => String(u).slice(0, 5)) : [],
       dataRef: String(r.dataRef || "").slice(0, 20),
       totalArquivo: Number(r.totalArquivo) || 0,
       foraDaRegiao: Number(r.foraDaRegiao) || 0,
-      colunas: manter.map((i) => r.colunas[i]),
+      colunas: manter.map((i) => colunas[i]),
       linhas,
-      avisos: Array.isArray(r.avisos) ? r.avisos.map((a) => String(a).slice(0, 300)).slice(0, 20) : [],
+      avisos: Array.isArray(r.avisos) ? r.avisos.map((a: unknown) => String(a).slice(0, 300)).slice(0, 20) : [],
     });
   }
 
@@ -419,11 +507,11 @@ class ToaLeitor {
    * (status, cidade, U.N, janela...) viram um dicionário, e cada linha guarda só o índice.
    * validarRetrato() desfaz isso ao ler.
    */
-  static compactar(r) {
+  static compactar(r: Retrato): RetratoCompacto {
     const n = r.linhas.length;
-    const dic = {};
+    const dic: Record<string, string[]> = {};
     const indice = r.colunas.map((k, j) => {
-      const valores = new Map();
+      const valores = new Map<string, number>();
       for (const l of r.linhas) if (!valores.has(l[j])) valores.set(l[j], valores.size);
       if (valores.size > Math.max(50, n * 0.5)) return null; // quase tudo diferente: não compensa
       dic[k] = [...valores.keys()];
@@ -432,12 +520,12 @@ class ToaLeitor {
     return {
       ...r,
       dic,
-      linhas: r.linhas.map((l) => l.map((v, j) => (indice[j] ? indice[j].get(v) : v))),
+      linhas: r.linhas.map((l) => l.map((v, j) => (indice[j] ? indice[j]!.get(v) : v))),
     };
   }
 
   /** Qual retrato é mais novo: o arquivo do TOA mais recente; empate = importado por último. */
-  static maisNovo(a, b) {
+  static maisNovo<T extends Retrato>(a: T | null | undefined, b: T | null | undefined): T | null | undefined {
     if (!a) return b;
     if (!b) return a;
     if (a.arquivo.modificadoEm !== b.arquivo.modificadoEm) {
@@ -446,14 +534,12 @@ class ToaLeitor {
     return a.importadoEm >= b.importadoEm ? a : b;
   }
 
-  static assinatura(r) {
+  static assinatura(r: Retrato | null | undefined): string {
     return r ? `${r.arquivo.modificadoEm}|${r.importadoEm}|${r.linhas.length}` : "";
   }
 
   /** Nomes de técnico (login -> NOME) da última importação. Nunca vão para o retrato. */
-  static ultimosNomes() {
+  static ultimosNomes(): Record<string, string> {
     return this._ultimosNomes || {};
   }
 }
-
-export { ToaLeitor };

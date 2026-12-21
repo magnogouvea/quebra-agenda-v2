@@ -2,7 +2,7 @@
 // módulo a módulo; por ora o núcleo entra como `any` controlado nesta fronteira.
 import { QuebraService as QuebraService_ } from "../core/QuebraService.js";
 import { CONFIG as CONFIG_ } from "../core/config.js";
-import { ToaLeitor as ToaLeitor_ } from "../core/ToaLeitor.js";
+import { ToaLeitor as ToaLeitor_ } from "../core/ToaLeitor";
 import { LeitorXlsx as LeitorXlsx_ } from "../core/LeitorXlsx.js";
 import { fmtNum as fmtNum_, fmtPct as fmtPct_ } from "../core/utils";
 
