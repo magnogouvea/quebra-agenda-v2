@@ -9,7 +9,7 @@ import { BaseParceiros } from "./BaseParceiros.js";
 import { BaseReincidentes } from "./BaseReincidentes.js";
 import { Capacidade } from "./Capacidade.js";
 import { Dashboard } from "./Dashboard.js";
-import { Historico } from "./Historico.js";
+import { Historico } from "./Historico";
 import { Nuvem } from "./Nuvem.js";
 /**
  * ToaStorage — onde o painel guarda os dados.

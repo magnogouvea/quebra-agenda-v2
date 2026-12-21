@@ -3,7 +3,7 @@
 // LGPD: só o login do técnico.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BaseReincidentes } from "../../core/BaseReincidentes.js";
-import { Historico } from "../../core/Historico.js";
+import { Historico } from "../../core/Historico";
 import { fmtNum, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 import { BadgeStatus } from "./Cartao";

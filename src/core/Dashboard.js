@@ -4,7 +4,7 @@
 // @ts-nocheck
 import { BacklogService } from "./BacklogService.js";
 import { CONFIG } from "./config.js";
-import { Historico } from "./Historico.js";
+import { Historico } from "./Historico";
 import { PastaToa } from "./PastaToa.js";
 import { QuebraService } from "./QuebraService.js";
 import { ToaStorage } from "./ToaStorage.js";

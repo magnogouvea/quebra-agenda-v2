@@ -2,11 +2,11 @@
 // (js/painel/historico.js) e do Graficos.evolucao (js/graficos.js) do Farol.
 // Lê o resumo diário guardado a cada importação (Historico); os filtros não se aplicam.
 import { useMemo } from "react";
-import { Historico } from "../../core/Historico.js";
+import { Historico, type HistoricoDados, type Numeros } from "../../core/Historico";
 import { fmtNum, fmtPct, QuebraService as QS } from "../domain";
 import { Grafico } from "./Graficos";
 
-type Serie = { dia: string; n: number[] };
+type Serie = { dia: string; n: Numeros };
 
 function cfgEvolucao(serie: Serie[]) {
   const qb = serie.map((x) => (x.n[1] ? Math.round(((x.n[2] * 100) / x.n[1]) * 100) / 100 : null));
@@ -59,13 +59,13 @@ function indicadores(x: Serie | null | undefined) {
   };
 }
 
-export function Evolucao({ historico, segmento, regional, dataRef }: { historico: any; segmento: string; regional: string; dataRef?: string }) {
+export function Evolucao({ historico, segmento, regional, dataRef }: { historico: HistoricoDados; segmento: string; regional: string; dataRef?: string }) {
   const seg = QS.segmento(segmento);
   const serie: Serie[] = useMemo(
     () =>
       Historico.ultimosDias(historico, 30)
-        .map((d: string) => ({ dia: d, n: Historico.daRegional(historico, d, seg.id, regional) }))
-        .filter((x: any) => x.n),
+        .map((d) => ({ dia: d, n: Historico.daRegional(historico, d, seg.id, regional) }))
+        .filter((x): x is Serie => x.n !== null),
     [historico, seg.id, regional],
   );
   const config = useMemo(() => (serie.length ? cfgEvolucao(serie) : null), [serie]);

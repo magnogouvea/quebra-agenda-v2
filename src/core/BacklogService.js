@@ -6,7 +6,7 @@ import { BaseParceiros } from "./BaseParceiros.js";
 import { BaseReincidentes } from "./BaseReincidentes.js";
 import { CODIGOS_TECNICOS } from "./codigos-tecnicos.js";
 import { CONFIG } from "./config.js";
-import { Historico } from "./Historico.js";
+import { Historico } from "./Historico";
 /**
  * BacklogService — quebras TÉCNICAS que precisam de tratamento.
  *

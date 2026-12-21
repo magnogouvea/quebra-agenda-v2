@@ -11,10 +11,17 @@
 //   - enderecos-alarme.js: a lista de endereços e as regras de acesso ficam vazias.
 //
 // Os arquivos gerados começam com "GERADO" — não edite à mão: rode o script de novo.
+//
+// CONVERTIDOS para TypeScript (scripts/convertidos.json): não são mais copiados. O
+// script guarda o hash do arquivo do Farol usado na conversão e PARA COM ERRO quando
+// ele muda lá — aí a mudança tem de ser levada ao .ts à mão. Depois de levar:
+//   node scripts/sincronizar-nucleo.mjs <pasta> --aceitar Historico
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
 const origem = process.argv[2];
+const aceitar = new Set(process.argv.includes("--aceitar") ? process.argv.slice(process.argv.indexOf("--aceitar") + 1) : []);
 if (!origem || !fs.existsSync(path.join(origem, "js", "config.js"))) {
   console.error("Uso: node scripts/sincronizar-nucleo.mjs <pasta quebra-agenda-deploy do Farol>");
   process.exit(1);
@@ -48,6 +55,12 @@ const ARQUIVOS = {
   "js/services/Antiquebra.js": "Antiquebra.js",
   "js/services/PastaToa.js": "PastaToa.js",
 };
+
+// Regras já convertidas para TypeScript: { "Historico": { farol, sha256, versao } }
+const arqConvertidos = path.resolve(destino, "..", "..", "scripts", "convertidos.json");
+const convertidos = fs.existsSync(arqConvertidos) ? JSON.parse(fs.readFileSync(arqConvertidos, "utf8")) : {};
+const convertido = (nome) => convertidos[nome.replace(/\.js$/, "")];
+const hash = (txt) => crypto.createHash("sha256").update(txt).digest("hex");
 
 const ler = (rel) => fs.readFileSync(path.join(origem, rel), "utf8");
 const versao = (/APP_VERSION\s*=\s*"([^"]+)"/.exec(ler("js/utils.js")) || [])[1] || "?";
@@ -88,7 +101,15 @@ function semTextos(txt) {
 }
 
 fs.mkdirSync(destino, { recursive: true });
+const mudaramNoFarol = [];
 for (const [rel, nome] of Object.entries(ARQUIVOS)) {
+  const conv = convertido(nome);
+  if (conv) {
+    const h = hash(fontes[nome]);
+    if (aceitar.has(nome.replace(/\.js$/, ""))) Object.assign(conv, { sha256: h, versao });
+    else if (h !== conv.sha256) mudaramNoFarol.push(`${nome.replace(/\.js$/, ".ts")} (convertido do Farol v${conv.versao}; ${rel} mudou)`);
+    continue; // o .ts é mantido à mão
+  }
   let txt = limpar(nome, fontes[nome]).replace(/^\s*"use strict";\s*$/m, "");
   const meus = new Set([...txt.matchAll(DECL)].map((m) => m[1]));
   const codigo = semTextos(txt);
@@ -103,7 +124,7 @@ for (const [rel, nome] of Object.entries(ARQUIVOS)) {
     "/* eslint-disable */\n// @ts-nocheck\n";
   const imp = Object.entries(imports)
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([de, ids]) => `import { ${ids.sort().join(", ")} } from "./${de}";`)
+    .map(([de, ids]) => `import { ${ids.sort().join(", ")} } from "./${convertido(de) ? de.replace(/\.js$/, "") : de}";`)
     .join("\n");
   const exp = meus.size ? `\nexport { ${[...meus].join(", ")} };\n` : "\n";
   fs.writeFileSync(path.join(destino, nome), cab + (imp ? imp + "\n" : "") + txt.trimEnd() + "\n" + exp);
@@ -123,4 +144,18 @@ const destXlsx = path.resolve(destino, "..", "..", "public", "vendor", "sheetjs"
 fs.mkdirSync(destXlsx, { recursive: true });
 for (const f of ["xlsx.full.min.js", "LICENSE"]) fs.copyFileSync(path.join(origem, "vendor", "sheetjs", f), path.join(destXlsx, f));
 
-console.log(`Núcleo sincronizado com o Farol v${versao}: ${Object.keys(ARQUIVOS).length} arquivos em src/core/ e ${CSS.length} CSS em public/css/.`);
+if (aceitar.size) fs.writeFileSync(arqConvertidos, JSON.stringify(convertidos, null, 2) + "\n");
+const nConv = Object.keys(ARQUIVOS).filter((rel) => convertido(ARQUIVOS[rel])).length;
+console.log(
+  `Núcleo sincronizado com o Farol v${versao}: ${Object.keys(ARQUIVOS).length - nConv} arquivos em src/core/` +
+    (nConv ? ` (+${nConv} já em TypeScript)` : "") +
+    ` e ${CSS.length} CSS em public/css/.`,
+);
+if (mudaramNoFarol.length) {
+  console.error(
+    "\n⚠ Regras já convertidas para TypeScript MUDARAM no Farol — leve a mudança ao .ts à mão:\n" +
+      mudaramNoFarol.map((m) => "   - " + m).join("\n") +
+      "\n  Depois rode de novo com --aceitar <Nome> (ex.: --aceitar Historico).",
+  );
+  process.exit(1);
+}

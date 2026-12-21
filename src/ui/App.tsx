@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArquivoAcumulado, diaDe } from "../core/AcumuladoUf";
 import { ArquivoBruto } from "../core/ArquivoBruto";
-import { Historico } from "../core/Historico.js";
+import { Historico, type HistoricoDados } from "../core/Historico";
 import { ToaStorage } from "../core/ToaStorage.js";
 import { APP_NOME, APP_VERSION } from "../core/utils.js";
 import { PaginaNacional } from "./mapa/PaginaNacional";
@@ -52,7 +52,7 @@ export default function App() {
   const [dataRef, setDataRef] = useState<string | undefined>(undefined);
   const [ufsArquivo, setUfsArquivo] = useState<string[] | undefined>(undefined);
   // resumo de cada dia importado (evolução), guardado neste navegador — igual ao Farol
-  const [historico, setHistorico] = useState<any>(() => Historico.vazio());
+  const [historico, setHistorico] = useState<HistoricoDados>(() => Historico.vazio());
   // painel da regional | aba "Regionais" (comparação)
   const [visao, setVisaoEstado] = useState<"painel" | "regionais">(() => {
     try {
@@ -73,7 +73,7 @@ export default function App() {
 
   useEffect(() => {
     ToaStorage.ler("historico")
-      .then((h: any) => setHistorico((atual: any) => Historico.mesclar(atual, Historico.validar(h) || Historico.vazio())))
+      .then((h: unknown) => setHistorico((atual) => Historico.mesclar(atual, Historico.validar(h) || Historico.vazio())))
       .catch((e: any) => console.warn("histórico não foi lido:", e));
   }, []);
 

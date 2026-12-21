@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { BaseParceiros } from "../../core/BaseParceiros.js";
 import { BaseReincidentes } from "../../core/BaseReincidentes.js";
-import { Historico } from "../../core/Historico.js";
+import { Historico } from "../../core/Historico";
 import { QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 

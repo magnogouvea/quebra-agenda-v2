@@ -30,7 +30,14 @@ paridade 1:1 com a aba **Painel** do sistema atual e, a partir daí, evoluir
    - [x] Gráficos (status, janelas, QB% por U.N, códigos de baixa, produção ao longo do dia — mesmas séries e dicas do Farol)
    - [x] Evolução diária + "Dia × dia anterior" (histórico guardado neste navegador a cada importação)
    - [x] Aba Regionais (gráfico, cartões, evolução do QB% por regional e tabela comparativa)
-4. Depois, as regras passam de `.js` para `.ts` uma a uma.
+4. **Regras em TypeScript**, uma a uma. A regra convertida (`src/core/Nome.ts`, começa com
+   `// CONVERTIDO`) sai da cópia automática e vira código do v2, com tipos. A lógica continua a
+   do Farol, e `npm run test:farol` confere.
+   - **Trava:** `scripts/convertidos.json` guarda o hash do arquivo do Farol usado na conversão.
+     Se a regra mudar no Farol, `npm run sincronizar` **para com erro** e diz qual mudou. Leve a
+     mudança ao `.ts` e rode `node scripts/sincronizar-nucleo.mjs <pasta do Farol> --aceitar Nome`.
+   - [x] `Historico` (resumo diário: evolução, dia × dia anterior, regionais)
+   - [ ] as demais (QuebraService, ToaLeitor, utils, …)
 
 **Repositório público:** dados internos não vêm do Farol. O script deixa vazios os
 hashes de senha (`config.js`) e a lista de endereços de alarme com as regras de acesso

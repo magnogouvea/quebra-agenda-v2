@@ -21,7 +21,15 @@ if (!playwright) { console.error("Playwright não encontrado."); process.exit(1)
 
 const raiz = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const core = path.join(raiz, "src", "core");
-const modulos = fs.readdirSync(core).filter((f) => f.endsWith(".js") && fs.readFileSync(path.join(core, f), "utf8").startsWith("// GERADO"));
+// núcleo: os .js GERADOS do Farol + as regras já CONVERTIDAS para .ts (transformadas em JS na hora)
+const esbuild = require("esbuild");
+const modulos = fs
+  .readdirSync(core)
+  .filter((f) => {
+    const txt = fs.readFileSync(path.join(core, f), "utf8");
+    return (f.endsWith(".js") && txt.startsWith("// GERADO")) || (f.endsWith(".ts") && txt.startsWith("// CONVERTIDO"));
+  })
+  .map((f) => f.replace(/\.ts$/, ""));
 const pagina = `<!doctype html><meta charset="utf-8"><body>
 <script type="module">
 ${modulos.map((m, i) => `import * as m${i} from "/core/${m}";`).join("\n")}
@@ -31,9 +39,12 @@ const s = document.createElement("script"); s.src = "/farol/testes.js"; document
 const srv = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split("?")[0]);
   if (u === "/") { res.writeHead(200, { "Content-Type": "text/html" }); return res.end(pagina); }
-  const f = u.startsWith("/core/") ? path.join(core, u.slice(6)) : u === "/farol/testes.js" ? path.join(farol, "js", "testes.js") : null;
-  if (!f || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+  let f = u.startsWith("/core/") ? path.join(core, u.slice(6)) : u === "/farol/testes.js" ? path.join(farol, "js", "testes.js") : null;
+  // import "./Historico" (sem extensão) = regra convertida: Historico.ts
+  if (f && !fs.existsSync(f) && fs.existsSync(f + ".ts")) f += ".ts";
+  if (!f || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { "Content-Type": "text/javascript" });
+  if (f.endsWith(".ts")) return res.end(esbuild.transformSync(fs.readFileSync(f, "utf8"), { loader: "ts", format: "esm", target: "es2021" }).code);
   res.end(fs.readFileSync(f));
 }).listen(0);
 const porta = srv.address().port;

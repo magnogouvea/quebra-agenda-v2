@@ -4,7 +4,7 @@
 // @ts-nocheck
 import { BaseParceiros } from "./BaseParceiros.js";
 import { CONFIG } from "./config.js";
-import { Historico } from "./Historico.js";
+import { Historico } from "./Historico";
 /**
  * BaseReincidentes — contratos e endereços que já tiveram QUEBRA.
  *

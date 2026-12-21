@@ -2,7 +2,7 @@
 // mesmo nome de arquivo). LGPD: só o login do técnico.
 // O SheetJS (public/vendor/sheetjs, copiado do Farol) só é baixado no primeiro clique.
 import { BaseReincidentes } from "../../core/BaseReincidentes.js";
-import { Historico } from "../../core/Historico.js";
+import { Historico } from "../../core/Historico";
 import { showToast } from "../../core/utils.js";
 import { fmtNum, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";

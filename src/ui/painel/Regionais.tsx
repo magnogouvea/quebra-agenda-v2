@@ -2,7 +2,7 @@
 // (js/painel/regionais.js) e de Graficos.regionais / regionaisEvolucao (js/graficos.js) do Farol.
 import Chart from "chart.js/auto";
 import { useMemo } from "react";
-import { Historico } from "../../core/Historico.js";
+import { Historico, type HistoricoDados } from "../../core/Historico";
 import { agruparPor, corFaixa } from "../../core/utils.js";
 import { CONFIG, fmtNum, fmtPct, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
@@ -104,7 +104,7 @@ function cfgRegionais(linhas: Linha[]) {
 }
 
 // Evolução do QB% de cada regional (uma linha por regional)
-function cfgRegionaisEvolucao(h: any, segId: string, siglas: string[]) {
+function cfgRegionaisEvolucao(h: HistoricoDados, segId: string, siglas: string[]) {
   const dias: string[] = Historico.ultimosDias(h, 30);
   if (dias.length < 2 || !siglas.length) return null;
   // código de cores da fibra: azul, laranja, verde, marrom, ardósia, vermelho, amarelo, violeta, rosa, água
@@ -170,7 +170,7 @@ export function Regionais({
 }: {
   todasGerais: Atividade[];
   segmento: string;
-  historico: any;
+  historico: HistoricoDados;
   ufsDoArquivo?: string[];
   onVoltar: () => void;
 }) {
