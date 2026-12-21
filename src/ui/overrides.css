@@ -49,3 +49,12 @@
 .reg-sua {
   white-space: nowrap;
 }
+
+/* Menu lateral: páginas do Farol ainda não migradas para o v2 */
+.menu-em-breve {
+  opacity: 0.55;
+  cursor: default;
+}
+.menu-em-breve small {
+  font-size: 0.72rem;
+}

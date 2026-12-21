@@ -30,6 +30,12 @@ paridade 1:1 com a aba **Painel** do sistema atual e, a partir daí, evoluir
    - [x] Gráficos (status, janelas, QB% por U.N, códigos de baixa, produção ao longo do dia — mesmas séries e dicas do Farol)
    - [x] Evolução diária + "Dia × dia anterior" (histórico guardado neste navegador a cada importação)
    - [x] Aba Regionais (gráfico, cartões, evolução do QB% por regional e tabela comparativa)
+   - [x] Barra do topo com menu lateral (hambúrguer), menu **Ações** (anexar arquivo mais novo, limpar),
+     cabeçalho e linha de "Última atualização" iguais ao Farol (`Navbar.tsx`)
+   - [x] Importação com as mesmas regras do Farol (`lerArquivo` em `pipeline.ts`): leitor rápido com a
+     hora em que o TOA gerou o arquivo (SheetJS como reserva), só aceita a **carga da Regional Cabo Leste
+     completa**, vários arquivos de uma vez, e o último arquivo fica **guardado neste navegador** (abre
+     de novo depois do F5). O TOA bruto segue a regra do Farol: sem API, nada pesado fica no navegador.
 4. **Regras em TypeScript**, uma a uma. A regra convertida (`src/core/Nome.ts`, começa com
    `// CONVERTIDO`) sai da cópia automática e vira código do v2, com tipos. A lógica continua a
    do Farol, e `npm run test:farol` confere.

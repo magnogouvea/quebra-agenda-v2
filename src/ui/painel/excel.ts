@@ -60,7 +60,7 @@ export function nomeArquivoExcel(base: string, dataRef?: string): string {
 }
 
 let carregando: Promise<any> | null = null;
-function garantirXLSX(): Promise<any> {
+export function garantirXLSX(): Promise<any> {
   const w = window as any;
   if (w.XLSX) return Promise.resolve(w.XLSX);
   carregando ??= new Promise((ok, falha) => {
