@@ -12,6 +12,7 @@ import { Navbar, type Aba } from "./painel/Navbar";
 import { Avisos } from "./painel/Avisos";
 import { Lista, type ListaAberta } from "./painel/Lista";
 import { Ranking } from "./painel/Ranking";
+import { VisaoPorOS } from "./painel/VisaoPorOS";
 import { Vitrine } from "./vitrine/Vitrine";
 import { aplicar, importarXlsx, processarRetrato, retratoDeExemplo } from "./pipeline";
 import type { Atividade, Excluidos } from "./types";
@@ -183,6 +184,7 @@ export default function App() {
               {regras}
             </p>
           ) : null}
+          {segmento === "MIGRACAO" && <VisaoPorOS lista={filtrada} />}
 
           <Filtros
             base={base}

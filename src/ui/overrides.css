@@ -1,3 +1,46 @@
 /* Pequenos ajustes do v2 (o visual principal vem do CSS real do sistema). */
 .graf-caixa { position: relative; height: 240px; }
 .graf-caixa-larga { height: 300px; }
+
+/* Abas da barra do v2 (o Farol passou a usar menu lateral e tirou estas regras do
+   base.css; ficam aqui porque public/css/ é sobrescrito pela sincronização). */
+.nav-paginas {
+  display: flex;
+  align-self: stretch;
+  gap: 0.25rem;
+  margin-left: 0.75rem;
+}
+.nav-pagina {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.nav-pagina i {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.nav-pagina:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--border-color);
+}
+.nav-pagina.ativa {
+  font-weight: 700;
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+}
+@media (max-width: 768px) {
+  .nav-paginas {
+    margin-left: 0;
+  }
+}
+@media print {
+  .nav-paginas {
+    display: none !important;
+  }
+}

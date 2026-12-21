@@ -26,7 +26,8 @@ paridade 1:1 com a aba **Painel** do sistema atual e, a partir daí, evoluir
    - [x] Cartões de aviso (reincidentes, alarme, IP FIXO, qualificados), KPIs clicáveis,
      filtros completos, troca de regional e lista de atividades (`Lista.tsx`)
    - [x] Exportar a lista em Excel (`excel.ts`, mesmas colunas do Farol; SheetJS em `public/vendor/sheetjs`, carregado no 1º clique)
-   - [ ] Visão por O.S, Gráficos
+   - [x] Visão por O.S (aba Migração, `VisaoPorOS.tsx`)
+   - [ ] Gráficos
 4. Depois, as regras passam de `.js` para `.ts` uma a uma.
 
 **Repositório público:** dados internos não vêm do Farol. O script deixa vazios os
