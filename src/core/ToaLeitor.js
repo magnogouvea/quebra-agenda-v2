@@ -1,6 +1,9 @@
-import { CONFIG } from './config.js';
-import { fmtNum } from './utils.js';
-
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/services/ToaLeitor.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
+import { CONFIG } from "./config.js";
+import { fmtNum } from "./utils.js";
 /**
  * ToaLeitor — transforma a planilha exportada do TOA em um "retrato" enxuto.
  *
@@ -9,7 +12,7 @@ import { fmtNum } from './utils.js';
  *  - Guarda as atividades das UFs de todas as regionais (CONFIG.regionais).
  *  - Não depende de tela: recebe a matriz de linhas e devolve o retrato.
  */
-export class ToaLeitor {
+class ToaLeitor {
   static get FORMATO() {
     return "quebra-agenda-toa";
   }
@@ -38,6 +41,8 @@ export class ToaLeitor {
       { k: "ativ", h: "Tipo de Atividade", ocorrencia: 2 },
       { k: "ctr", h: "Contrato", obrigatoria: true },
       { k: "cap", h: "Categorias da Capacidade" },
+      // Habilidade de Trabalho (coluna Z), ex.: "Inst Cabo(1/100), PON(1/100), Sem Sinergia(1/100)"
+      { k: "hab", h: "Habilidade de Trabalho" },
       { k: "seg", h: "Segmentação", obrigatoria: true },
       { k: "node", h: "Node" },
       { k: "un", h: "Recurso Pai", obrigatoria: true },
@@ -168,7 +173,11 @@ export class ToaLeitor {
         }
         indices[col.k] = idx;
       }
-      return { linhaCabecalho: r, indices, faltando };
+      // Coluna "Recurso" = NOME do técnico. NÃO entra no retrato (LGPD): fica só
+      // numa base separada, visível apenas no modo Adm. Casa com "Recurso", não
+      // com "Recurso Pai" (equipe) nem "ID do Recurso".
+      const idxRec = (posicoes.get(this.normalizarCabecalho("Recurso")) || [])[0];
+      return { linhaCabecalho: r, indices, faltando, idxRec };
     }
     return null;
   }
@@ -236,6 +245,7 @@ export class ToaLeitor {
     const ufs = new Set(this.ufsImportadas(cfg));
     const linhas = [];
     const contagemData = new Map();
+    const nomes = new Map(); // login -> NOME do técnico (coluna "Recurso"); fica à parte do retrato
     let mapa = null;
     let chaves = null;
     let antesDoCabecalho = 0;
@@ -247,7 +257,10 @@ export class ToaLeitor {
         return !!mapa;
       },
       indicesUteis() {
-        return mapa ? Object.values(mapa.indices) : null;
+        if (!mapa) return null;
+        const us = Object.values(mapa.indices);
+        if (mapa.idxRec !== undefined) us.push(mapa.idxRec); // precisa ler o NOME do técnico
+        return us;
       },
       linha(bruta) {
         if (!mapa) {
@@ -261,6 +274,12 @@ export class ToaLeitor {
         }
         if (!bruta || !bruta.some((c) => c !== null && c !== undefined && c !== "")) return;
         totalArquivo++;
+        // NOME do técnico (coluna "Recurso") por login — guardado à parte, nunca no retrato.
+        if (mapa.indices.login !== undefined && mapa.idxRec !== undefined) {
+          const login = self.texto(bruta[mapa.indices.login], 40);
+          const nome = self.texto(bruta[mapa.idxRec], 80);
+          if (login && nome) nomes.set(login, nome);
+        }
         const uf = self.texto(bruta[mapa.indices.uf], 5).toUpperCase();
         if (!ufs.has(uf)) {
           foraDaRegiao++;
@@ -283,6 +302,7 @@ export class ToaLeitor {
         if (!mapa) {
           throw new Error('Não encontrei a coluna "Status da Atividade". Este arquivo é a exportação de atividades do TOA?');
         }
+        self._ultimosNomes = Object.fromEntries(nomes); // nomes desta importação (p/ a base Adm)
         return self._montarRetrato({ arquivo, cfg, chaves, linhas, contagemData, totalArquivo, foraDaRegiao });
       },
     };
@@ -429,4 +449,11 @@ export class ToaLeitor {
   static assinatura(r) {
     return r ? `${r.arquivo.modificadoEm}|${r.importadoEm}|${r.linhas.length}` : "";
   }
+
+  /** Nomes de técnico (login -> NOME) da última importação. Nunca vão para o retrato. */
+  static ultimosNomes() {
+    return this._ultimosNomes || {};
+  }
 }
+
+export { ToaLeitor };

@@ -1,10 +1,14 @@
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/utils.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
 /**
  * Utilitários compartilhados. Carregar ANTES dos demais scripts.
  */
-export const APP_VERSION = "6.41"; // histórico de versões: CHANGELOG.txt
-export const APP_NOME = "Quebra de Agenda – TOA";
+const APP_VERSION = "6.77"; // histórico de versões: CHANGELOG.txt
+const APP_NOME = "Farol";
 
-export function escapeHtml(valor) {
+function escapeHtml(valor) {
   if (valor === null || valor === undefined) return "";
   return String(valor)
     .replace(/&/g, "&amp;")
@@ -15,7 +19,7 @@ export function escapeHtml(valor) {
 }
 
 // Mensagem rápida no canto da tela. O texto é SEMPRE escapado.
-export function showToast(mensagem, tipo = "info", titulo = "") {
+function showToast(mensagem, tipo = "info", titulo = "") {
   let container = document.getElementById("toast-container");
   if (!container) {
     container = document.createElement("div");
@@ -46,37 +50,37 @@ export function showToast(mensagem, tipo = "info", titulo = "") {
   el.addEventListener("hidden.bs.toast", () => el.remove());
 }
 
-export const fmtNum = (n) => Number(n || 0).toLocaleString("pt-BR");
+const fmtNum = (n) => Number(n || 0).toLocaleString("pt-BR");
 
 /**
  * Cor de uma faixa de QB% (ok, atencao, alerta, critico): vem do tema.css
  * (--faixa-ok ...), para as cores ficarem num lugar só e mudarem no tema escuro.
  * Sem o tema, usa a cor do config.js.
  */
-export function corFaixa(f) {
+function corFaixa(f) {
   if (!f) return "#9aa3a8";
   const v = typeof getComputedStyle === "function" ? getComputedStyle(document.documentElement).getPropertyValue(`--faixa-${f.chave}`).trim() : "";
   return v || f.cor;
 }
-export const fmtPct = (v) =>
+const fmtPct = (v) =>
   v === null || v === undefined || Number.isNaN(v)
     ? "—"
     : `${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
-export function fmtDataHora(ms) {
+function fmtDataHora(ms) {
   const d = new Date(ms);
   return Number.isNaN(d.getTime())
     ? "—"
     : d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
-export function fmtHora(ms) {
+function fmtHora(ms) {
   const d = new Date(ms);
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
 // Agrupa uma lista: chave(item) -> [itens]
-export function agruparPor(lista, chave) {
+function agruparPor(lista, chave) {
   const mapa = new Map();
   for (const item of lista) {
     const k = chave(item);
@@ -89,7 +93,7 @@ export function agruparPor(lista, chave) {
 
 // Tela de carregamento (modo nuvem: os dados online levam um tempinho para chegar).
 // Só aparece se o carregamento passar de um instante (evita "piscar" quando é rápido).
-export const Carregando = (() => {
+const Carregando = (() => {
   let timer = null;
   const el = () => document.getElementById("app-carregando");
   function criar(texto) {
@@ -125,3 +129,5 @@ export const Carregando = (() => {
   }
   return { mostrar, ocultar };
 })();
+
+export { APP_VERSION, APP_NOME, escapeHtml, showToast, fmtNum, corFaixa, fmtPct, fmtDataHora, fmtHora, agruparPor, Carregando };

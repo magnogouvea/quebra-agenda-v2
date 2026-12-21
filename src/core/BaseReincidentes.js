@@ -1,8 +1,10 @@
-import { CONFIG } from './config.js';
-import { BaseParceiros } from './BaseParceiros.js';
-import { QuebraService } from './QuebraService.js';
-import { Historico } from './Historico.js';
-
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/services/BaseReincidentes.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
+import { BaseParceiros } from "./BaseParceiros.js";
+import { CONFIG } from "./config.js";
+import { Historico } from "./Historico.js";
 /**
  * BaseReincidentes — contratos e endereços que já tiveram QUEBRA.
  *
@@ -22,7 +24,7 @@ import { Historico } from './Historico.js';
  *   eventos: { "<dia>|<contrato>|<O.S>":
  *     [dia, contrato, chaveEnd, chaveLocal, código, endereço, UF, U.N., canal, cidade] } }
  */
-export class BaseReincidentes {
+class BaseReincidentes {
   static get FORMATO() {
     return "quebra-agenda-reincidentes";
   }
@@ -367,3 +369,5 @@ export class BaseReincidentes {
     return p.join(" · ");
   }
 }
+
+export { BaseReincidentes };

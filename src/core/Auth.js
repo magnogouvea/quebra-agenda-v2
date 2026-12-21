@@ -1,3 +1,7 @@
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/services/Auth.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
 /**
  * Auth — login Microsoft (Entra ID) do Static Web Apps e o papel da pessoa.
  * Lê /.auth/me (que o Static Web Apps fornece depois do login) e diz se a pessoa
@@ -10,8 +14,8 @@
  *  Auth.ehAdm()      -> adm
  *  Auth.entrar()/sair() -> login/logout Microsoft
  */
-export const Auth = (() => {
-  "use strict";
+const Auth = (() => {
+
   let info = { logado: false, nome: "", papeis: [], papel: "visitante" };
   let carregado = false;
 
@@ -60,3 +64,5 @@ export const Auth = (() => {
 
   return { carregar, atual, prontos, logado, papel, podeEditar, ehAdm, nome, comLogin, entrar, sair };
 })();
+
+export { Auth };

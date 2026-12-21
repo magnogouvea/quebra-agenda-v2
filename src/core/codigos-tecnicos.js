@@ -1,3 +1,7 @@
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/codigos-tecnicos.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
 /**
  * CÓDIGOS DE QUEBRA TÉCNICA -> EQUIPE(S) RESPONSÁVEL(IS)
  * Fonte: planilha "cod baixa - backlog" (linhas com T BACKLOG = SIM).
@@ -11,7 +15,7 @@
  *      "128": ["COMERCIAL", "INSTALACAO"],
  *  - Para tirar um código do backlog, apague a linha (ou ponha // no começo).
  */
-export const CODIGOS_TECNICOS = {
+const CODIGOS_TECNICOS = {
   "104": ["INSTALACAO"], // 104 - FALTA DE MATERIAL
   "105": ["COMERCIAL"], // 105 - SEM ENERGIA ELETRICA NA REGIAO/PREDIO/RESIDENCIA
   "107": ["COMERCIAL"], // 107 - ENTRADA NAO AUTORIZADA
@@ -55,3 +59,5 @@ export const CODIGOS_TECNICOS = {
   "402": ["CANCELAMENTO"], // 402 - DIVERGENCIA DE DADOS CADASTRAIS
   "480": ["COMERCIAL"], // 480 - DIVERGENCIA POLITICA PRODUTO MESH
 };
+
+export { CODIGOS_TECNICOS };

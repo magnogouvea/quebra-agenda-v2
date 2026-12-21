@@ -1,5 +1,8 @@
-import { ENDERECOS_ALARME, REGRAS_ALARME } from './enderecos-alarme.js';
-
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/services/Alarme.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
+import { ENDERECOS_ALARME, REGRAS_ALARME } from "./enderecos-alarme.js";
 /**
  * Alarme — atividades em ENDEREÇOS DE ALARME (shoppings, empresariais...).
  * A lista fica em js/enderecos-alarme.js. Compara só RUA + NÚMERO (antes do " - "),
@@ -8,7 +11,7 @@ import { ENDERECOS_ALARME, REGRAS_ALARME } from './enderecos-alarme.js';
  * dias, horário, se precisa de OS e observação. Atividade num dia ou horário que o
  * local não aceita ganha a.alarmeFora (o motivo).
  */
-export const Alarme = (() => {
+const Alarme = (() => {
   let indiceCache = null;
   let fonteCache = null;
 
@@ -165,3 +168,5 @@ export const Alarme = (() => {
 
   return { chave, nomeDe, marcar, total, indice, regraDe, textoRegra, foraDaRegra, lerDias, lerHoras, diaDaSemana };
 })();
+
+export { Alarme };

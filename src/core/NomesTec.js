@@ -1,0 +1,217 @@
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/services/NomesTec.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
+import { Acesso } from "./Acesso.js";
+import { ToaStorage } from "./ToaStorage.js";
+/**
+ * NomesTec — nome do técnico (coluna "Recurso" do TOA) por login.
+ *
+ *  Base SEPARADA e visível SÓ no modo Adm. O nome do técnico é dado pessoal e
+ *  foi tirado do retrato por LGPD; aqui ele fica num blob próprio ("nomestec")
+ *  que o servidor só devolve para quem é Adm (papel "adm" ou senha de ADM).
+ *  Quem não é Adm nunca recebe o nome — vê só uma máscara na tela.
+ *
+ *  - montar/validar/mesclar/assinatura: como as outras bases (parceiros etc.).
+ *  - definir/nome: mapa login -> nome em memória, usado só para exibir.
+ *  - rotuloHtml(login): devolve o <span> pronto — o NOME (Adm) ou a máscara.
+ *  - carregar(): lê a base da nuvem (Adm recebe; não-Adm recebe vazio/403).
+ *  - aoMudar(cb): quando o acesso muda (liga/desliga Adm), recarrega e re-renderiza.
+ */
+class NomesTec {
+  static get FORMATO() {
+    return "quebra-agenda-nomes-tec";
+  }
+  static get VERSAO() {
+    return 1;
+  }
+
+  static _limpaLogin(v) {
+    return String(v == null ? "" : v)
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 40);
+  }
+  static _limpaNome(v) {
+    return String(v == null ? "" : v)
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 80);
+  }
+
+  /** Monta a base a partir de um objeto simples { login: nome }. */
+  static montar(nomes, meta = {}) {
+    const limpo = {};
+    const src = nomes && typeof nomes === "object" ? nomes : {};
+    for (const k of Object.keys(src)) {
+      const login = this._limpaLogin(k);
+      const nome = this._limpaNome(src[k]);
+      if (login && nome) limpo[login] = nome;
+    }
+    return { formato: this.FORMATO, versao: this.VERSAO, atualizadoEm: Number(meta.atualizadoEm) || Date.now(), nomes: limpo };
+  }
+
+  /** Confere a base vinda da nuvem/navegador (nunca confia no conteúdo). */
+  static validar(b) {
+    if (!b || typeof b !== "object" || b.formato !== this.FORMATO) return null;
+    const src = b.nomes && typeof b.nomes === "object" && !Array.isArray(b.nomes) ? b.nomes : {};
+    const nomes = {};
+    for (const k of Object.keys(src)) {
+      const login = this._limpaLogin(k);
+      const nome = this._limpaNome(src[k]);
+      if (login && nome) nomes[login] = nome;
+    }
+    return { formato: this.FORMATO, versao: this.VERSAO, atualizadoEm: Number(b.atualizadoEm) || 0, nomes };
+  }
+
+  /** Junta a base atual com a nova importação: os nomes mais novos vencem. */
+  static mesclar(atual, novos) {
+    const a = (this.validar(atual) || { nomes: {} }).nomes;
+    const b = (this.validar(novos) || { nomes: {} }).nomes;
+    return this.montar({ ...a, ...b }, { atualizadoEm: Date.now() });
+  }
+
+  static tamanho(b) {
+    return b && b.nomes ? Object.keys(b.nomes).length : 0;
+  }
+
+  static assinatura(b) {
+    if (!b || !b.nomes) return "";
+    return `${Object.keys(b.nomes).length}|${b.atualizadoEm}`;
+  }
+
+  // ---------- memória / exibição ----------
+
+  /** Aceita a base validada ({nomes}) ou um objeto simples {login:nome}. */
+  static definir(base) {
+    if (base && base.formato) this._mapa = base.nomes || {};
+    else this._mapa = base && typeof base === "object" ? base : {};
+  }
+  static limpar() {
+    this._mapa = null;
+  }
+  static temBase() {
+    return !!this._mapa && Object.keys(this._mapa).length > 0;
+  }
+
+  /** NOME do técnico por login, ou "" se desconhecido. */
+  static nome(login) {
+    if (!this._mapa || !login) return "";
+    return this._mapa[this._limpaLogin(login)] || "";
+  }
+
+  /** É Adm? (defensivo: sem Acesso, trata como não-Adm). */
+  static ehAdm() {
+    return typeof Acesso !== "undefined" && typeof Acesso.ehAdm === "function" && Acesso.ehAdm();
+  }
+
+  // Preferência (por navegador) do Adm de OCULTAR o nome mesmo estando em Adm.
+  static ocultando() {
+    try {
+      return localStorage.getItem("quebra-agenda:ocultar-nome") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+  static definirOcultar(v) {
+    try {
+      if (v) localStorage.setItem("quebra-agenda:ocultar-nome", "1");
+      else localStorage.removeItem("quebra-agenda:ocultar-nome");
+    } catch (e) {
+      /* sem localStorage */
+    }
+  }
+
+  /** Mostra o NOME? Só quando é Adm E não escolheu ocultar. */
+  static mostraNome() {
+    return this.ehAdm() && !this.ocultando();
+  }
+
+  /**
+   * <span> pronto para a tela: o NOME (Adm que não ocultou) ou a máscara
+   * "nome oculto" (demais, e o Adm que escolheu ocultar).
+   * esc: função de escape de HTML (escapeHtml), passada pelo chamador.
+   */
+  static rotuloHtml(login, esc) {
+    const escapa = typeof esc === "function" ? esc : (s) => String(s == null ? "" : s);
+    if (!login) return "";
+    if (this.mostraNome()) {
+      const nome = this.nome(login);
+      if (!nome) return "";
+      return `<span class="nome-tec" title="Nome do técnico (visível no modo Adm)"><i class="fas fa-id-badge"></i> ${escapa(nome)}</span>`;
+    }
+    return `<span class="nome-oculto" title="Nome do técnico — visível só no modo Adm"><i class="fas fa-user-lock"></i> nome oculto</span>`;
+  }
+
+  /** Lê a base da nuvem/navegador. Não-Adm recebe vazio (403 tratado em ToaStorage). */
+  static async carregar() {
+    try {
+      const b = this.validar(await ToaStorage.ler("nomestec"));
+      this.definir(b || {});
+      return b;
+    } catch (e) {
+      console.warn("NomesTec: falha ao carregar:", e && e.message);
+      this.definir({});
+      return null;
+    }
+  }
+
+  /** Grava a base (só Adm/editor conseguem no servidor) juntando com o que já existe. */
+  static async gravar(nomes) {
+    const base = this.montar(nomes || {});
+    if (!this.tamanho(base)) return false;
+    return ToaStorage.gravar("nomestec", base);
+  }
+
+  /**
+   * Liga a UI do nome do técnico na página:
+   *  - ao ligar/desligar o modo Adm: recarrega a base e redesenha;
+   *  - botão "Ocultar/Mostrar nomes" (só aparece no modo Adm): alterna a
+   *    preferência deste navegador e redesenha, sem recarregar a base.
+   */
+  static iniciarUI(reRender) {
+    this._reRender = typeof reRender === "function" ? reRender : null;
+    document.addEventListener("acesso:mudou", async () => {
+      await this.carregar();
+      this._atualizarBotao();
+      if (this._reRender) this._reRender();
+    });
+    const b = typeof document !== "undefined" && document.getElementById("btn-ocultar-nome");
+    if (b) {
+      b.addEventListener("click", () => {
+        this.definirOcultar(!this.ocultando());
+        this._atualizarBotao();
+        if (this._reRender) this._reRender();
+      });
+    }
+    this._atualizarBotao();
+  }
+
+  /** Mostra o botão só no modo Adm e ajusta o rótulo (Ocultar / Mostrar). */
+  static _atualizarBotao() {
+    const b = typeof document !== "undefined" && document.getElementById("btn-ocultar-nome");
+    if (!b) return;
+    const adm = this.ehAdm();
+    b.hidden = !adm; // o botão só existe no modo Adm
+    if (!adm) return;
+    const oculto = this.ocultando();
+    b.innerHTML = oculto
+      ? '<i class="fas fa-eye" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">Mostrar nomes</span>'
+      : '<i class="fas fa-eye-slash" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">Ocultar nomes</span>';
+    b.title = oculto
+      ? "Nomes dos técnicos ocultos neste computador. Clique para mostrar."
+      : "Clique para ocultar os nomes dos técnicos neste computador.";
+    b.setAttribute("aria-pressed", oculto ? "true" : "false");
+    b.classList.toggle("active", oculto);
+  }
+
+  /** Compatibilidade: liga só o recarregar+redesenhar no acesso (sem o botão). */
+  static aoMudar(reRender) {
+    this.iniciarUI(reRender);
+  }
+}
+
+NomesTec._mapa = null;
+NomesTec._ultimaAssinatura = "";
+
+export { NomesTec };

@@ -13,6 +13,20 @@ paridade 1:1 com a aba **Painel** do sistema atual e, a partir daí, evoluir
 - **CSS reaproveitado** (`src/styles/`): mesma identidade visual.
 - **Camada de tela reescrita em React/TypeScript** (`src/ui/`).
 
+## Migração aos poucos (Farol → React/TypeScript)
+
+1. **Núcleo igual ao Farol** (feito): `npm run sincronizar` copia as regras do Farol
+   (`quebra-agenda-deploy/js`) para `src/core/` como módulos ES. Os arquivos gerados
+   começam com `// GERADO` e não se editam à mão.
+2. **Trava de paridade**: `npm run test:farol` roda a bateria de testes do próprio
+   Farol (`js/testes.js`) contra o `src/core` do v2.
+3. **Telas**: o Painel é migrado em partes (KPIs, ranking, cartões, filtros…), sempre
+   lendo do mesmo núcleo. Depois, as regras passam de `.js` para `.ts` uma a uma.
+
+**Repositório público:** dados internos não vêm do Farol. O script deixa vazios os
+hashes de senha (`config.js`) e a lista de endereços de alarme com as regras de acesso
+(`enderecos-alarme.js`). Sem a API do Azure, o v2 funciona só com importação manual.
+
 ## Estrutura
 
 ```

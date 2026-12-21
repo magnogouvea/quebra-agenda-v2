@@ -1,19 +1,21 @@
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/config.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
 /**
  * config.js — REGRAS DO PAINEL (edite aqui, sem mexer no resto do código)
  *
  * Tudo o que o painel considera "quebra", os filtros de cada segmento,
  * as faixas de cor e os subclusters ficam neste arquivo.
  */
-export const CONFIG = {
+const CONFIG = {
   // ---------- QUEM PODE EDITAR ----------
   // Sem a senha, o painel fica em SOMENTE LEITURA (não importa, não limpa e não grava
   // na pasta compartilhada). senhaHash = SHA-256 da senha: para trocar, abra
   // senha-edicao.html, digite a senha nova e cole aqui o código que aparecer.
   // exigirSenha: false libera a edição para todos.
-  // v2: autenticação será corporativa (Entra ID). Os hashes de senha do sistema
-  // atual NÃO são trazidos para cá (evita re-expor segredo). Placeholders vazios.
   edicao: {
-    exigirSenha: false,
+    exigirSenha: true,
     senhaHash: "",
     adm: {
       senhaHash: "",
@@ -52,6 +54,13 @@ export const CONFIG = {
   statusConcluido: ["concluído"],
   // Conectados = concluídas SEM quebra (cartão próprio, verde claro)
   statusOsQuebra: ["Não Executada"],
+
+  // Cancelada conta como QUEBRA (e também entra no total de concluídas, ou seja,
+  // no denominador do QB%, então o QB% continua <= 100%). Exceção: segmentos com
+  // "canceladaForaDaQuebra: true" (ex.: VT) não contam cancelada como quebra.
+  // Coloque false para voltar a ignorar as canceladas (como era antes da v6.48).
+  statusCancelado: ["cancelado"], // quais "Status da Atividade" são cancelamento
+  canceladaContaComoQuebra: true,
 
   // Atividade com "Cód de Baixa 1" preenchido conta como CONCLUÍDA, mesmo que o
   // status no TOA ainda não seja "concluído" (o técnico já baixou a atividade).
@@ -108,19 +117,37 @@ export const CONFIG = {
       icone: "fa-right-left",
       tiposOS: [191, 24],
       tiposAtividade: ["INST GPON - INST CABO", "Mudanca de Pacote"],
+      habilidadeContem: ["PON"], // coluna Z "Habilidade de Trabalho" precisa ter PON
     },
     {
       id: "VT",
       rotulo: "VT",
       icone: "fa-screwdriver-wrench",
       tiposAtividade: ["Visita Tecnica", "VT Cump Especial"],
+      canceladaForaDaQuebra: true, // VT: cancelada NÃO conta como quebra
     },
     {
       id: "BL",
-      rotulo: "BL (Banda Larga)",
+      rotulo: "BL",
       icone: "fa-wifi",
       tiposOS: [43, 44],
       qualquerTipoOS: true,
+    },
+    {
+      // ME: recorta pela coluna "Tipo de Atividade". Só MUDANÇA DE ENDEREÇO.
+      // Casa por texto normalizado (sem acento/caixa), então não depende de como vem escrito.
+      id: "ME",
+      rotulo: "ME",
+      icone: "fa-truck-ramp-box",
+      tiposAtividadeNorm: ["MUDANCA DE ENDERECO"],
+    },
+    {
+      // RC: Retorno de Credenciada, pela coluna "Tipo de Atividade".
+      // Casa por texto normalizado (sem acento/caixa).
+      id: "RC",
+      rotulo: "RC",
+      icone: "fa-rotate-left",
+      tiposAtividadeNorm: ["RETORNO CREDENCIADA"],
     },
     {
       id: "TODOS",
@@ -240,3 +267,5 @@ export const CONFIG = {
   // Quantos dias de resumo diário guardar (evolução do QB%, hoje × dia anterior, técnicos)
   historicoDias: 60,
 };
+
+export { CONFIG };

@@ -1,6 +1,9 @@
-import { CONFIG } from './config.js';
-import { ToaLeitor } from './ToaLeitor.js';
-
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/services/BaseParceiros.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
+import { CONFIG } from "./config.js";
+import { ToaLeitor } from "./ToaLeitor.js";
 /**
  * BaseParceiros — o "PROCV" do painel.
  *
@@ -28,7 +31,7 @@ import { ToaLeitor } from './ToaLeitor.js';
  * APRENDIDO pelo CNPJ (outro contrato com o mesmo CNPJ que veio na agenda com o nome);
  * senão o CNPJ formatado; sem CNPJ (canais próprios: lojas, internet...) fica vazio.
  */
-export class BaseParceiros {
+class BaseParceiros {
   static get FORMATO() {
     return "quebra-agenda-parceiros";
   }
@@ -54,6 +57,44 @@ export class BaseParceiros {
   static ehCabecalhoCanal(linha) {
     const cab = (linha || []).map((c) => ToaLeitor.normalizarCabecalho(c));
     return cab.includes("NR_CONTRATO") && cab.includes("NM_CANAL_VENDA_GRUPO");
+  }
+
+  /** Arquivo JSON da agenda/canais (.json ou .json.gz, lista de objetos com NR_CONTRATO)? */
+  static ehNomeJson(nome) {
+    return /\.json(\.gz)?$/i.test(String(nome || "")) || /\.gz$/i.test(String(nome || ""));
+  }
+
+  /**
+   * Lê o .json / .json.gz (gzip pelo DecompressionStream do navegador) e devolve as linhas
+   * no formato da planilha: [cabeçalho, ...valores], para o mesmo novoProcessador.
+   * Aceita uma lista de objetos ([{ NR_CONTRATO, NM_CANAL_VENDA_GRUPO, ... }]) ou
+   * um objeto com essa lista em alguma chave (ex.: { dados: [...] }).
+   */
+  static async linhasDeJson(file) {
+    const buf = new Uint8Array(await file.arrayBuffer());
+    let texto;
+    if (buf[0] === 0x1f && buf[1] === 0x8b) {
+      if (typeof DecompressionStream === "undefined") throw new Error("Este navegador não abre arquivo .gz. Descompacte e envie o .json.");
+      const fluxo = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+      texto = await new Response(fluxo).text();
+    } else texto = new TextDecoder("utf-8").decode(buf);
+    let dados;
+    try {
+      dados = JSON.parse(texto.replace(/^\uFEFF/, ""));
+    } catch (e) {
+      throw new Error("O arquivo não é um JSON válido.");
+    }
+    return this.linhasDeObjetos(dados);
+  }
+
+  /** Lista de objetos -> [cabeçalho, ...linhas] (cabeçalho = chaves dos primeiros objetos). */
+  static linhasDeObjetos(dados) {
+    let lista = Array.isArray(dados) ? dados : null;
+    if (!lista && dados && typeof dados === "object") lista = Object.values(dados).find((v) => Array.isArray(v)) || null;
+    if (!lista || !lista.length) throw new Error("A planilha não tem contratos.");
+    const cab = [];
+    for (const o of lista.slice(0, 200)) if (o && typeof o === "object") for (const k of Object.keys(o)) if (!cab.includes(k)) cab.push(k);
+    return [cab, ...lista.map((o) => cab.map((k) => (o && o[k] != null ? o[k] : "")))];
   }
 
   /** O arquivo é a agenda antiga (tem a aba configurada, "Base")? */
@@ -265,3 +306,5 @@ export class BaseParceiros {
     return b ? Object.keys(b.contratos).length : 0;
   }
 }
+
+export { BaseParceiros };

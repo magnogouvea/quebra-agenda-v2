@@ -1,5 +1,8 @@
-import { CONFIG } from './config.js';
-
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/services/Acesso.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
+import { CONFIG } from "./config.js";
 /**
  * Acesso — modo SOMENTE LEITURA x modo EDIÇÃO.
  *
@@ -18,7 +21,7 @@ import { CONFIG } from './config.js';
  * Atenção: isto evita o uso comum. A proteção de verdade é a permissão do OneDrive:
  * quem só visualiza deve ter acesso de SOMENTE LEITURA à pasta compartilhada.
  */
-export const Acesso = (function () {
+const Acesso = (function () {
   const CHAVE = "quebra-agenda:edicao";
   const CHAVE_ADM = "quebra-agenda:adm";
   const MAX_TENTATIVAS = 5;
@@ -95,3 +98,5 @@ export const Acesso = (function () {
 
   return { podeEditar, ehAdm, temAdm, exigeSenha, desbloquear, sair, hash };
 })();
+
+export { Acesso };

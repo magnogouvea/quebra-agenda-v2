@@ -1,3 +1,7 @@
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/services/LeitorXlsx.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
 /**
  * LeitorXlsx — leitor RÁPIDO de .xlsx para arquivos grandes (como o do TOA).
  *
@@ -9,7 +13,7 @@
  * Se o navegador ou o arquivo não permitir (ex.: .xls antigo), lança erro
  * e quem chamou usa o SheetJS no lugar.
  */
-export class LeitorXlsx {
+class LeitorXlsx {
   static suportado() {
     return (
       typeof DecompressionStream === "function" &&
@@ -346,3 +350,5 @@ export class LeitorXlsx {
     return { geradoEm: aba.quando || null };
   }
 }
+
+export { LeitorXlsx };

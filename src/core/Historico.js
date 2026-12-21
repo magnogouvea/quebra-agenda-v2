@@ -1,8 +1,11 @@
-import { CONFIG } from './config.js';
-import { agruparPor } from './utils.js';
-import { QuebraService } from './QuebraService.js';
-import { ToaLeitor } from './ToaLeitor.js';
-
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/services/Historico.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
+import { CONFIG } from "./config.js";
+import { QuebraService } from "./QuebraService.js";
+import { ToaLeitor } from "./ToaLeitor.js";
+import { agruparPor } from "./utils.js";
 /**
  * Historico — guarda um RESUMO de cada dia (não as atividades), para mostrar a
  * evolução: QB% dia a dia, "hoje × dia anterior", regionais e técnicos.
@@ -15,7 +18,7 @@ import { ToaLeitor } from './ToaLeitor.js';
  *
  * Formato: { formato, versao, dias: { "2026-11-09": resumo, ... } }
  */
-export class Historico {
+class Historico {
   static get FORMATO() {
     return "quebra-agenda-historico";
   }
@@ -190,3 +193,5 @@ export class Historico {
     return achou ? t : null;
   }
 }
+
+export { Historico };

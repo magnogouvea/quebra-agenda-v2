@@ -1,13 +1,16 @@
-import { CONFIG } from './config.js';
-import { agruparPor } from './utils.js';
-import { BaseParceiros } from './BaseParceiros.js';
-import { ToaLeitor } from './ToaLeitor.js';
-
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/services/QuebraService.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
+import { BaseParceiros } from "./BaseParceiros.js";
+import { CONFIG } from "./config.js";
+import { ToaLeitor } from "./ToaLeitor.js";
+import { agruparPor } from "./utils.js";
 /**
  * QuebraService — regras de quebra, segmentos, filtros e agrupamentos.
  * Só funções puras (sem tela), para ficar fácil de conferir e testar.
  */
-export class QuebraService {
+class QuebraService {
   // Status do TOA na ordem em que aparecem nos cartões
   static get STATUS() {
     return [
@@ -44,6 +47,16 @@ export class QuebraService {
     const quebraOs = new Set(cfg.statusOsQuebra.map((s) => s.toLowerCase()));
     // Chave da cidade sem acento, para "ILHÉUS" e "ILHEUS" darem no mesmo
     const semAcento = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toUpperCase();
+    // Cancelada conta como quebra (e como concluída, p/ o denominador do QB%), menos nos
+    // segmentos marcados com "canceladaForaDaQuebra" (ex.: VT). Monta o conjunto de tipos
+    // de atividade dessas exceções (sem acento/caixa) uma vez só.
+    const cancelaEhQuebra = cfg.canceladaContaComoQuebra === true;
+    const statusCancel = new Set((cfg.statusCancelado || ["cancelado"]).map((s) => s.toLowerCase()));
+    const ativsForaCancel = new Set();
+    if (cancelaEhQuebra)
+      for (const s of cfg.segmentos || [])
+        if (s.canceladaForaDaQuebra)
+          for (const t of [...(s.tiposAtividade || []), ...(s.tiposAtividadeNorm || [])]) ativsForaCancel.add(semAcento(t));
     const subcl = Object.fromEntries(Object.entries(cfg.subclusterPorCidade || {}).map(([c, s]) => [semAcento(c), s]));
     // codigosTos (O.S 1–10) só é usado por segmentos com qualquerTipoOS (ex.: aba BL).
     // Se nenhum segmento precisa, não vale pagar 10 regex por atividade em cada carga.
@@ -79,6 +92,15 @@ export class QuebraService {
         a.quebra = false;
         a.concl = false;
         a.foraDaConta = true;
+      }
+      // Cancelada = quebra (e entra como concluída, no denominador do QB%), menos nos
+      // segmentos de exceção (VT). Vale mesmo sem janela: toda cancelada conta.
+      a.canceladaQuebra = false;
+      if (cancelaEhQuebra && statusCancel.has(String(a.st).toLowerCase()) && !ativsForaCancel.has(semAcento(a.ativ))) {
+        a.concl = true;
+        a.quebra = true;
+        a.canceladaQuebra = true;
+        a.foraDaConta = false;
       }
       a.endCompleto = this.juntarEndereco(a.end, a.compl);
       a.regional = this.regionalDe(a.uf, a.cid, cfg, semAcento);
@@ -219,6 +241,36 @@ export class QuebraService {
     return lista;
   }
 
+  /** Regionais da carga Cabo Leste: o arquivo do TOA só é aceito se trouxer todas. */
+  static get CABO_LESTE() {
+    return ["RRE", "RMG", "RCO", "RBS", "RNE", "RNO"];
+  }
+
+  /**
+   * Regionais da Cabo Leste que faltam no retrato (menos que o mínimo de atividades).
+   * Lista vazia = carga completa. Ex.: um arquivo só de BA/SE devolve
+   * [{ sigla: "RRE", n: 0 }, ...]. Retrato sem UF/linhas devolve todas.
+   */
+  static faltamCaboLeste(retrato, cfg = CONFIG) {
+    const minimo = Math.max(1, cfg.minimoAtividadesRegional || 0);
+    const cont = Object.fromEntries(this.CABO_LESTE.map((s) => [s, 0]));
+    const cols = (retrato && retrato.colunas) || [];
+    const ju = cols.indexOf("uf");
+    if (ju >= 0) {
+      const porUf = Object.create(null);
+      for (const l of retrato.linhas || []) {
+        const uf = String(l[ju] || "").trim().toUpperCase();
+        if (uf) porUf[uf] = (porUf[uf] || 0) + 1;
+      }
+      for (const [uf, n] of Object.entries(porUf)) {
+        if (uf === (cfg.regionalSP && cfg.regionalSP.uf)) continue; // SP não é Cabo Leste
+        const sigla = this.regionalDe(uf, "", cfg);
+        if (sigla in cont) cont[sigla] += n;
+      }
+    }
+    return this.CABO_LESTE.filter((s) => cont[s] < minimo).map((s) => ({ sigla: s, n: cont[s] }));
+  }
+
   /** UF (+ cidade, para SP) -> sigla da regional (CONFIG.regionais / regionalSP). */
   static regionalDe(uf, cidade, cfg = CONFIG, semAcento = (x) => String(x || "").toUpperCase()) {
     const sp = cfg.regionalSP;
@@ -292,19 +344,111 @@ export class QuebraService {
     return [...new Set(partes)].sort().join(", ");
   }
 
-  static aplicarSegmento(lista, seg) {
+  /**
+   * opcoes.porOS (padrão true): no segmento com "contarCadaOS" (ex.: Migração), cada
+   * NÚMERO de O.S da atividade (O.S 1 a 10) vira uma atividade na conta. Passe
+   * { porOS: false } para só saber QUAIS atividades entram (Backlog, máscara do Dashboard).
+   */
+  static aplicarSegmento(lista, seg, opcoes = {}) {
+    const filtradas = this._filtrarSegmento(lista, seg);
+    return seg && seg.contarCadaOS && opcoes.porOS !== false ? this.expandirPorOS(filtradas) : filtradas;
+  }
+
+  /**
+   * Uma atividade com vários números de O.S (Número da O.S 1–10) vira uma "atividade"
+   * por número, cada uma com o tipo, status e código de baixa da SUA O.S:
+   *  - cancelada: todas as O.S contam como concluída + quebra (regra da cancelada);
+   *  - não concluída (pendente, em rota…): todas continuam fora do denominador;
+   *  - concluída: quebra = status daquela O.S em "statusOsQuebra" (ex.: Não Executada).
+   * Sem nenhum número de O.S preenchido, conta uma vez (como veio).
+   */
+  /**
+   * "Visão por O.S" (aba Migração, opcional):
+   *  - volumes por CONTRATO DISTINTO: em rota, em campo (iniciado), finalizada
+   *    (concluída sem quebra), pendente e quebra;
+   *  - % quebra por O.S = O.S com quebra ÷ (O.S com quebra + O.S finalizadas),
+   *    abrindo cada número de O.S da atividade (expandirPorOS).
+   */
+  static visaoPorOS(lista, cfg = CONFIG) {
+    const chave = (a) => String(a.ctr || a.os || "").trim();
+    const grupos = { rota: new Set(), campo: new Set(), finalizada: new Set(), pendente: new Set(), quebra: new Set() };
+    for (const a of lista) {
+      const c = chave(a);
+      if (!c) continue;
+      if (a.quebra) grupos.quebra.add(c);
+      else if (a.concl) grupos.finalizada.add(c);
+      else if (a.st === "em rota") grupos.rota.add(c);
+      else if (a.st === "iniciado") grupos.campo.add(c);
+      else if (a.st === "pendente") grupos.pendente.add(c);
+    }
+    let osQuebra = 0;
+    let osFinalizada = 0;
+    for (const o of this.expandirPorOS(lista, cfg)) {
+      if (o.quebra) osQuebra++;
+      else if (o.concl) osFinalizada++;
+    }
+    const contratos = {};
+    for (const [k, v] of Object.entries(grupos)) contratos[k] = v.size;
+    return { contratos, osQuebra, osFinalizada, qb: this.qb(osQuebra, osQuebra + osFinalizada) };
+  }
+
+  static expandirPorOS(lista, cfg = CONFIG) {
+    const quebraOs = new Set((cfg.statusOsQuebra || []).map((x) => String(x).toLowerCase()));
+    const suf = (n) => (n === 1 ? "" : String(n));
+    const saida = [];
+    for (const a of lista) {
+      const ns = [];
+      for (let n = 1; n <= 10; n++) if (String(a["os" + suf(n)] ?? "").trim()) ns.push(n);
+      if (ns.length <= 1) {
+        saida.push(a);
+        continue;
+      }
+      for (const n of ns) {
+        const c = { ...a, osIndice: n, osDaAtividade: ns.length, osExtra: n !== ns[0] };
+        c.os = a["os" + suf(n)];
+        c.tos = a["tos" + suf(n)] || a.tos;
+        c.stos = a["stos" + suf(n)] ?? "";
+        c.cb = a["cb" + suf(n)] || a.cb;
+        if (!a.canceladaQuebra && a.concl) c.quebra = quebraOs.has(String(c.stos).toLowerCase());
+        saida.push(c);
+      }
+    }
+    return saida;
+  }
+
+  static _filtrarSegmento(lista, seg) {
+    const semAcento = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toUpperCase();
     const conj = (v) => (Array.isArray(v) && v.length ? new Set(v.map(String)) : null);
     const segs = conj(seg.segmentacao);
     const tipos = Array.isArray(seg.tiposOS) && seg.tiposOS.length ? new Set(seg.tiposOS.map(Number)) : null;
     const ativs = conj(seg.tiposAtividade);
+    // tiposAtividadeNorm: casa por texto normalizado (sem acento, maiúsculas),
+    // para não depender de como o "Tipo de Atividade" vem escrito em cada regional.
+    const ativsNorm =
+      Array.isArray(seg.tiposAtividadeNorm) && seg.tiposAtividadeNorm.length ? new Set(seg.tiposAtividadeNorm.map(semAcento)) : null;
     const caps = Array.isArray(seg.capacidade) && seg.capacidade.length ? new Set(seg.capacidade.map((c) => this.chaveCapacidade(c))) : null;
+    const habs = Array.isArray(seg.habilidadeContem) && seg.habilidadeContem.length ? seg.habilidadeContem.map(semAcento) : null;
     return lista.filter(
       (a) =>
         (!segs || segs.has(a.seg)) &&
         (!tipos || (seg.qualquerTipoOS ? (a.codigosTos || [a.codTos]).some((cod) => tipos.has(cod)) : tipos.has(a.codTos))) &&
         (!ativs || ativs.has(a.ativ)) &&
-        (!caps || caps.has(this.chaveCapacidade(a.cap))),
+        (!ativsNorm || ativsNorm.has(semAcento(a.ativ))) &&
+        (!caps || caps.has(this.chaveCapacidade(a.cap))) &&
+        (!habs || this.temHabilidade(a.hab, habs)),
     );
+  }
+
+  /**
+   * "Habilidade de Trabalho" (coluna Z) tem alguma das habilidades pedidas?
+   * Compara cada item da lista ("PON(1/100)" -> "PON"), sem acento e em maiúsculas.
+   * Sem a coluna (arquivo importado antes da v6.67): não filtra.
+   */
+  static temHabilidade(hab, habs) {
+    const txt = String(hab ?? "").trim();
+    if (!txt) return true;
+    const itens = txt.split(",").map((x) => x.replace(/\(.*?\)/g, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase());
+    return habs.some((h) => itens.includes(h));
   }
 
   // Filtros do painel (escolhidos pela pessoa). excluidos: { campo: Set(valores desmarcados) }
@@ -417,3 +561,5 @@ export class QuebraService {
       .slice(0, qtd);
   }
 }
+
+export { QuebraService };
