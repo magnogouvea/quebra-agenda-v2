@@ -9,9 +9,11 @@ import { Filtros } from "./painel/Filtros";
 import { Graficos } from "./painel/Graficos";
 import { KpiCards } from "./painel/KpiCards";
 import { Navbar, type Aba } from "./painel/Navbar";
+import { Avisos } from "./painel/Avisos";
+import { Lista, type ListaAberta } from "./painel/Lista";
 import { Ranking } from "./painel/Ranking";
 import { Vitrine } from "./vitrine/Vitrine";
-import { aplicar, daRegionalPrincipal, importarXlsx, processarRetrato, retratoDeExemplo } from "./pipeline";
+import { aplicar, importarXlsx, processarRetrato, retratoDeExemplo } from "./pipeline";
 import type { Atividade, Excluidos } from "./types";
 
 // Monta a linha "Regras do segmento ..." igual ao painel.js do sistema.
@@ -38,6 +40,8 @@ export default function App() {
   const [brutoVersao, setBrutoVersao] = useState(0);
   const [acumVersao, setAcumVersao] = useState(0);
   const [aba, setAba] = useState<Aba>("painel");
+  const [regional, setRegional] = useState<string>(CONFIG.regiao);
+  const [lista, setLista] = useState<ListaAberta | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -49,7 +53,13 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  const todas = useMemo(() => daRegionalPrincipal(todasGerais), [todasGerais]);
+  // regional mostrada no painel (a principal ou outra escolhida em Filtros)
+  const todas = useMemo(() => todasGerais.filter((a) => a.regional === regional), [todasGerais, regional]);
+  const trocarRegional = (r: string) => {
+    setRegional(r);
+    setExcluidos({});
+    setLista(null);
+  };
   const { base, filtrada } = useMemo(() => aplicar(todas, segmento, excluidos), [todas, segmento, excluidos]);
   const segmentos: any[] = useMemo(() => QS.segmentosExibidos(CONFIG), []);
   const regras = useMemo(() => regrasDoSegmento(segmentos.find((s) => s.id === segmento)), [segmentos, segmento]);
@@ -64,6 +74,7 @@ export default function App() {
       const processado = processarRetrato(retrato, null);
       setTodasGerais(processado);
       setExcluidos({});
+      setLista(null);
       setOrigem(`${fmtNum(retrato.linhas.length)} linhas · importado agora`);
       setNomeArquivo(file.name);
       try {
@@ -107,7 +118,7 @@ export default function App() {
         <header className="dashboard-header d-flex flex-wrap justify-content-between align-items-center gap-3">
           <div>
             <h1 className="h3 mb-1 titulo-compacto">
-              {String(APP_NOME)} <span className="fw-normal texto-suave">· {CONFIG.regiao}</span>
+              {String(APP_NOME)} <span className="fw-normal texto-suave">· {regional}</span>
             </h1>
             <p className="mb-0 small texto-suave">Atividades de {hoje}</p>
           </div>
@@ -129,7 +140,7 @@ export default function App() {
             </div>
             <div className="status-detalhe">
               <span>
-                <strong>{fmtNum(todas.length)}</strong> atividades {CONFIG.regiao}
+                <strong>{fmtNum(todas.length)}</strong> atividades {regional}
               </span>
               <span>{fmtNum(filtrada.length)} no recorte atual</span>
               <span title="Arquivo do TOA">
@@ -139,6 +150,8 @@ export default function App() {
               <span>{origem}</span>
             </div>
           </div>
+
+          <Avisos lista={filtrada} abrir={setLista} />
 
           <div className="segmentos mb-2" role="tablist" aria-label="Segmento">
             {segmentos.map((s) => {
@@ -154,6 +167,7 @@ export default function App() {
                   onClick={() => {
                     setSegmento(s.id);
                     setExcluidos({});
+                    setLista(null);
                   }}
                 >
                   <i className={`fas ${s.icone || "fa-layer-group"}`}></i> {s.rotulo}{" "}
@@ -168,17 +182,26 @@ export default function App() {
             </p>
           ) : null}
 
-          <Filtros base={base} excluidos={excluidos} setExcluidos={setExcluidos} regional={CONFIG.regiao} qtdRegional={todas.length} />
+          <Filtros
+            base={base}
+            excluidos={excluidos}
+            setExcluidos={setExcluidos}
+            regional={regional}
+            setRegional={trocarRegional}
+            todasGerais={todasGerais}
+          />
 
           {/* Cartões (esquerda) + ranking (direita) */}
           <div className="row g-3 mb-4 topo-painel">
             <div className="col-xl-4">
-              <KpiCards lista={filtrada} />
+              <KpiCards lista={filtrada} onAbrir={setLista} />
             </div>
             <div className="col-xl-8">
-              <Ranking lista={filtrada} />
+              <Ranking lista={filtrada} regionalPrincipal={regional === CONFIG.regiao} />
             </div>
           </div>
+
+          {lista && <Lista lista={lista} filtrada={filtrada} onFechar={() => setLista(null)} />}
 
           <Graficos lista={filtrada} />
 

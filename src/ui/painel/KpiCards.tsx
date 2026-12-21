@@ -1,6 +1,7 @@
 import { corFaixa, fmtNum, fmtPct } from "../../core/utils.js";
 import { CONFIG, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
+import type { ListaAberta } from "./Lista";
 
 // Régua de QB% — mesmo markup/mesma matemática do cartoes.js (regua-qb).
 function ReguaQb({ qb }: { qb: number }) {
@@ -42,6 +43,7 @@ interface Kpi {
   destaque?: boolean;
   classe?: string;
   sub?: React.ReactNode;
+  filtro: (a: Atividade) => boolean; // o que a lista mostra ao clicar
 }
 
 function kpisDe(lista: Atividade[]): Kpi[] {
@@ -52,10 +54,10 @@ function kpisDe(lista: Atividade[]): Kpi[] {
   const revertidas = lista.filter((a) => a.revertida).length;
 
   const kpis: Kpi[] = [
-    { id: "total", rotulo: "Total OS", valor: fmtNum(m.total), icone: "fa-layer-group", cor: "#4f5d66" },
-    { id: "concl", rotulo: "Concluídas", valor: fmtNum(m.concl), icone: "fa-circle-check", cor: "#146b35" },
-    { id: "conectados", rotulo: "Conectados", valor: fmtNum(conectados), icone: "fa-plug", cor: "#1e8c45" },
-    { id: "quebras", rotulo: "Quebras", valor: fmtNum(m.quebras), icone: "fa-circle-exclamation", cor: "#c8281e" },
+    { id: "total", rotulo: "Total OS", valor: fmtNum(m.total), icone: "fa-layer-group", cor: "#4f5d66", filtro: () => true },
+    { id: "concl", rotulo: "Concluídas", valor: fmtNum(m.concl), icone: "fa-circle-check", cor: "#146b35", filtro: (a) => a.concl },
+    { id: "conectados", rotulo: "Conectados", valor: fmtNum(conectados), icone: "fa-plug", cor: "#1e8c45", filtro: (a) => a.concl && !a.quebra },
+    { id: "quebras", rotulo: "Quebras", valor: fmtNum(m.quebras), icone: "fa-circle-exclamation", cor: "#c8281e", filtro: (a) => a.quebra },
     {
       id: "pctConectados",
       rotulo: "% Conectados",
@@ -63,6 +65,7 @@ function kpisDe(lista: Atividade[]): Kpi[] {
       icone: "fa-plug",
       cor: "#1e8c45",
       destaque: true,
+      filtro: (a) => a.concl && !a.quebra,
       sub: m.concl ? <span title="% Conectados = conectados ÷ concluídas">conectados ÷ concluídas</span> : "sem concluídas",
     },
     {
@@ -73,6 +76,7 @@ function kpisDe(lista: Atividade[]): Kpi[] {
       cor: corFaixa(f),
       destaque: true,
       classe: f ? `faixa-${f.chave}` : "",
+      filtro: (a) => a.quebra,
       sub:
         f && m.qb !== null ? (
           <>
@@ -86,9 +90,9 @@ function kpisDe(lista: Atividade[]): Kpi[] {
   ];
   for (const s of QS.STATUS) {
     if (s.id === "concluído" || s.id === "não concluído") continue;
-    kpis.push({ id: s.id, rotulo: s.rotulo, valor: fmtNum(st(s.id)), icone: s.icone, cor: s.cor });
+    kpis.push({ id: s.id, rotulo: s.rotulo, valor: fmtNum(st(s.id)), icone: s.icone, cor: s.cor, filtro: (a) => a.st === s.id });
   }
-  kpis.push({ id: "reversoes", rotulo: "Reversões", valor: fmtNum(revertidas), icone: "fa-rotate-left", cor: "#1c5fb8" });
+  kpis.push({ id: "reversoes", rotulo: "Reversões", valor: fmtNum(revertidas), icone: "fa-rotate-left", cor: "#1c5fb8", filtro: (a) => !!a.revertida });
   return kpis;
 }
 
@@ -104,7 +108,7 @@ function legendaFaixas() {
     ));
 }
 
-export function KpiCards({ lista }: { lista: Atividade[] }) {
+export function KpiCards({ lista, onAbrir }: { lista: Atividade[]; onAbrir?: (l: ListaAberta) => void }) {
   const kpis = kpisDe(lista);
   return (
     <>
@@ -118,6 +122,13 @@ export function KpiCards({ lista }: { lista: Atividade[] }) {
             tabIndex={0}
             data-kpi={k.id}
             title="Ver a lista"
+            onClick={() => onAbrir?.({ titulo: k.rotulo, filtro: k.filtro })}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onAbrir?.({ titulo: k.rotulo, filtro: k.filtro });
+              }
+            }}
           >
             <i className={`fas ${k.icone} kpi-icone`} aria-hidden="true"></i>
             <span className="kpi-label">{k.rotulo}</span>
