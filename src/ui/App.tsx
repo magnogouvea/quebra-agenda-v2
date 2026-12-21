@@ -18,7 +18,7 @@ import { Ranking } from "./painel/Ranking";
 import { Regionais } from "./painel/Regionais";
 import { VisaoPorOS } from "./painel/VisaoPorOS";
 import { Vitrine } from "./vitrine/Vitrine";
-import { aplicar, importarXlsx, processarRetrato, retratoDeExemplo } from "./pipeline";
+import { aplicar, importarXlsx, processarRetrato } from "./pipeline";
 import type { Atividade, Excluidos } from "./types";
 
 // Monta a linha "Regras do segmento ..." igual ao painel.js do sistema.
@@ -40,8 +40,8 @@ export default function App() {
   const [todasGerais, setTodasGerais] = useState<Atividade[]>([]);
   const [segmento, setSegmento] = useState<string>(CONFIG.segmentoInicial);
   const [excluidos, setExcluidos] = useState<Excluidos>({});
-  const [origem, setOrigem] = useState("dados de exemplo");
-  const [nomeArquivo, setNomeArquivo] = useState("exemplo");
+  const [origem, setOrigem] = useState("");
+  const [nomeArquivo, setNomeArquivo] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [brutoVersao, setBrutoVersao] = useState(0);
@@ -77,12 +77,11 @@ export default function App() {
       .catch((e: any) => console.warn("histórico não foi lido:", e));
   }, []);
 
+  // Versões antigas do v2 abriam com 1.600 atividades FICTÍCIAS e as gravavam no acumulado
+  // por UF (aba Nacional). Apaga esses dias falsos que tenham ficado neste navegador.
   useEffect(() => {
-    const retrato = processarRetrato(retratoDeExemplo(1600, 42), null);
-    setTodasGerais(retrato);
-    // Semeia o acumulado com o exemplo (dia de hoje), só pra a aba Nacional não nascer vazia.
-    ArquivoAcumulado.registrar(retrato, diaDe(Date.now()))
-      .then(() => setAcumVersao((v) => v + 1))
+    ArquivoAcumulado.limparExemplo()
+      .then((n) => n && setAcumVersao((v) => v + 1))
       .catch(() => {});
   }, []);
 
@@ -99,7 +98,11 @@ export default function App() {
 
   async function aoEscolherArquivo(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (file) await importarArquivo(file);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  async function importarArquivo(file: File) {
     setErro("");
     setCarregando(true);
     try {
@@ -184,6 +187,32 @@ export default function App() {
             </div>
           ) : null}
 
+          {!todasGerais.length ? (
+            <div
+              className="dropzone"
+              id="dropzone"
+              tabIndex={0}
+              role="button"
+              aria-label="Anexar o arquivo do TOA (clique ou arraste)"
+              onClick={() => !carregando && inputRef.current?.click()}
+              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && !carregando && inputRef.current?.click()}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const f = e.dataTransfer.files?.[0];
+                if (f && !carregando) importarArquivo(f);
+              }}
+            >
+              <i className={`fas ${carregando ? "fa-spinner fa-spin" : "fa-file-excel"} fa-2x mb-2`} aria-hidden="true"></i>
+              <p className="mb-1 fw-semibold">
+                {carregando ? "Lendo o arquivo do TOA…" : "Arraste aqui o arquivo de atividades do TOA ou clique para escolher"}
+              </p>
+              <p className="mb-0 small text-muted">
+                Ex.: <em>Atividades-Regional_Leste_-_Cabo_04_11_26.xlsx</em>. O arquivo é lido só neste navegador (nada é enviado).
+                Cada arquivo importado guarda o resumo do dia para a <strong>Evolução</strong> e a aba <strong>Nacional</strong>.
+              </p>
+            </div>
+          ) : (
           <section id="area-resultado">
             <div className="status-arquivo mb-3">
               <div className="status-atualizacao" title="Quando os dados foram importados pela última vez">
@@ -293,6 +322,7 @@ export default function App() {
               ToaLeitor, LeitorXlsx) · pipeline 1:1
             </footer>
           </section>
+          )}
         </main>
       )}
     </>

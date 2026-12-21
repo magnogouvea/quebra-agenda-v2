@@ -122,4 +122,33 @@ export const ArquivoAcumulado = {
     });
     db.close();
   },
+
+  /**
+   * Apaga os dias FICTÍCIOS que versões antigas do v2 gravavam ao abrir (1.600 atividades
+   * de exemplo). Elas davam sempre os mesmos totais por UF; um dia real com exatamente
+   * esses três números é praticamente impossível. Devolve quantos registros apagou.
+   */
+  async limparExemplo(): Promise<number> {
+    const EXEMPLO: Record<string, [number, number, number]> = { BA: [1406, 1156, 327], SE: [194, 162, 50] };
+    const db = await abrir();
+    const apagados = await new Promise<number>((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      const st = tx.objectStore(STORE);
+      let n = 0;
+      const req = st.getAll();
+      req.onsuccess = () => {
+        for (const r of req.result as RegistroUfDia[]) {
+          const e = EXEMPLO[r.uf];
+          if (e && r.total === e[0] && r.concl === e[1] && r.quebras === e[2]) {
+            st.delete(r.chave);
+            n++;
+          }
+        }
+      };
+      tx.oncomplete = () => resolve(n);
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+    return apagados;
+  },
 };
