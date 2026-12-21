@@ -1,3 +1,4 @@
+/* GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (css/quebra.css). Não edite à mão. */
 /* =========================================================
    quebra.css — página Painel (index.html)
    As cores e medidas (var(--...)) ficam no tema.css.
@@ -189,10 +190,10 @@ body.arrastando::after {
 .segmento {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.35rem;
   margin: 0 -1px -1px 0;
-  padding: 0.45rem 0.95rem;
-  font-size: 0.95rem;
+  padding: 0.32rem 0.68rem;
+  font-size: 0.82rem;
   font-stretch: var(--largura-condensada);
   font-weight: 600;
   color: var(--text-primary);
@@ -209,7 +210,7 @@ body.arrastando::after {
   border-radius: 0 var(--radius) var(--radius) 0;
 }
 .segmento i {
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   color: var(--text-secondary);
 }
 .segmento:hover {
@@ -228,8 +229,8 @@ body.arrastando::after {
   color: inherit;
 }
 .segmento-qtd {
-  min-width: 1.6rem;
-  font-size: 0.8rem;
+  min-width: 1.3rem;
+  font-size: 0.72rem;
   font-weight: 500;
   text-align: right;
   color: var(--text-secondary);
@@ -909,6 +910,70 @@ details.arv-no[open] > .arv-resumo {
 }
 .arvore-tabela .arv-total {
   border-left-color: transparent;
+}
+
+/* ---------- Ranking em colunas com barra de QB% ---------- */
+/* O grupo (1º nível) fica em colunas alinhadas: TOTAL · ABERTAS · CONCL · QUEBRA · QB% (com barra).
+   Os filhos (horário/código/contrato) seguem inline, como antes. */
+.ranking-barras .arv-cabecalho,
+.ranking-barras .arv-linha {
+  grid-template-columns: minmax(9rem, 1fr) repeat(4, minmax(2.8rem, 4.2rem)) minmax(6.5rem, 8.5rem);
+}
+.txt-pend {
+  color: #e07800;
+}
+/* mantém o triângulo (▸) na mesma linha das colunas, sem quebrar para cima */
+.ranking-barras > .arv-no > .arv-resumo {
+  flex-wrap: nowrap;
+}
+.ranking-barras > .arv-no > .arv-resumo > .arv-linha {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+.ranking-barras .arv-cabecalho .num,
+.ranking-barras .arv-linha .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ranking-barras .arv-linha .num {
+  font-size: 0.9rem;
+}
+/* Célula de QB%: a pílula em cima e a barra proporcional embaixo. */
+.qb-cel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  width: 100%;
+}
+.qb-barra {
+  width: 100%;
+  height: 4px;
+  border-radius: 3px;
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+.qb-barra > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--faixa-vazio);
+}
+.qb-barra.faixa-ok > span {
+  background: var(--faixa-ok);
+}
+.qb-barra.faixa-atencao > span {
+  background: var(--faixa-atencao);
+}
+.qb-barra.faixa-alerta > span {
+  background: var(--faixa-alerta);
+}
+.qb-barra.faixa-critico > span {
+  background: var(--faixa-critico);
+}
+.qb-barra.faixa-vazio > span {
+  background: var(--faixa-vazio);
 }
 
 /* Cartão de uma atividade (detalhe)
@@ -1800,6 +1865,67 @@ body.somente-leitura.arrastando::after {
   background: var(--fibra-violeta, #7a3fb0);
 }
 
+/* ===== v6.51 · Qualificados (D-1): faixa de aviso e textos (verde) ===== */
+.txt-qualif {
+  font-weight: 700;
+  color: #0b8a4b;
+}
+[data-bs-theme="dark"] .txt-qualif {
+  color: #34d399;
+}
+/* Nome do técnico (coluna "Recurso"): visível só no modo Adm */
+.nome-tec {
+  font-weight: 600;
+  color: #0b63b8;
+}
+.nome-tec i {
+  opacity: 0.8;
+  margin-right: 0.15rem;
+}
+[data-bs-theme="dark"] .nome-tec {
+  color: #6cb6ff;
+}
+.nome-oculto {
+  color: #9aa3af;
+  font-style: italic;
+}
+.nome-oculto i {
+  margin-right: 0.15rem;
+}
+.aviso-qualif {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.6rem 0.9rem;
+  color: var(--text-primary);
+  background: color-mix(in srgb, #10b981 10%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, #10b981 40%, transparent);
+  border-left: 5px solid #10b981;
+  border-radius: var(--radius);
+}
+.aviso-qualif .fa-phone-volume {
+  color: #10b981;
+}
+.btn-qualif,
+.btn-qualif:hover {
+  color: #fff;
+  background: #10b981;
+  border-color: #10b981;
+}
+.btn-outline-qualif {
+  color: #0b8a4b;
+  border-color: #10b981;
+}
+.btn-outline-qualif:hover {
+  color: #fff;
+  background: #10b981;
+}
+[data-bs-theme="dark"] .btn-outline-qualif {
+  color: #34d399;
+}
+
 /* ===== v6.11 · Resumo em texto (botão "Copiar resumo") ===== */
 .resumo-texto {
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -1844,6 +1970,17 @@ body.tv-aberto {
   overflow: hidden;
 }
 .modo-tv {
+  /* Skin ESCURO de telão (NOC), independente do tema claro/escuro do app.
+     Como tudo aqui dentro usa var(--...), redefinir as cores aqui pinta o modo TV todo. */
+  --bg-primary: #0a0e14;
+  --bg-secondary: #1a222c;
+  --bg-card: #121922;
+  --text-primary: #f4f7f9;
+  --text-secondary: #9db0be;
+  --border-color: #283543;
+  --linha-forte: #3a4a59;
+  --primary: #e2e8ee;
+
   position: fixed;
   inset: 0;
   z-index: 3000;
@@ -1851,13 +1988,32 @@ body.tv-aberto {
   flex-direction: column;
   gap: 1.2rem;
   padding: 1.6rem 2.4rem 1.2rem;
-  background: var(--bg-primary);
+  background: radial-gradient(120% 120% at 50% 0%, #10161f 0%, var(--bg-primary) 60%);
   color: var(--text-primary);
+}
+/* Alerta visual quando o QB% está CRÍTICO: moldura vermelha pulsando */
+.modo-tv.tv-critico {
+  box-shadow: inset 0 0 0 4px var(--faixa-critico);
+  animation: tv-pulso 1.6s ease-in-out infinite;
+}
+@keyframes tv-pulso {
+  0%, 100% { box-shadow: inset 0 0 0 3px rgba(239, 68, 68, 0.35); }
+  50% { box-shadow: inset 0 0 0 5px rgba(239, 68, 68, 0.9); }
 }
 .tv-topo {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+.tv-topo-esq {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.tv-topo-dir {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
 }
 .tv-titulo {
   font-size: 1.6rem;
@@ -1865,6 +2021,24 @@ body.tv-aberto {
 .tv-sub {
   font-size: 1rem;
   color: var(--text-secondary);
+}
+.tv-relogio {
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.tv-frescor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+.tv-frescor-velho {
+  color: var(--faixa-alerta);
+  font-weight: 700;
 }
 .tv-controles {
   display: flex;
@@ -2124,6 +2298,119 @@ body.tv-aberto {
   width: 0;
   background: var(--primary);
 }
+/* Meta e tendência no slide do QB% */
+.tv-qb-refs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.tv-meta,
+.tv-tend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.tv-meta i {
+  font-size: 1.1rem;
+}
+.tv-meta-ok {
+  color: var(--faixa-ok);
+}
+.tv-meta-fora {
+  color: var(--faixa-alerta);
+}
+.tv-tend small {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+.tv-tend-seta {
+  font-size: 1.1rem;
+}
+.tv-tend-bom {
+  color: var(--faixa-ok);
+}
+.tv-tend-ruim {
+  color: var(--faixa-critico);
+}
+.tv-tend-neutro {
+  color: var(--text-secondary);
+}
+
+/* Slide de evolução do QB% (barras verticais, últimos dias) */
+.tv-evo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem;
+  height: 58vh;
+  padding: 1rem 0.5rem 0;
+}
+.tv-evo-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 0.4rem;
+}
+.tv-evo-val {
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.tv-evo-barra {
+  width: 100%;
+  max-width: 4.5rem;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  background: var(--bg-secondary);
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+}
+.tv-evo-barra > span {
+  display: block;
+  width: 100%;
+  border-radius: 8px 8px 0 0;
+}
+.tv-evo-barra > span.faixa-ok {
+  background: var(--faixa-ok);
+}
+.tv-evo-barra > span.faixa-atencao {
+  background: var(--faixa-atencao);
+}
+.tv-evo-barra > span.faixa-alerta {
+  background: var(--faixa-alerta);
+}
+.tv-evo-barra > span.faixa-critico {
+  background: var(--faixa-critico);
+}
+.tv-evo-barra > span.faixa-vazio {
+  background: var(--cinza-selo, #9aa3a8);
+}
+.tv-evo-val.faixa-ok {
+  color: var(--faixa-ok);
+}
+.tv-evo-val.faixa-atencao {
+  color: var(--faixa-atencao);
+}
+.tv-evo-val.faixa-alerta {
+  color: var(--faixa-alerta);
+}
+.tv-evo-val.faixa-critico {
+  color: var(--faixa-critico);
+}
+.tv-evo-dia {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
 @media print {
   .modo-tv {
     display: none !important;
@@ -2278,4 +2565,41 @@ body.tv-aberto {
 .tc-ct-cod-ok {
   background: color-mix(in srgb, var(--pasta-ok) 16%, transparent);
   color: var(--pasta-ok);
+}
+
+/* Aba Migração: "Visão por O.S" (opcional, desligada por padrão) */
+.visao-os {
+  padding: 0.6rem 0.8rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+.visao-os-chave {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.visao-os-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.visao-os-grade .kpi-valor {
+  font-size: 1.5rem;
+}
+@media print {
+  .visao-os-chave .text-muted {
+    display: none;
+  }
+}
+
+/* Ranking: atividades em aberto do grupo (pendente, em rota, iniciado) */
+.chip-pend {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e07800;
+  border: 1px solid color-mix(in srgb, #e07800 45%, transparent);
+  border-radius: 999px;
 }

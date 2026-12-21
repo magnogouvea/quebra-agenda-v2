@@ -1,3 +1,4 @@
+/* GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (css/base.css). Não edite à mão. */
 /* =========================================================
    base.css — aparência geral sobre o Bootstrap 5.3
    As cores vêm do tema.css. Aqui não há cor fixa: só var(--...).
@@ -120,35 +121,134 @@ h6,
   font-stretch: 100%;
   color: var(--text-secondary);
 }
-.nav-paginas {
-  display: flex;
-  align-self: stretch;
-  gap: 0.25rem;
-  margin-left: 0.75rem;
-}
-.nav-pagina {
+/* Botão ☰ (abre o menu lateral) */
+.btn-menu {
   display: inline-flex;
   align-items: center;
-  padding: 0 0.7rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  text-decoration: none;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  font-size: 1rem;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
 }
-.nav-pagina i {
+.btn-menu:hover,
+.btn-menu:focus-visible {
+  background: var(--bg-secondary);
+  border-color: var(--border-color);
+}
+/* Página atual, ao lado da marca */
+.nav-atual {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.35rem;
+  padding-left: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-left: 1px solid var(--border-color);
+}
+.nav-atual i {
   font-size: 0.8rem;
   opacity: 0.8;
 }
-.nav-pagina:hover {
+
+/* ---------- Menu lateral (hambúrguer) ---------- */
+.menu-lateral {
+  --bs-offcanvas-width: 280px;
   color: var(--text-primary);
-  border-bottom-color: var(--border-color);
+  background: var(--bg-card);
+  border-right: 1px solid var(--border-color);
 }
-.nav-pagina.ativa {
+.menu-lateral .offcanvas-header {
+  border-top: 3px solid var(--marca);
+  border-bottom: 1px solid var(--border-color);
+}
+.menu-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  font-size: 1.15rem;
   font-weight: 700;
+  font-stretch: var(--largura-condensada);
+}
+.menu-marca > i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.85rem;
+  color: #fff;
+  background: var(--marca);
+  border-radius: var(--radius-sm);
+}
+.menu-marca .versao {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.menu-secao {
+  margin: 0.9rem 0 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.menu-secao:first-child {
+  margin-top: 0;
+}
+.menu-paginas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.menu-pagina,
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.92rem;
+  font-weight: 500;
   color: var(--text-primary);
-  border-bottom-color: var(--text-primary);
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.menu-pagina i,
+.menu-item i {
+  width: 1.1rem;
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.menu-pagina:hover,
+.menu-item:hover,
+.menu-pagina:focus-visible,
+.menu-item:focus-visible {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+.menu-pagina.ativa {
+  font-weight: 700;
+  background: var(--bg-secondary);
+  border-left-color: var(--marca);
+}
+.menu-pagina.ativa i {
+  color: var(--marca);
 }
 
 /* ---------- Quadros (card do Bootstrap) ---------- */
@@ -570,8 +670,8 @@ h6,
   .navbar .navbar-brand span {
     font-size: 1rem;
   }
-  .nav-paginas {
-    margin-left: 0;
+  .nav-atual {
+    display: none;
   }
   .dashboard-header h1 {
     font-size: 1.6rem;

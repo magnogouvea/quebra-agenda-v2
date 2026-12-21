@@ -108,4 +108,14 @@ for (const [rel, nome] of Object.entries(ARQUIVOS)) {
   const exp = meus.size ? `\nexport { ${[...meus].join(", ")} };\n` : "\n";
   fs.writeFileSync(path.join(destino, nome), cab + (imp ? imp + "\n" : "") + txt.trimEnd() + "\n" + exp);
 }
-console.log(`Núcleo sincronizado com o Farol v${versao}: ${Object.keys(ARQUIVOS).length} arquivos em src/core/.`);
+// CSS do Farol (mesma identidade visual): public/css/
+const CSS = ["tema.css", "base.css", "quebra.css", "backlog.css"];
+const destCss = path.resolve(destino, "..", "..", "public", "css");
+fs.mkdirSync(destCss, { recursive: true });
+for (const c of CSS)
+  fs.writeFileSync(
+    path.join(destCss, c),
+    `/* GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v${versao} (css/${c}). Não edite à mão. */\n` + fs.readFileSync(path.join(origem, "css", c), "utf8"),
+  );
+
+console.log(`Núcleo sincronizado com o Farol v${versao}: ${Object.keys(ARQUIVOS).length} arquivos em src/core/ e ${CSS.length} CSS em public/css/.`);

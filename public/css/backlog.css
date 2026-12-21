@@ -1,3 +1,4 @@
+/* GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (css/backlog.css). Não edite à mão. */
 /* =========================================================
    Páginas no topo (Painel / Backlog) e página BACKLOG
    (arquivo separado: não mexe no quebra.css)
@@ -262,7 +263,7 @@
 @media print {
   .bk-filtros,
   #bk-exportar,
-  .nav-paginas {
+  .btn-menu {
     display: none !important;
   }
 }

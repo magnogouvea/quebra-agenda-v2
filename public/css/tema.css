@@ -1,3 +1,4 @@
+/* GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (css/tema.css). Não edite à mão. */
 /* =========================================================
    tema.css — TODAS as cores, espaçamentos, raios e fontes do painel.
    Para mudar uma cor, mude aqui (vale para Painel, Backlog e Dashboard).
@@ -23,6 +24,31 @@
   src: url("../vendor/fonts/Roboto-Variavel.woff") format("woff");
   font-weight: 100 900;
   font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* SF Pro Display (Apple) embutida — uso interno. Pesos disponíveis: Regular (400),
+   Medium (500) e Bold (700); 600 e 800 caem no mais próximo (Bold). Não tem largura
+   condensada, por isso números/títulos ficam na largura normal. */
+@font-face {
+  font-family: "SF Pro Display";
+  src: url("../vendor/fonts/SFProDisplay-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SF Pro Display";
+  src: url("../vendor/fonts/SFProDisplay-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SF Pro Display";
+  src: url("../vendor/fonts/SFProDisplay-Bold.woff2") format("woff2");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
@@ -116,9 +142,10 @@
   --sombra-suave: none;
 
   /* ---------- Fonte ---------- */
-  --fonte: "Roboto Painel", "Segoe UI", Roboto, Arial, sans-serif;
-  --largura-condensada: 78%; /* números e títulos */
-  /* Para testar a San Francisco (Apple): abra a página com ?fonte=apple (veja [data-fonte="apple"] no fim) */
+  /* SF Pro Display embutida (uso interno). Sem largura condensada: números e títulos
+     ficam na largura normal. Para voltar à Roboto condensada: ?fonte=roboto (ver no fim). */
+  --fonte: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --largura-condensada: 100%; /* SF Pro não condensa */
 
   /* ---------- Bootstrap 5.3 usando as cores acima ---------- */
   --bs-body-font-family: var(--fonte);
@@ -212,11 +239,18 @@
   }
 }
 
-/* ---------- Teste: fonte San Francisco (Apple) ----------
-   Ligada com ?fonte=apple no endereço da página (desliga com ?fonte=padrao).
-   A SF é do sistema da Apple: aparece no Mac, iPhone e iPad. A licença não deixa
-   embutir o arquivo, então no Windows cai na Segoe UI. Ela não tem versão
-   condensada, por isso números e títulos ficam na largura normal. */
+/* ---------- Trocas de fonte pela barra de endereço ----------
+   O padrão agora é a SF Pro Display embutida (uso interno). Estas são alternativas
+   guardadas por navegador (js/theme.js): ?fonte=roboto, ?fonte=apple, ?fonte=padrao. */
+
+/* ?fonte=roboto — volta à Roboto condensada (desenho anterior à SF Pro). */
+[data-fonte="roboto"] {
+  --fonte: "Roboto Painel", "Segoe UI", Roboto, Arial, sans-serif;
+  --largura-condensada: 78%;
+}
+
+/* ?fonte=apple — San Francisco do SISTEMA (Mac/iPhone/iPad); no Windows cai na SF
+   Pro embutida. Sem largura condensada. */
 [data-fonte="apple"] {
   --fonte: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
   --largura-condensada: 100%;
