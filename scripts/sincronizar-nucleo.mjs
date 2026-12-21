@@ -118,4 +118,9 @@ for (const c of CSS)
     `/* GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v${versao} (css/${c}). Não edite à mão. */\n` + fs.readFileSync(path.join(origem, "css", c), "utf8"),
   );
 
+// SheetJS do Farol (exportar Excel), carregado sob demanda: public/vendor/sheetjs/
+const destXlsx = path.resolve(destino, "..", "..", "public", "vendor", "sheetjs");
+fs.mkdirSync(destXlsx, { recursive: true });
+for (const f of ["xlsx.full.min.js", "LICENSE"]) fs.copyFileSync(path.join(origem, "vendor", "sheetjs", f), path.join(destXlsx, f));
+
 console.log(`Núcleo sincronizado com o Farol v${versao}: ${Object.keys(ARQUIVOS).length} arquivos em src/core/ e ${CSS.length} CSS em public/css/.`);

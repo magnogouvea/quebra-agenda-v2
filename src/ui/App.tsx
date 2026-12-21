@@ -42,6 +42,7 @@ export default function App() {
   const [aba, setAba] = useState<Aba>("painel");
   const [regional, setRegional] = useState<string>(CONFIG.regiao);
   const [lista, setLista] = useState<ListaAberta | null>(null);
+  const [dataRef, setDataRef] = useState<string | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -73,6 +74,7 @@ export default function App() {
       const retrato = await importarXlsx(file);
       const processado = processarRetrato(retrato, null);
       setTodasGerais(processado);
+      setDataRef(retrato.dataRef);
       setExcluidos({});
       setLista(null);
       setOrigem(`${fmtNum(retrato.linhas.length)} linhas · importado agora`);
@@ -201,7 +203,7 @@ export default function App() {
             </div>
           </div>
 
-          {lista && <Lista lista={lista} filtrada={filtrada} onFechar={() => setLista(null)} />}
+          {lista && <Lista lista={lista} filtrada={filtrada} dataRef={dataRef} onFechar={() => setLista(null)} />}
 
           <Graficos lista={filtrada} />
 

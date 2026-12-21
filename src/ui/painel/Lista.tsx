@@ -7,6 +7,7 @@ import { Historico } from "../../core/Historico.js";
 import { fmtNum, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 import { BadgeStatus } from "./Cartao";
+import { baixarExcel, linhaExcel, nomeArquivoExcel } from "./excel";
 
 export interface ListaAberta {
   titulo: string;
@@ -78,7 +79,17 @@ function QuebrasAntes({ a }: { a: A }) {
   );
 }
 
-export function Lista({ lista, filtrada, onFechar }: { lista: ListaAberta; filtrada: Atividade[]; onFechar: () => void }) {
+export function Lista({
+  lista,
+  filtrada,
+  dataRef,
+  onFechar,
+}: {
+  lista: ListaAberta;
+  filtrada: Atividade[];
+  dataRef?: string;
+  onFechar: () => void;
+}) {
   const [busca, setBusca] = useState("");
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -102,6 +113,15 @@ export function Lista({ lista, filtrada, onFechar }: { lista: ListaAberta; filtr
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-success"
+            title="Baixar esta lista em Excel"
+            onClick={() => baixarExcel(itens.map(linhaExcel), "Lista", nomeArquivoExcel(lista.titulo, dataRef))}
+          >
+            <i className="fas fa-file-excel me-1" />
+            Excel
+          </button>
           <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onFechar}>
             <i className="fas fa-times me-1" />
             Fechar
