@@ -12,7 +12,7 @@ import type { Atividade } from "../types";
 
 type Config = any;
 
-function aplicarTema() {
+export function aplicarTema() {
   const css = getComputedStyle(document.documentElement);
   Chart.defaults.color = css.getPropertyValue("--text-secondary").trim() || "#56626b";
   Chart.defaults.borderColor = css.getPropertyValue("--border-color").trim() || "#d3d9dc";
@@ -21,7 +21,7 @@ function aplicarTema() {
 }
 
 /** Canvas com um gráfico; refaz quando a configuração muda (igual ao desenhar do Farol). */
-function Grafico({ id, rotulo, config, classe = "" }: { id: string; rotulo: string; config: Config; classe?: string }) {
+export function Grafico({ id, rotulo, config, classe = "" }: { id: string; rotulo: string; config: Config; classe?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (!ref.current) return;

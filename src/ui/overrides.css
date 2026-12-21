@@ -44,3 +44,8 @@
     display: none !important;
   }
 }
+
+/* Etiqueta "sua regional" (aba Regionais): sem a fonte SF Pro do Farol ela quebrava em 2 linhas. */
+.reg-sua {
+  white-space: nowrap;
+}

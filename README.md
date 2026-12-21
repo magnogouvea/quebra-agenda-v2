@@ -28,6 +28,8 @@ paridade 1:1 com a aba **Painel** do sistema atual e, a partir daí, evoluir
    - [x] Exportar a lista em Excel (`excel.ts`, mesmas colunas do Farol; SheetJS em `public/vendor/sheetjs`, carregado no 1º clique)
    - [x] Visão por O.S (aba Migração, `VisaoPorOS.tsx`)
    - [x] Gráficos (status, janelas, QB% por U.N, códigos de baixa, produção ao longo do dia — mesmas séries e dicas do Farol)
+   - [x] Evolução diária + "Dia × dia anterior" (histórico guardado neste navegador a cada importação)
+   - [x] Aba Regionais (gráfico, cartões, evolução do QB% por regional e tabela comparativa)
 4. Depois, as regras passam de `.js` para `.ts` uma a uma.
 
 **Repositório público:** dados internos não vêm do Farol. O script deixa vazios os
