@@ -6,7 +6,7 @@
 import { CONFIG } from "./config.js";
 import { QuebraService } from "./QuebraService.js";
 import { ToaLeitor } from "./ToaLeitor.js";
-import { agruparPor } from "./utils.js";
+import { agruparPor } from "./utils";
 
 /** [total, concluídas, quebras, revertidas] */
 export type Numeros = [number, number, number, number];
@@ -98,7 +98,7 @@ export class Historico {
 
   static _porCampo(lista: AtividadeResumo[], campo: string, soComConcluidas = false): MapaNumeros {
     const out: MapaNumeros = {};
-    const grupos: Map<string, AtividadeResumo[]> = agruparPor(lista, (a: AtividadeResumo) => a[campo] || "");
+    const grupos = agruparPor(lista, (a) => (a[campo] as string) || "");
     for (const [chave, itens] of grupos) {
       if (!chave) continue;
       const n = this._numeros(itens);

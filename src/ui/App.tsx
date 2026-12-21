@@ -3,7 +3,7 @@ import { ArquivoAcumulado, diaDe } from "../core/AcumuladoUf";
 import { ArquivoBruto } from "../core/ArquivoBruto";
 import { Historico, type HistoricoDados } from "../core/Historico";
 import { ToaStorage } from "../core/ToaStorage.js";
-import { APP_NOME, APP_VERSION } from "../core/utils.js";
+import { APP_NOME, APP_VERSION } from "../core/utils";
 import { PaginaNacional } from "./mapa/PaginaNacional";
 import { CONFIG, fmtNum, QuebraService as QS } from "./domain";
 import { ArquivoBrutoPanel } from "./painel/ArquivoBrutoPanel";

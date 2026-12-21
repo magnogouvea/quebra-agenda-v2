@@ -2,7 +2,7 @@
 // do Farol v6.77: colunas TOTAL · ABERTAS · CONCL · QUEBRA · QB%, "Ver por" (horário,
 // código, todos os códigos), "Só com quebra" e o item "Em aberto" ao abrir o grupo.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { corFaixa, fmtNum, fmtPct } from "../../core/utils.js";
+import { corFaixa, fmtNum, fmtPct } from "../../core/utils";
 import { CONFIG, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 import { Arvore, type NoArvore } from "./Arvore";

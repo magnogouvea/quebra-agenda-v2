@@ -1,4 +1,4 @@
-import { APP_NOME, APP_VERSION } from "../../core/utils.js";
+import { APP_NOME, APP_VERSION } from "../../core/utils";
 
 export type Aba = "painel" | "nacional" | "vitrine";
 

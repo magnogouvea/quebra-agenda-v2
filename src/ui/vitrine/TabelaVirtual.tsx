@@ -1,6 +1,6 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState } from "react";
-import { fmtNum } from "../../core/utils.js";
+import { fmtNum } from "../../core/utils";
 import { baseGrande } from "./dados";
 
 const TODAS = baseGrande(20000);

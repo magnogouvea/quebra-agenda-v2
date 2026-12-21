@@ -1,14 +1,31 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/utils.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
+// CONVERTIDO para TypeScript a partir do Farol (js/utils.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e o script avisa quando ele muda lá (aí a mudança tem
+// de ser trazida para cá à mão). A versão (APP_VERSION) NÃO entra nessa conta: ela
+// continua vindo do Farol a cada sincronização, em versao-farol.js.
+import { APP_VERSION } from "./versao-farol.js";
+
+/** Faixa de QB% do config.js (ok, atencao, alerta, critico). */
+export interface Faixa {
+  chave: string;
+  cor: string;
+  rotulo?: string;
+  legenda?: string;
+  ate?: number;
+}
+
+export type TipoToast = "success" | "warning" | "danger" | "info";
+
+// Bootstrap vem por <script> (global), como no Farol.
+declare const bootstrap: { Toast: new (el: Element) => { show(): void } };
+
 /**
  * Utilitários compartilhados. Carregar ANTES dos demais scripts.
  */
-const APP_VERSION = "6.77"; // histórico de versões: CHANGELOG.txt
-const APP_NOME = "Farol";
+export { APP_VERSION };
+export const APP_NOME = "Farol";
 
-function escapeHtml(valor) {
+export function escapeHtml(valor: unknown): string {
   if (valor === null || valor === undefined) return "";
   return String(valor)
     .replace(/&/g, "&amp;")
@@ -19,7 +36,7 @@ function escapeHtml(valor) {
 }
 
 // Mensagem rápida no canto da tela. O texto é SEMPRE escapado.
-function showToast(mensagem, tipo = "info", titulo = "") {
+export function showToast(mensagem: string, tipo: TipoToast | string = "info", titulo = ""): void {
   let container = document.getElementById("toast-container");
   if (!container) {
     container = document.createElement("div");
@@ -28,14 +45,14 @@ function showToast(mensagem, tipo = "info", titulo = "") {
     container.style.zIndex = "1100";
     document.body.appendChild(container);
   }
-  const cores = {
+  const cores: Record<TipoToast, string> = {
     success: "bg-success text-white",
     warning: "bg-warning text-dark",
     danger: "bg-danger text-white",
     info: "bg-info text-dark",
   };
   const el = document.createElement("div");
-  el.className = `toast ${cores[tipo] || cores.info}`;
+  el.className = `toast ${cores[tipo as TipoToast] || cores.info}`;
   el.setAttribute("role", "status");
   el.setAttribute("aria-live", "polite");
   el.dataset.bsDelay = "4000";
@@ -50,38 +67,39 @@ function showToast(mensagem, tipo = "info", titulo = "") {
   el.addEventListener("hidden.bs.toast", () => el.remove());
 }
 
-const fmtNum = (n) => Number(n || 0).toLocaleString("pt-BR");
+export const fmtNum = (n: unknown): string => Number(n || 0).toLocaleString("pt-BR");
 
 /**
  * Cor de uma faixa de QB% (ok, atencao, alerta, critico): vem do tema.css
  * (--faixa-ok ...), para as cores ficarem num lugar só e mudarem no tema escuro.
  * Sem o tema, usa a cor do config.js.
  */
-function corFaixa(f) {
+export function corFaixa(f: Faixa | null | undefined): string {
   if (!f) return "#9aa3a8";
-  const v = typeof getComputedStyle === "function" ? getComputedStyle(document.documentElement).getPropertyValue(`--faixa-${f.chave}`).trim() : "";
+  const v =
+    typeof getComputedStyle === "function" ? getComputedStyle(document.documentElement).getPropertyValue(`--faixa-${f.chave}`).trim() : "";
   return v || f.cor;
 }
-const fmtPct = (v) =>
+export const fmtPct = (v: number | null | undefined): string =>
   v === null || v === undefined || Number.isNaN(v)
     ? "—"
     : `${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
-function fmtDataHora(ms) {
+export function fmtDataHora(ms: number | string | Date): string {
   const d = new Date(ms);
   return Number.isNaN(d.getTime())
     ? "—"
     : d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
-function fmtHora(ms) {
+export function fmtHora(ms: number | string | Date): string {
   const d = new Date(ms);
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
 // Agrupa uma lista: chave(item) -> [itens]
-function agruparPor(lista, chave) {
-  const mapa = new Map();
+export function agruparPor<T, K>(lista: Iterable<T>, chave: (item: T) => K): Map<K, T[]> {
+  const mapa = new Map<K, T[]>();
   for (const item of lista) {
     const k = chave(item);
     let g = mapa.get(k);
@@ -93,10 +111,10 @@ function agruparPor(lista, chave) {
 
 // Tela de carregamento (modo nuvem: os dados online levam um tempinho para chegar).
 // Só aparece se o carregamento passar de um instante (evita "piscar" quando é rápido).
-const Carregando = (() => {
-  let timer = null;
+export const Carregando = (() => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const el = () => document.getElementById("app-carregando");
-  function criar(texto) {
+  function criar(texto?: string): HTMLElement {
     let o = el();
     if (!o) {
       o = document.createElement("div");
@@ -109,10 +127,10 @@ const Carregando = (() => {
         '<p class="carregando-texto"></p></div>';
       (document.body || document.documentElement).appendChild(o);
     }
-    o.querySelector(".carregando-texto").textContent = texto || "Carregando…";
+    o.querySelector(".carregando-texto")!.textContent = texto || "Carregando…";
     return o;
   }
-  function mostrar(texto, atrasoMs = 120) {
+  function mostrar(texto?: string, atrasoMs = 120): void {
     clearTimeout(timer);
     timer = setTimeout(() => {
       const o = criar(texto);
@@ -120,7 +138,7 @@ const Carregando = (() => {
       o.hidden = false;
     }, Math.max(0, atrasoMs));
   }
-  function ocultar() {
+  function ocultar(): void {
     clearTimeout(timer);
     const o = el();
     if (!o) return;
@@ -129,5 +147,3 @@ const Carregando = (() => {
   }
   return { mostrar, ocultar };
 })();
-
-export { APP_VERSION, APP_NOME, escapeHtml, showToast, fmtNum, corFaixa, fmtPct, fmtDataHora, fmtHora, agruparPor, Carregando };

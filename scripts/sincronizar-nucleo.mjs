@@ -60,7 +60,12 @@ const ARQUIVOS = {
 const arqConvertidos = path.resolve(destino, "..", "..", "scripts", "convertidos.json");
 const convertidos = fs.existsSync(arqConvertidos) ? JSON.parse(fs.readFileSync(arqConvertidos, "utf8")) : {};
 const convertido = (nome) => convertidos[nome.replace(/\.js$/, "")];
-const hash = (txt) => crypto.createHash("sha256").update(txt).digest("hex");
+// hash da regra no Farol; linhas em "ignorar" (ex.: a do APP_VERSION) não contam
+const hash = (txt, ignorar = []) =>
+  crypto
+    .createHash("sha256")
+    .update(ignorar.reduce((t, re) => t.replace(new RegExp(re, "gm"), ""), txt))
+    .digest("hex");
 
 const ler = (rel) => fs.readFileSync(path.join(origem, rel), "utf8");
 const versao = (/APP_VERSION\s*=\s*"([^"]+)"/.exec(ler("js/utils.js")) || [])[1] || "?";
@@ -105,7 +110,7 @@ const mudaramNoFarol = [];
 for (const [rel, nome] of Object.entries(ARQUIVOS)) {
   const conv = convertido(nome);
   if (conv) {
-    const h = hash(fontes[nome]);
+    const h = hash(fontes[nome], conv.ignorar);
     if (aceitar.has(nome.replace(/\.js$/, ""))) Object.assign(conv, { sha256: h, versao });
     else if (h !== conv.sha256) mudaramNoFarol.push(`${nome.replace(/\.js$/, ".ts")} (convertido do Farol v${conv.versao}; ${rel} mudou)`);
     continue; // o .ts é mantido à mão
@@ -129,6 +134,15 @@ for (const [rel, nome] of Object.entries(ARQUIVOS)) {
   const exp = meus.size ? `\nexport { ${[...meus].join(", ")} };\n` : "\n";
   fs.writeFileSync(path.join(destino, nome), cab + (imp ? imp + "\n" : "") + txt.trimEnd() + "\n" + exp);
 }
+// Versão do Farol (vem do js/utils.js), num módulo à parte: a utils já está em
+// TypeScript, mas a versão continua acompanhando o Farol a cada sincronização.
+fs.writeFileSync(
+  path.join(destino, "versao-farol.js"),
+  `// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v${versao} (APP_VERSION de js/utils.js).\n` +
+    `// Não edite à mão: mude no Farol e rode o script de novo.\n` +
+    `export const APP_VERSION = ${JSON.stringify(versao)}; // histórico de versões: CHANGELOG.txt do Farol\n`,
+);
+
 // CSS do Farol (mesma identidade visual): public/css/
 const CSS = ["tema.css", "base.css", "quebra.css", "backlog.css"];
 const destCss = path.resolve(destino, "..", "..", "public", "css");

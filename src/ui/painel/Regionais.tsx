@@ -3,7 +3,7 @@
 import Chart from "chart.js/auto";
 import { useMemo } from "react";
 import { Historico, type HistoricoDados } from "../../core/Historico";
-import { agruparPor, corFaixa } from "../../core/utils.js";
+import { agruparPor, corFaixa } from "../../core/utils";
 import { CONFIG, fmtNum, fmtPct, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 import { Grafico } from "./Graficos";

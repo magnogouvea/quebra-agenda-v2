@@ -5,7 +5,7 @@
 import { BaseParceiros } from "./BaseParceiros.js";
 import { CONFIG } from "./config.js";
 import { ToaLeitor } from "./ToaLeitor.js";
-import { agruparPor } from "./utils.js";
+import { agruparPor } from "./utils";
 /**
  * QuebraService — regras de quebra, segmentos, filtros e agrupamentos.
  * Só funções puras (sem tela), para ficar fácil de conferir e testar.

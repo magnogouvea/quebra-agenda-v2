@@ -3,7 +3,7 @@
 /* eslint-disable */
 // @ts-nocheck
 import { CONFIG } from "./config.js";
-import { fmtNum } from "./utils.js";
+import { fmtNum } from "./utils";
 /**
  * ToaLeitor — transforma a planilha exportada do TOA em um "retrato" enxuto.
  *

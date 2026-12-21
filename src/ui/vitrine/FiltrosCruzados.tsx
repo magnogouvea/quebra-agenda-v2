@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { corFaixa, fmtNum, fmtPct } from "../../core/utils.js";
+import { corFaixa, fmtNum, fmtPct } from "../../core/utils";
 import { QuebraService as QS } from "../domain";
 import { baseGrande, type LinhaTabela } from "./dados";
 

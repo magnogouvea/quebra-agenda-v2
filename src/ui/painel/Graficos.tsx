@@ -3,7 +3,7 @@
 // configuração e o componente <Grafico> cria/destrói a instância no canvas.
 import Chart from "chart.js/auto";
 import { useEffect, useMemo, useRef } from "react";
-import { agruparPor, corFaixa, fmtNum, fmtPct } from "../../core/utils.js";
+import { agruparPor, corFaixa, fmtNum, fmtPct } from "../../core/utils";
 import { QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 

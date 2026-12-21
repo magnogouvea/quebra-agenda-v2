@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { corFaixa, fmtNum, fmtPct } from "../../core/utils.js";
+import { corFaixa, fmtNum, fmtPct } from "../../core/utils";
 import { QuebraService as QS } from "../domain";
 import "./mapa.css";
 

@@ -4,7 +4,7 @@ import { QuebraService as QuebraService_ } from "../core/QuebraService.js";
 import { CONFIG as CONFIG_ } from "../core/config.js";
 import { ToaLeitor as ToaLeitor_ } from "../core/ToaLeitor.js";
 import { LeitorXlsx as LeitorXlsx_ } from "../core/LeitorXlsx.js";
-import { fmtNum as fmtNum_, fmtPct as fmtPct_ } from "../core/utils.js";
+import { fmtNum as fmtNum_, fmtPct as fmtPct_ } from "../core/utils";
 
 export const QuebraService: any = QuebraService_;
 export const CONFIG: any = CONFIG_;

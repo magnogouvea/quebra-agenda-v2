@@ -1,4 +1,4 @@
-import { corFaixa, fmtNum, fmtPct } from "../../core/utils.js";
+import { corFaixa, fmtNum, fmtPct } from "../../core/utils";
 import { CONFIG, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 import type { ListaAberta } from "./Lista";

@@ -37,7 +37,9 @@ paridade 1:1 com a aba **Painel** do sistema atual e, a partir daí, evoluir
      Se a regra mudar no Farol, `npm run sincronizar` **para com erro** e diz qual mudou. Leve a
      mudança ao `.ts` e rode `node scripts/sincronizar-nucleo.mjs <pasta do Farol> --aceitar Nome`.
    - [x] `Historico` (resumo diário: evolução, dia × dia anterior, regionais)
-   - [ ] as demais (QuebraService, ToaLeitor, utils, …)
+   - [x] `utils` (formatação, avisos, agrupamento). A versão do Farol (`APP_VERSION`) fica fora
+     da trava: a sincronização a grava em `src/core/versao-farol.js`, que continua gerado.
+   - [ ] as demais (QuebraService, ToaLeitor, …)
 
 **Repositório público:** dados internos não vêm do Farol. O script deixa vazios os
 hashes de senha (`config.js`) e a lista de endereços de alarme com as regras de acesso

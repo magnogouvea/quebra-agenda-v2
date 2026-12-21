@@ -11,7 +11,7 @@ import { Dashboard } from "./Dashboard.js";
 import { Historico } from "./Historico";
 import { ToaLeitor } from "./ToaLeitor.js";
 import { ToaStorage } from "./ToaStorage.js";
-import { APP_VERSION } from "./utils.js";
+import { APP_VERSION } from "./utils";
 /**
  * PastaToa — compartilha o último arquivo importado por uma PASTA do OneDrive
  * (mesmo esquema da pasta compartilhada do sistema de atividades).

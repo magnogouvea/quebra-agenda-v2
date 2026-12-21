@@ -3,5 +3,13 @@
     "farol": "js/services/Historico.js",
     "sha256": "00061b6c205dbca21b022cdb8c73282afc84a82c06ba3c923cd6059d622bc977",
     "versao": "6.77"
+  },
+  "utils": {
+    "farol": "js/utils.js",
+    "sha256": "c380d5f8b1e0376efefb316a6ab74e9b394f9dacf84a5ae1265a0ef67481148b",
+    "versao": "6.77",
+    "ignorar": [
+      "^const APP_VERSION = .*$"
+    ]
   }
 }

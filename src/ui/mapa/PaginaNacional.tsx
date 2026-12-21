@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArquivoAcumulado, type TotalUf } from "../../core/AcumuladoUf";
-import { corFaixa, fmtNum, fmtPct } from "../../core/utils.js";
+import { corFaixa, fmtNum, fmtPct } from "../../core/utils";
 import { CONFIG, QuebraService as QS } from "../domain";
 import { MapaChoropleth, type UfDado } from "./MapaChoropleth";
 

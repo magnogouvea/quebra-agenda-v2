@@ -2,7 +2,7 @@
 // Desligada = painel normal, sem mudança. Ligada: volumes por contrato distinto e
 // % quebra = O.S com quebra ÷ (O.S com quebra + O.S finalizadas) (QuebraService.visaoPorOS).
 import { useEffect, useMemo, useState } from "react";
-import { corFaixa } from "../../core/utils.js";
+import { corFaixa } from "../../core/utils";
 import { fmtNum, fmtPct, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 

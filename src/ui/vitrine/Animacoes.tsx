@@ -1,6 +1,6 @@
 import { animate, AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { corFaixa, fmtNum, fmtPct } from "../../core/utils.js";
+import { corFaixa, fmtNum, fmtPct } from "../../core/utils";
 import { QuebraService as QS } from "../domain";
 import { baseGrande } from "./dados";
 

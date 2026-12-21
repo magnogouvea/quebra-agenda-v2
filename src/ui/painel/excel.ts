@@ -3,7 +3,7 @@
 // O SheetJS (public/vendor/sheetjs, copiado do Farol) só é baixado no primeiro clique.
 import { BaseReincidentes } from "../../core/BaseReincidentes.js";
 import { Historico } from "../../core/Historico";
-import { showToast } from "../../core/utils.js";
+import { showToast } from "../../core/utils";
 import { fmtNum, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 
