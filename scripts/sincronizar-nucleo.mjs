@@ -53,6 +53,7 @@ const ARQUIVOS = {
   "js/services/AgendaD1.js": "AgendaD1.js",
   "js/services/Capacidade.js": "Capacidade.js",
   "js/services/Antiquebra.js": "Antiquebra.js",
+  "js/services/ArquivoBruto.js": "ArquivoBruto.js",
   "js/services/PastaToa.js": "PastaToa.js",
 };
 

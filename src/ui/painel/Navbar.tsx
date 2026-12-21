@@ -29,7 +29,17 @@ function fecharMenu() {
  * ☰ no canto, marca, página atual e, à direita, as ações da página. O menu lateral tem as
  * páginas, o backup e o tema.
  */
-export function Navbar({ aba, setAba, acoes }: { aba: Aba; setAba: (a: Aba) => void; acoes?: ReactNode }) {
+export function Navbar({
+  aba,
+  setAba,
+  acoes,
+  onBackup,
+}: {
+  aba: Aba;
+  setAba: (a: Aba) => void;
+  acoes?: ReactNode;
+  onBackup?: () => void;
+}) {
   const atual = PAGINAS.find((p) => p.aba === aba);
   return (
     <>
@@ -115,10 +125,17 @@ export function Navbar({ aba, setAba, acoes }: { aba: Aba; setAba: (a: Aba) => v
             })}
           </nav>
           <div className="menu-secao">Ferramentas</div>
-          <button type="button" className="menu-item menu-em-breve" aria-disabled="true" title="Backup (em breve no v2)">
+          <button
+            type="button"
+            id="btn-backup"
+            className="menu-item"
+            data-bs-dismiss="offcanvas"
+            aria-haspopup="dialog"
+            title="Backup: salvar/restaurar tudo que está guardado neste computador"
+            onClick={onBackup}
+          >
             <i className="fas fa-database" aria-hidden="true"></i>
             <span>Backup</span>
-            <small className="ms-auto texto-suave">em breve</small>
           </button>
           <button
             type="button"

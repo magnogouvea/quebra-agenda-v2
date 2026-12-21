@@ -36,6 +36,10 @@ paridade 1:1 com a aba **Painel** do sistema atual e, a partir daí, evoluir
      hora em que o TOA gerou o arquivo (SheetJS como reserva), só aceita a **carga da Regional Cabo Leste
      completa**, vários arquivos de uma vez, e o último arquivo fica **guardado neste navegador** (abre
      de novo depois do F5). O TOA bruto segue a regra do Farol: sem API, nada pesado fica no navegador.
+   - [x] Backup (menu ☰ → Backup, `Backup.tsx`): mesmo formato do Farol (`quebra-agenda-backup`). Baixa
+     tudo o que está guardado neste navegador e restaura um backup — inclusive um baixado no Farol.
+     O `ArquivoBruto` agora vem do Farol pela sincronização (o do v2 guardava o arquivo inteiro no
+     navegador; o banco antigo `quebra-agenda-v2` é apagado ao abrir).
 4. **Regras em TypeScript**, uma a uma. A regra convertida (`src/core/Nome.ts`, começa com
    `// CONVERTIDO`) sai da cópia automática e vira código do v2, com tipos. A lógica continua a
    do Farol, e `npm run test:farol` confere.

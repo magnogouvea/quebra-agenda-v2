@@ -1,0 +1,295 @@
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (js/services/ArquivoBruto.js).
+// Não edite à mão: mude no Farol e rode o script de novo.
+/* eslint-disable */
+// @ts-nocheck
+import { CONFIG } from "./config.js";
+import { LeitorXlsx } from "./LeitorXlsx.js";
+import { ToaStorage } from "./ToaStorage.js";
+/**
+ * ArquivoBruto — guarda TUDO do TOA, não só o que o painel usa.
+ *
+ * O painel trata o arquivo e guarda só as colunas úteis ("retrato", no ToaStorage).
+ * Aqui, à parte, fica o BRUTO: o arquivo ORIGINAL (.xlsx) inteiro — para quando
+ * precisarmos de algum dado que o painel não usa hoje.
+ *
+ * ONDE FICA:
+ *  - NA NUVEM (quando há API /api): manda o .xlsx original (bytes crus, sem inflar para JSON)
+ *    para /api/bruto. NÃO guarda nada pesado no navegador — nem matriz, nem o arquivo. Assim
+ *    não enche a memória/cache de ninguém e todo mundo vê o mesmo histórico.
+ *  - LOCAL / app estático (sem API): não dá para guardar fora do navegador, e a decisão é
+ *    NÃO encher o navegador — então, neste modo, o bruto não é guardado (só o painel guarda
+ *    o "retrato" de sempre). Qualquer resto antigo no navegador é apagado.
+ *
+ * LGPD: o bruto pode ter contrato, CEP, coordenadas etc. Por isso fica à parte do painel e
+ * só é acessível por quem administra (baixar/remover pelo Backup).
+ */
+class ArquivoBruto {
+  // Banco local legado (v6.42 guardava aqui): mantido só para LER e APAGAR o que sobrou.
+  static get DB() { return "quebra-agenda-bruto"; }
+  static get STORE() { return "toa-bruto"; }
+
+  /** Acima disso o arquivo não vai para a nuvem (teto de ~30 MB por requisição do SWA). */
+  static get MAX_UPLOAD_MB() {
+    return (typeof CONFIG !== "undefined" && CONFIG.bruto && CONFIG.bruto.maxUploadMB) || 28;
+  }
+
+  // ---------------------------------------------------------------- nuvem
+
+  static async _naNuvem() {
+    try {
+      if (typeof ToaStorage === "undefined") return false;
+      await ToaStorage.iniciarNuvem();
+      return !!ToaStorage.nuvem;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static _url(id) {
+    return id ? `/api/bruto/${encodeURIComponent(id)}` : "/api/bruto";
+  }
+
+  // Hash da senha de edição/ADM (modo sem login Microsoft) — prova ao servidor que pode gravar.
+  static _credenciais() {
+    const h = {};
+    try {
+      const e = localStorage.getItem("quebra-agenda:edicao");
+      const a = localStorage.getItem("quebra-agenda:adm");
+      if (e) h["x-edicao"] = e;
+      if (a) h["x-adm"] = a;
+    } catch (err) {
+      /* sem localStorage */
+    }
+    return h;
+  }
+
+  static _id(file) {
+    return `${file.lastModified || 0}-${file.size}-${file.name}`.replace(/[^\w.-]+/g, "_").slice(0, 160);
+  }
+
+  // Conta linhas/colunas SEM guardar nada (passagem em streaming; a matriz é descartada).
+  static async _contar(file, aoProgresso) {
+    let linhas = -1; // a primeira linha é o cabeçalho
+    let colunas = 0;
+    await LeitorXlsx.lerLinhas(file, {
+      aoLinha: (l) => {
+        if (linhas < 0) colunas = l.length;
+        linhas++;
+      },
+      aoProgresso,
+      // sem colunasUteis => todas as colunas
+    });
+    return { linhas: Math.max(0, linhas), colunas };
+  }
+
+  /**
+   * Arquiva o TOA inteiro. Devolve a metadata. Nunca deixa a importação quebrar
+   * (o chamador usa .catch). No modo nuvem, manda o arquivo original para a API.
+   */
+  static async arquivar(file, aoProgresso) {
+    if (await this._naNuvem()) {
+      this._limparLocalUmaVez(); // reaproveita o espaço que a v6.42 deixou no navegador
+      return this._arquivarNuvem(file, aoProgresso);
+    }
+    // Modo local/estático: não guardamos o bruto (decisão: nada pesado no navegador).
+    this._limparLocalUmaVez();
+    return {
+      id: this._id(file),
+      nome: file.name,
+      tamanho: file.size,
+      modificadoEm: file.lastModified || Date.now(),
+      importadoEm: Date.now(),
+      linhas: null,
+      colunas: null,
+      guardado: false,
+      local: true,
+    };
+  }
+
+  static async _arquivarNuvem(file, aoProgresso) {
+    const limite = this.MAX_UPLOAD_MB * 1024 * 1024;
+    if (file.size > limite) {
+      throw new Error(`arquivo grande demais para a nuvem (${Math.round(file.size / 1048576)} MB, máximo ${this.MAX_UPLOAD_MB} MB)`);
+    }
+    // Metadados leves: conta linhas/colunas (sem guardar a matriz). Se falhar, segue sem eles.
+    let linhas = null;
+    let colunas = null;
+    if (/\.xls[xm]$/i.test(file.name) && typeof LeitorXlsx !== "undefined" && LeitorXlsx.suportado()) {
+      try {
+        const c = await this._contar(file, aoProgresso);
+        linhas = c.linhas;
+        colunas = c.colunas;
+      } catch (e) {
+        console.warn("ArquivoBruto: não consegui contar linhas/colunas:", e);
+      }
+    }
+    const id = this._id(file);
+    const corpo = await file.arrayBuffer(); // bytes crus do .xlsx (já comprimido)
+    const headers = {
+      "Content-Type": "application/octet-stream",
+      "x-nome": encodeURIComponent(file.name),
+      "x-tamanho": String(file.size),
+      "x-modificado-em": String(file.lastModified || Date.now()),
+      "x-importado-em": String(Date.now()),
+      ...this._credenciais(),
+    };
+    if (linhas != null) headers["x-linhas"] = String(linhas);
+    if (colunas != null) headers["x-colunas"] = String(colunas);
+    const r = await fetch(this._url(id), { method: "PUT", credentials: "include", headers, body: corpo });
+    if (!r.ok) throw new Error(`falha ao enviar o bruto à nuvem (${r.status})`);
+    return {
+      id,
+      nome: file.name,
+      tamanho: file.size,
+      modificadoEm: file.lastModified || Date.now(),
+      importadoEm: Date.now(),
+      linhas,
+      colunas,
+      guardado: true,
+      nuvem: true,
+    };
+  }
+
+  // ---------------------------------------------------------------- consulta (nuvem x local)
+
+  /** Metadados de todos os arquivos, do mais novo ao mais antigo. */
+  static async listar() {
+    if (await this._naNuvem()) {
+      try {
+        const r = await fetch(this._url(), { credentials: "include", headers: { Accept: "application/json" } });
+        if (!r.ok) return [];
+        const lista = await r.json();
+        return (Array.isArray(lista) ? lista : []).sort((a, b) => b.modificadoEm - a.modificadoEm || b.importadoEm - a.importadoEm);
+      } catch (e) {
+        console.warn("ArquivoBruto: falha ao listar da nuvem:", e);
+        return [];
+      }
+    }
+    return this._listarLocal();
+  }
+
+  /** Devolve o arquivo original como File (com nome), pronto para baixar. */
+  static async obterArquivo(id) {
+    if (await this._naNuvem()) {
+      const r = await fetch(this._url(id), { credentials: "include" });
+      if (!r.ok) return null;
+      const blob = await r.blob();
+      let nome = `${id}.xlsx`;
+      try {
+        const metas = await this.listar();
+        const m = metas.find((x) => x.id === id);
+        if (m && m.nome) nome = m.nome;
+      } catch (e) {
+        /* usa o nome padrão */
+      }
+      return new File([blob], nome, { type: blob.type || "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    }
+    return this._obterArquivoLocal(id);
+  }
+
+  static async remover(id) {
+    if (await this._naNuvem()) {
+      const r = await fetch(this._url(id), { method: "DELETE", credentials: "include", headers: this._credenciais() });
+      if (!r.ok) throw new Error(`falha ao remover da nuvem (${r.status})`);
+      return;
+    }
+    return this._removerLocal(id);
+  }
+
+  static async limpar() {
+    if (await this._naNuvem()) {
+      const r = await fetch(this._url("_todos"), { method: "DELETE", credentials: "include", headers: this._credenciais() });
+      if (!r.ok) throw new Error(`falha ao limpar na nuvem (${r.status})`);
+    }
+    await this._limparLocal(); // apaga também qualquer resto local legado
+  }
+
+  /** Resumo para a tela: quantos arquivos e quanto ocupam. */
+  static async resumo() {
+    const metas = await this.listar();
+    const bytes = metas.reduce((s, m) => s + (m.tamanho || 0), 0);
+    return { arquivos: metas.length, bytes };
+  }
+
+  // ---------------------------------------------------------------- IndexedDB local (legado)
+  // Mantido só para LER/APAGAR o que a v6.42 deixou guardado no navegador.
+
+  static abrir() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === "undefined") return reject(new Error("IndexedDB indisponível"));
+      const pedido = indexedDB.open(this.DB, 1);
+      pedido.onupgradeneeded = () => {
+        const db = pedido.result;
+        if (!db.objectStoreNames.contains(this.STORE)) db.createObjectStore(this.STORE, { keyPath: "id" });
+      };
+      pedido.onsuccess = () => resolve(pedido.result);
+      pedido.onerror = () => reject(pedido.error);
+      pedido.onblocked = () => reject(new Error("Banco do navegador bloqueado por outra aba"));
+    });
+  }
+
+  static _tx(modo, fn) {
+    return this.abrir().then(
+      (db) =>
+        new Promise((resolve, reject) => {
+          const t = db.transaction(this.STORE, modo);
+          const req = fn(t.objectStore(this.STORE));
+          let resultado;
+          if (req) req.onsuccess = () => (resultado = req.result);
+          t.oncomplete = () => {
+            db.close();
+            resolve(resultado);
+          };
+          t.onerror = t.onabort = () => {
+            db.close();
+            reject(t.error);
+          };
+        }),
+    );
+  }
+
+  static async _listarLocal() {
+    try {
+      const todos = (await this._tx("readonly", (s) => s.getAll())) || [];
+      return todos
+        .map(({ arquivo, matriz, ...meta }) => meta)
+        .sort((a, b) => b.modificadoEm - a.modificadoEm || b.importadoEm - a.importadoEm);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  static async _obterArquivoLocal(id) {
+    try {
+      const r = await this._tx("readonly", (s) => s.get(id));
+      return r ? r.arquivo : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static async _removerLocal(id) {
+    try {
+      await this._tx("readwrite", (s) => s.delete(id));
+    } catch (e) {
+      /* nada a apagar */
+    }
+  }
+
+  static async _limparLocal() {
+    try {
+      await this._tx("readwrite", (s) => s.clear());
+    } catch (e) {
+      /* nada a apagar */
+    }
+  }
+
+  // Apaga o que a v6.42 deixou no navegador — uma vez por carregamento, em segundo plano.
+  static _limparLocalUmaVez() {
+    if (this._jaLimpou) return;
+    this._jaLimpou = true;
+    this._limparLocal().catch(() => {});
+  }
+}
+
+export { ArquivoBruto };

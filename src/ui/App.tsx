@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArquivoAcumulado, diaDe } from "../core/AcumuladoUf";
-import { ArquivoBruto } from "../core/ArquivoBruto";
+import { ArquivoBruto } from "../core/ArquivoBruto.js";
 import { Historico, type HistoricoDados } from "../core/Historico";
 import { ToaStorage } from "../core/ToaStorage.js";
 import { APP_VERSION, fmtDataHora, showToast } from "../core/utils";
@@ -18,6 +18,7 @@ import { Regionais } from "./painel/Regionais";
 import { VisaoPorOS } from "./painel/VisaoPorOS";
 import { Vitrine } from "./vitrine/Vitrine";
 import { aplicar, lerArquivo, processarRetrato } from "./pipeline";
+import { Backup } from "./Backup";
 import type { Atividade, Excluidos } from "./types";
 
 // Monta a linha "Regras do segmento ..." igual ao painel.js do sistema.
@@ -77,6 +78,7 @@ export default function App() {
   const [prog, setProg] = useState<{ f: number; texto: string } | null>(null);
   const [acumVersao, setAcumVersao] = useState(0);
   const [aba, setAba] = useState<Aba>("painel");
+  const [abrirBackup, setAbrirBackup] = useState(0);
   const [regional, setRegional] = useState<string>(prefIniciais.regional);
   const [lista, setLista] = useState<ListaAberta | null>(null);
   const [dataRef, setDataRef] = useState<string | undefined>(undefined);
@@ -123,6 +125,17 @@ export default function App() {
       if (local && !retratoRef.current) aplicarRetrato(local, "navegador");
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Versões antigas do v2 guardavam o TOA bruto inteiro (arquivo + matriz) no banco
+  // "quebra-agenda-v2" deste navegador. A regra agora é a do Farol (sem API, não guarda):
+  // apaga esse banco, que só o bruto usava.
+  useEffect(() => {
+    try {
+      indexedDB.deleteDatabase("quebra-agenda-v2");
+    } catch {
+      /* sem IndexedDB: nada a apagar */
+    }
   }, []);
 
   // Versões antigas do v2 abriam com 1.600 atividades FICTÍCIAS e as gravavam no acumulado
@@ -322,7 +335,8 @@ export default function App() {
 
   return (
     <>
-      <Navbar aba={aba} setAba={setAba} acoes={acoes} />
+      <Navbar aba={aba} setAba={setAba} acoes={acoes} onBackup={() => setAbrirBackup((n) => n + 1)} />
+      <Backup abrir={abrirBackup} />
       <input
         ref={inputRef}
         type="file"
