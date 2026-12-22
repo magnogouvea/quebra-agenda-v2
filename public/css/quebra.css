@@ -1,4 +1,4 @@
-/* GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.77 (css/quebra.css). Não edite à mão. */
+/* GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.78 (css/quebra.css). Não edite à mão. */
 /* =========================================================
    quebra.css — página Painel (index.html)
    As cores e medidas (var(--...)) ficam no tema.css.
@@ -2602,4 +2602,41 @@ body.tv-aberto {
   color: #e07800;
   border: 1px solid color-mix(in srgb, #e07800 45%, transparent);
   border-radius: 999px;
+}
+
+/* ---------- "Ver números de outro dia" (cartões do Painel, v6.78) ---------- */
+.kpis-dia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+}
+.kpis-dia-rotulo {
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.kpis-dia .form-select {
+  width: auto;
+  min-width: 11rem;
+}
+.kpis-dia-aviso {
+  flex-basis: 100%;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border-color);
+  border-left: 3px solid var(--info, #1c5fb8);
+  border-radius: var(--radius-md, 6px);
+}
+/* cartões de outro dia: borda tracejada e sem "clique para ver a lista" */
+.topo-painel .kpis-grade.kpis-passado {
+  border-style: dashed;
+}
+.kpis-passado .kpi {
+  cursor: default;
+}
+.topo-painel .kpis-passado [data-kpi="total"]:hover {
+  background: var(--bg-secondary);
 }

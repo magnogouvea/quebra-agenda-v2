@@ -8,8 +8,12 @@ import { QuebraService } from "./QuebraService.js";
 import { ToaLeitor } from "./ToaLeitor";
 import { agruparPor } from "./utils";
 
-/** [total, concluídas, quebras, revertidas] */
-export type Numeros = [number, number, number, number];
+/**
+ * [total, concluídas, quebras, revertidas]. Nas REGIONAIS (Farol v6.78) vêm também os status
+ * do fim do dia: [..., pendentes, em rota, iniciadas, suspensas, canceladas]. Dias gravados
+ * antes disso têm só os 4 primeiros.
+ */
+export type Numeros = [number, number, number, number, ...number[]];
 /** chave (regional, subcluster, U.N, login) -> números */
 export type MapaNumeros = Record<string, Numeros>;
 
@@ -37,6 +41,7 @@ interface AtividadeResumo {
   concl?: boolean;
   quebra?: boolean;
   revertida?: boolean;
+  st?: string;
   regional?: string;
   [campo: string]: unknown;
 }
@@ -84,24 +89,34 @@ export class Historico {
     return `${d}/${m}`;
   }
 
-  static _numeros(lista: AtividadeResumo[]): Numeros {
+  /** Status guardados depois dos 4 números (só nas regionais), nesta ordem */
+  static get STATUS(): string[] {
+    return ["pendente", "em rota", "iniciado", "suspenso", "cancelado"];
+  }
+
+  static _numeros(lista: AtividadeResumo[], comStatus = false): Numeros {
     let c = 0;
     let q = 0;
     let r = 0;
+    const st = comStatus ? this.STATUS.map(() => 0) : null;
     for (const a of lista) {
       if (a.concl) c++;
       if (a.quebra) q++;
       if (a.revertida) r++;
+      if (st) {
+        const i = this.STATUS.indexOf(a.st || "");
+        if (i >= 0) st[i]++;
+      }
     }
-    return [lista.length, c, q, r];
+    return st ? [lista.length, c, q, r, ...st] : [lista.length, c, q, r];
   }
 
-  static _porCampo(lista: AtividadeResumo[], campo: string, soComConcluidas = false): MapaNumeros {
+  static _porCampo(lista: AtividadeResumo[], campo: string, soComConcluidas = false, comStatus = false): MapaNumeros {
     const out: MapaNumeros = {};
     const grupos = agruparPor(lista, (a) => (a[campo] as string) || "");
     for (const [chave, itens] of grupos) {
       if (!chave) continue;
-      const n = this._numeros(itens);
+      const n = this._numeros(itens, comStatus);
       if (soComConcluidas && !n[1]) continue;
       out[chave] = n;
     }
@@ -120,7 +135,7 @@ export class Historico {
       const lista: AtividadeResumo[] = QuebraService.aplicarSegmento(todas, seg);
       const principal = lista.filter((a) => a.regional === cfg.regiao);
       segmentos[seg.id] = {
-        regionais: this._porCampo(lista, "regional"),
+        regionais: this._porCampo(lista, "regional", false, true),
         subcluster: this._porCampo(principal, "subcluster"),
         un: this._porCampo(principal, "un", true),
         login: this._porCampo(principal, "login", true),
@@ -162,8 +177,13 @@ export class Historico {
     const bruto = h as { formato?: unknown; dias?: unknown } | null;
     if (!bruto || typeof bruto !== "object" || bruto.formato !== this.FORMATO || !bruto.dias || typeof bruto.dias !== "object")
       return null;
-    const nums = (v: unknown): Numeros =>
-      Array.isArray(v) ? (v.slice(0, 4).map((x) => Math.max(0, Math.floor(Number(x) || 0))) as Numeros) : [0, 0, 0, 0];
+    // 4 números (ou 9, com os status das regionais a partir da v6.78)
+    const nums = (v: unknown): Numeros => {
+      if (!Array.isArray(v)) return [0, 0, 0, 0];
+      const n = v.slice(0, v.length >= 9 ? 9 : 4).map((x) => Math.max(0, Math.floor(Number(x) || 0)));
+      while (n.length < 4) n.push(0);
+      return n as Numeros;
+    };
     const mapa = (o: unknown): MapaNumeros => {
       const out: MapaNumeros = {};
       if (!o || typeof o !== "object") return out;
@@ -227,19 +247,26 @@ export class Historico {
     return t;
   }
 
-  /** Números da regional principal num dia (soma das regionais = a principal) */
+  /** O dia foi gravado já com os status (v6.78+)? */
+  static temStatus(h: HistoricoDados | null | undefined, dia: string): boolean {
+    const segs = h?.dias?.[dia]?.segmentos || {};
+    for (const s of Object.values(segs)) for (const v of Object.values(s.regionais || {})) return v.length >= 9;
+    return false;
+  }
+
+  /**
+   * Números da regional principal num dia (soma das regionais = a principal).
+   * Com os status (9 números) só quando todas as partes somadas os têm.
+   */
   static daRegional(h: HistoricoDados, dia: string, segId: string, regional: string): Numeros | null {
     const ids = this.idsSegmento(segId);
     if (ids.length === 1) return h.dias[dia]?.segmentos?.[ids[0]]?.regionais?.[regional] || null;
-    const t: Numeros = [0, 0, 0, 0];
-    let achou = false;
-    for (const id of ids) {
-      const v = h.dias[dia]?.segmentos?.[id]?.regionais?.[regional];
-      if (v) {
-        achou = true;
-        for (let i = 0; i < 4; i++) t[i] += v[i] || 0;
-      }
-    }
-    return achou ? t : null;
+    const partes = ids.map((id) => h.dias[dia]?.segmentos?.[id]?.regionais?.[regional]).filter((v): v is Numeros => !!v);
+    if (!partes.length) return null;
+    // segmento sem atividade da regional naquele dia não tem linha: conta como zeros
+    const t = new Array(this.temStatus(h, dia) ? 9 : 4).fill(0) as Numeros;
+    const tam = t.length;
+    for (const v of partes) for (let i = 0; i < tam; i++) t[i] += v[i] || 0;
+    return t;
   }
 }
