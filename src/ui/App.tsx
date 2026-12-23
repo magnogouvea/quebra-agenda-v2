@@ -17,6 +17,8 @@ import { Janelas, Motivos } from "./painel/PorQueOnde";
 import { minutoDosDados } from "./painel/resumoDia";
 import { Avisos } from "./painel/Avisos";
 import { Lista, type ListaAberta } from "./painel/Lista";
+import { abaDaBase, lerBase, tamanhoBase, validarBase } from "./painel/parceiros";
+import { QuemQuebra } from "./painel/QuemQuebra";
 import { Ranking } from "./painel/Ranking";
 import { Regionais } from "./painel/Regionais";
 import { CabecalhoDia, ResumoDia } from "./painel/ResumoDia";
@@ -113,6 +115,8 @@ export default function App() {
   // códigos de quebra por dia ("era 27%"), só do v2
   const [motivos, setMotivos] = useState<DiasMotivos>({});
   const motivosRef = useRef<DiasMotivos>({});
+  // contrato -> parceiro, canal e subgrupo (agenda D-0 e planilha geral)
+  const parceirosRef = useRef<any>(null);
   const importandoRef = useRef(false);
   const fila = useRef<Promise<unknown>>(Promise.resolve());
   const naFila = (tarefa: () => Promise<unknown>) => {
@@ -123,13 +127,15 @@ export default function App() {
   // Ao abrir: histórico + o último arquivo guardado neste navegador — igual ao iniciar() do Farol
   useEffect(() => {
     (async () => {
-      const [hist, ret, mot] = await Promise.all([
+      const [hist, ret, mot, parc] = await Promise.all([
         ToaStorage.ler("historico").catch((e: any) => console.warn("histórico não foi lido:", e)),
         ToaStorage.ler("retrato").catch((e: any) => console.warn("retrato não foi lido:", e)),
         ToaStorage.ler(CHAVE_MOTIVOS).catch((e: any) => console.warn("motivos não foram lidos:", e)),
+        ToaStorage.ler("parceiros").catch((e: any) => console.warn("parceiros não foram lidos:", e)),
       ]);
       historicoRef.current = Historico.mesclar(historicoRef.current, Historico.validar(hist) || Historico.vazio());
       setHistorico(historicoRef.current);
+      if (!parceirosRef.current) parceirosRef.current = validarBase(parc);
       motivosRef.current = { ...validarDias(mot), ...motivosRef.current };
       setMotivos(motivosRef.current);
       const local = ToaLeitor.validarRetrato(ret);
@@ -201,7 +207,7 @@ export default function App() {
 
   // Põe o retrato na tela e registra os resumos do dia (aplicarRetrato do Farol)
   function aplicarRetrato(r: any, de: "importado" | "navegador") {
-    const atividades = processarRetrato(r, null);
+    const atividades = processarRetrato(r, parceirosRef.current);
     retratoRef.current = r;
     setRetrato(r);
     setOrigem(de);
@@ -219,9 +225,35 @@ export default function App() {
     }
   }
 
+  // Agenda D-0 ou planilha geral: soma à base e refaz as atividades com canal e parceiro
+  async function importarBase(file: File, aba: string) {
+    importandoRef.current = true;
+    setErro("");
+    try {
+      const { base, total } = await lerBase(file, aba, parceirosRef.current);
+      parceirosRef.current = base;
+      const guardou = await ToaStorage.gravar("parceiros", base);
+      let achou = "";
+      if (retratoRef.current) {
+        const atividades = processarRetrato(retratoRef.current, base);
+        setTodasGerais(atividades);
+        achou = ` ${fmtNum(atividades.filter((a) => a.regional === regional && a.temParceiro).length)} atividades ${regional} encontradas na base.`;
+      }
+      showToast(`${fmtNum(total)} contratos lidos. A base tem ${fmtNum(tamanhoBase(base))}.${achou}`, "success", "Base de parceiros");
+      if (!guardou) showToast("Não foi possível guardar a base neste navegador.", "warning");
+    } catch (err: any) {
+      console.error(err);
+      setErro(`Não foi possível ler a base de parceiros: ${err?.message || String(err)}`);
+    } finally {
+      importandoRef.current = false;
+    }
+  }
+
   // Importa um arquivo do TOA — mesmas regras do importarArquivo (js/painel/importacao.js) do Farol
   async function importarArquivo(file: File) {
     if (!file || importandoRef.current) return;
+    const aba = await abaDaBase(file);
+    if (aba !== null) return importarBase(file, aba);
     if (!/\.(xlsx|xlsm|xls|csv)$/i.test(file.name)) {
       setErro("Arquivo não aceito. Anexe o arquivo de atividades do TOA (.xlsx).");
       return;
@@ -269,7 +301,7 @@ export default function App() {
         })
         .catch((e: any) => console.warn("Não consegui arquivar o TOA bruto:", e));
       const seg = ((performance.now() - inicio) / 1000).toFixed(1).replace(".", ",");
-      const atividades = processarRetrato(r, null);
+      const atividades = processarRetrato(r, parceirosRef.current);
       const daReg = atividades.filter((a) => a.regional === regional).length;
       showToast(
         `${fmtNum(daReg)} atividades ${regional} e ${fmtNum(atividades.length)} no total das regionais (lido em ${seg} s).` +
@@ -350,7 +382,7 @@ export default function App() {
         <ul className="dropdown-menu dropdown-menu-end acoes-menu" aria-labelledby="btn-acoes-menu">
           <li>
             <button type="button" className="dropdown-item" id="btn-novo-arquivo" onClick={() => inputRef.current?.click()}>
-              <i className="fas fa-file-upload fa-fw me-2"></i>Anexar arquivo mais novo
+              <i className="fas fa-file-upload fa-fw me-2"></i>Anexar arquivo do TOA ou agenda D-0
             </button>
           </li>
           <li>
@@ -373,7 +405,7 @@ export default function App() {
         ref={inputRef}
         type="file"
         id="arquivo"
-        accept=".xlsx,.xlsm,.xls,.csv"
+        accept=".xlsx,.xlsm,.xls,.csv,.json,.gz"
         multiple
         hidden
         aria-label="Selecionar o arquivo do TOA (pode escolher vários)"
@@ -555,6 +587,8 @@ export default function App() {
                       <Janelas lista={filtrada} minuto={minutoDosDados(dia, gerado)} gerado={gerado} abrir={setLista} />
                     </div>
                   </div>
+
+                  <QuemQuebra lista={filtrada} abrir={setLista} onImportar={() => inputRef.current?.click()} />
 
                   <MaisGraficos>
                     <GraficosAnalise lista={filtrada} />
