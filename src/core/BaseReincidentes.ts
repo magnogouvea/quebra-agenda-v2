@@ -1,9 +1,11 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/BaseReincidentes.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { BaseParceiros } from "./BaseParceiros.js";
-import { CONFIG } from "./config.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/BaseReincidentes.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
+import { BaseParceiros } from "./BaseParceiros";
+import { CONFIG } from "./config";
 import { Historico } from "./Historico";
 /**
  * BaseReincidentes — contratos e endereços que já tiveram QUEBRA.
@@ -33,7 +35,7 @@ class BaseReincidentes {
   }
 
   /** Regras (js/config.js -> reincidentes); sem a linha no config.js valem estes padrões. */
-  static conf(cfg = CONFIG) {
+  static conf(cfg: Dicionario = CONFIG) {
     return {
       aprenderComOTOA: true, // cada arquivo do TOA importado soma as quebras do dia à base
       manterDias: 180, // quebras mais antigas que isso saem da base
@@ -46,7 +48,7 @@ class BaseReincidentes {
   }
 
   /** Texto comparável: sem acento, maiúsculo, só letras/números separados por um espaço. */
-  static normalizar(v) {
+  static normalizar(v: any) {
     return String(v ?? "")
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
@@ -55,11 +57,11 @@ class BaseReincidentes {
       .trim();
   }
 
-  static chaveLocal(end) {
+  static chaveLocal(end: any) {
     return this.normalizar(end).slice(0, 200);
   }
 
-  static chaveEndereco(end, compl) {
+  static chaveEndereco(end: any, compl: any) {
     const l = this.chaveLocal(end);
     return l ? `${l}|${this.normalizar(compl).slice(0, 120)}` : "";
   }
@@ -68,8 +70,8 @@ class BaseReincidentes {
    * Quebras de uma lista de atividades já expandidas (QuebraService.expandir).
    * Conta a quebra mesmo que a visita tenha voltado depois (a quebra aconteceu).
    */
-  static eventosDe(atividades) {
-    const eventos = Object.create(null);
+  static eventosDe(atividades: any) {
+    const eventos: Dicionario = Object.create(null);
     for (const a of atividades) {
       if (!a.quebra) continue;
       const dia = Historico.diaIso(a.data);
@@ -93,10 +95,10 @@ class BaseReincidentes {
   }
 
   /** O arquivo é um histórico (várias datas) e não o arquivo do dia? */
-  static ehHistorico(retrato, cfg = CONFIG) {
+  static ehHistorico(retrato: Dicionario, cfg: Dicionario = CONFIG) {
     const j = retrato.colunas.indexOf("data");
     if (j < 0) return false;
-    const dias = new Set();
+    const dias = new Set<any>();
     for (const l of retrato.linhas) {
       if (l[j]) dias.add(l[j]);
       if (dias.size >= this.conf(cfg).minimoDiasHistorico) return true;
@@ -104,20 +106,20 @@ class BaseReincidentes {
     return false;
   }
 
-  static mesclar(a, b) {
-    const out = Object.create(null);
+  static mesclar(a: Dicionario | null, b: Dicionario) {
+    const out: Dicionario = Object.create(null);
     for (const fonte of [a?.eventos, b?.eventos]) if (fonte) Object.assign(out, fonte);
     return out;
   }
 
-  static podar(eventos, dias, hoje = new Date()) {
+  static podar(eventos: any, dias: number, hoje = new Date()) {
     const limite = new Date(hoje.getTime() - dias * 86400000).toISOString().slice(0, 10);
-    const out = Object.create(null);
-    for (const [k, e] of Object.entries(eventos)) if (e[0] >= limite) out[k] = e;
+    const out: Dicionario = Object.create(null);
+    for (const [k, e] of Object.entries<any>(eventos)) if (e[0] >= limite) out[k] = e;
     return out;
   }
 
-  static montar(eventos, extras = {}) {
+  static montar(eventos: any, extras: Dicionario = {}) {
     return {
       formato: this.FORMATO,
       versao: this.VERSAO,
@@ -129,12 +131,12 @@ class BaseReincidentes {
   }
 
   /** Confere uma base lida da pasta ou do navegador. Devolve a base limpa ou null. */
-  static validar(b) {
+  static validar(b: Dicionario) {
     if (!b || typeof b !== "object" || b.formato !== this.FORMATO) return null;
     if (!b.eventos || typeof b.eventos !== "object" || Array.isArray(b.eventos)) return null;
-    const eventos = Object.create(null);
+    const eventos: Dicionario = Object.create(null);
     let n = 0;
-    for (const [k, e] of Object.entries(b.eventos)) {
+    for (const [k, e] of Object.entries<any>(b.eventos)) {
       if (++n > 300000) break;
       if (!Array.isArray(e) || !/^\d{4}-\d{2}-\d{2}$/.test(String(e[0]))) continue;
       if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
@@ -160,7 +162,7 @@ class BaseReincidentes {
     });
   }
 
-  static assinatura(b) {
+  static assinatura(b: Dicionario) {
     if (!b) return "";
     const ks = Object.keys(b.eventos);
     let soma = 0;
@@ -168,23 +170,23 @@ class BaseReincidentes {
     return `${ks.length}|${soma}`;
   }
 
-  static tamanho(b) {
+  static tamanho(b: Dicionario | null) {
     return b ? Object.keys(b.eventos).length : 0;
   }
 
   /** Índices para a consulta: contrato / endereço / local -> quebras. */
-  static indexar(b) {
-    const porCtr = new Map();
-    const porEnd = new Map();
-    const porLocal = new Map();
-    const add = (m, k, e) => {
+  static indexar(b: Dicionario) {
+    const porCtr = new Map<any, any>();
+    const porEnd = new Map<any, any>();
+    const porLocal = new Map<any, any>();
+    const add = (m: Map<any, any>, k: any, e: any) => {
       if (!k) return;
       let l = m.get(k);
       if (!l) m.set(k, (l = []));
       l.push(e);
     };
     if (b) {
-      for (const e of Object.values(b.eventos)) {
+      for (const e of Object.values<any>(b.eventos)) {
         add(porCtr, e[1], e);
         add(porEnd, e[2], e);
         add(porLocal, e[3], e);
@@ -197,7 +199,7 @@ class BaseReincidentes {
    * Marca a.reinc nas atividades (só quebras de dias ANTERIORES ao dia da atividade).
    * a.reinc = { ctr: [quebras], end: [quebras], endContratos, local: [quebras], localContratos, ultima }
    */
-  static marcar(atividades, indice, cfg = CONFIG) {
+  static marcar(atividades: any[], indice: any, cfg: Dicionario = CONFIG) {
     const conf = this.conf(cfg);
     for (const a of atividades) {
       delete a.reinc;
@@ -207,10 +209,10 @@ class BaseReincidentes {
       const ctr = BaseParceiros.chaveContrato(a.ctr);
       const kEnd = this.chaveEndereco(a.end, a.compl);
       const kLocal = this.chaveLocal(a.end);
-      const antes = (l) => (l || []).filter((e) => e[0] < dia);
+      const antes = (l: any) => (l || []).filter((e: any[]) => e[0] < dia);
       const doCtr = ctr ? antes(indice.porCtr.get(ctr)) : [];
-      const doEnd = kEnd ? antes(indice.porEnd.get(kEnd)).filter((e) => e[1] !== ctr) : [];
-      let doLocal = kLocal ? antes(indice.porLocal.get(kLocal)).filter((e) => e[1] !== ctr && e[2] !== kEnd) : [];
+      const doEnd = kEnd ? antes(indice.porEnd.get(kEnd)).filter((e: string[]) => e[1] !== ctr) : [];
+      let doLocal = kLocal ? antes(indice.porLocal.get(kLocal)).filter((e: string[]) => e[1] !== ctr && e[2] !== kEnd) : [];
       if (!conf.minimoLocal || doLocal.length < conf.minimoLocal) doLocal = [];
       if (doCtr.length < (conf.minimoContrato || 1) && doEnd.length < (conf.minimoEndereco || 1) && !doLocal.length) continue;
       const todas = [...doCtr, ...doEnd, ...doLocal];
@@ -218,9 +220,9 @@ class BaseReincidentes {
       a.reinc = {
         ctr: doCtr.length >= (conf.minimoContrato || 1) ? doCtr : [],
         end: doEnd.length >= (conf.minimoEndereco || 1) ? doEnd : [],
-        endContratos: new Set(doEnd.map((e) => e[1])).size,
+        endContratos: new Set(doEnd.map((e: any[]) => e[1])).size,
         local: doLocal,
-        localContratos: new Set(doLocal.map((e) => e[1])).size,
+        localContratos: new Set(doLocal.map((e: any[]) => e[1])).size,
         ultima: { dia: ultima[0], cod: ultima[4], ctr: ultima[1] },
       };
     }
@@ -228,7 +230,7 @@ class BaseReincidentes {
   }
 
   /** Resumo + última quebra: "contrato com 1 quebra antes · última 12/11 · 106 - CLIENTE AUSENTE" */
-  static resumoCompleto(r) {
+  static resumoCompleto(r: any) {
     if (!r) return "";
     const todas = this.quebrasAnteriores(r);
     const MAX = 10;
@@ -239,7 +241,7 @@ class BaseReincidentes {
     return `${this.resumo(r)}${lista ? ` · quebras: ${lista}` : ""}${todas.length > MAX ? `; +${todas.length - MAX}` : ""}`;
   }
 
-  static _dm(iso) {
+  static _dm(iso: any) {
     const [, m, d] = String(iso || "").split("-");
     return m ? `${d}/${m}` : "";
   }
@@ -248,10 +250,10 @@ class BaseReincidentes {
    * TODAS as quebras anteriores do reincidente, da mais nova para a mais antiga:
    * [{ dia, cod, ctr, origem: "contrato" | "endereço" | "mesmo local" }]
    */
-  static quebrasAnteriores(r) {
+  static quebrasAnteriores(r: Dicionario) {
     if (!r) return [];
-    const out = [];
-    const juntar = (lista, origem) => {
+    const out: { dia: any; ctr: any; cod: any; origem: any; }[] = [];
+    const juntar = (lista: any, origem: string) => {
       for (const e of lista || []) out.push({ dia: e[0], ctr: e[1], cod: e[4] || "", origem });
     };
     juntar(r.ctr, "contrato");
@@ -261,8 +263,8 @@ class BaseReincidentes {
   }
 
   /** UFs de uma regional (sigla em CONFIG.regionais). Vazio = sem UF fixa (ex.: capital SP). */
-  static ufsDaRegional(sigla, cfg = CONFIG) {
-    const r = ((cfg && cfg.regionais) || {})[sigla];
+  static ufsDaRegional(sigla: any, cfg: Dicionario = CONFIG) {
+    const r = (((cfg && cfg.regionais) || {}) as Dicionario)[sigla];
     return new Set((r && r.ufs) || []);
   }
 
@@ -278,22 +280,22 @@ class BaseReincidentes {
    *   cidades: [...], canais: [...], codigos: [[cod, n], ...] }],
    *   com .deOutrasRegionais e .semRegional (quebras que ficaram de fora do filtro).
    */
-  static ranking(base, por = "contrato", limite = 300, opcoes = {}) {
+  static ranking(base: Dicionario, por = "contrato", limite = 300, opcoes: Dicionario = {}) {
     const regional = opcoes.regional === undefined ? (typeof CONFIG !== "undefined" && CONFIG.regiao) : opcoes.regional;
     const ufs = regional ? this.ufsDaRegional(regional) : null;
     const filtra = !!(ufs && ufs.size); // só filtra quando a regional tem UF fixa
     let deOutras = 0;
     let semReg = 0;
-    const mapa = new Map();
+    const mapa = new Map<any, any>();
     const parceiros = opcoes.parceiros || null;
-    const canalDoContrato = (contrato) => {
+    const canalDoContrato = (contrato: any) => {
       if (!parceiros || !contrato || typeof BaseParceiros === "undefined") return "";
       const d = BaseParceiros.dados(parceiros, contrato);
       return d && d.achou ? String(d.canal || "").trim() : "";
     };
     const eventos = base && base.eventos ? base.eventos : null;
     if (eventos) {
-      for (const e of Object.values(eventos)) {
+      for (const e of Object.values<any>(eventos)) {
         if (filtra) {
           const uf = String(e[6] || "").toUpperCase();
           if (!uf) {
@@ -317,10 +319,10 @@ class BaseReincidentes {
               primeiro: e[0],
               ultimo: e[0],
               codigos: Object.create(null),
-              contratos: new Set(),
+              contratos: new Set<any>(),
               endereco: "",
-              cidades: new Set(),
-              canais: new Set(),
+              cidades: new Set<any>(),
+              canais: new Set<any>(),
             }),
           );
         g.quebras++;
@@ -349,17 +351,17 @@ class BaseReincidentes {
       endereco: g.endereco,
       cidades: [...g.cidades].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true })),
       canais: [...g.canais].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true })),
-      codigos: Object.entries(g.codigos).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "pt-BR", { numeric: true })),
+      codigos: Object.entries<any>(g.codigos).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "pt-BR", { numeric: true })),
     }));
     lista.sort((a, b) => b.quebras - a.quebras || (a.ultimo < b.ultimo ? 1 : a.ultimo > b.ultimo ? -1 : 0));
-    const out = limite ? lista.slice(0, limite) : lista;
+    const out: Dicionario = limite ? lista.slice(0, limite) : lista;
     out.deOutrasRegionais = deOutras;
     out.semRegional = semReg;
     return out;
   }
 
   /** Texto curto para a tela: "contrato: 2 quebras · endereço: 3 quebras em 2 contratos". */
-  static resumo(r) {
+  static resumo(r: Dicionario) {
     if (!r) return "";
     const p = [];
     if (r.ctr.length) p.push(`contrato com ${r.ctr.length} quebra${r.ctr.length > 1 ? "s" : ""} antes`);

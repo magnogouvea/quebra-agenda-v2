@@ -1,9 +1,9 @@
 // Ponte sobre o núcleo de domínio portado (JS). A tipagem será endurecida
 // módulo a módulo; por ora o núcleo entra como `any` controlado nesta fronteira.
-import { QuebraService as QuebraService_ } from "../core/QuebraService.js";
-import { CONFIG as CONFIG_ } from "../core/config.js";
+import { QuebraService as QuebraService_ } from "../core/QuebraService";
+import { CONFIG as CONFIG_ } from "../core/config";
 import { ToaLeitor as ToaLeitor_ } from "../core/ToaLeitor";
-import { LeitorXlsx as LeitorXlsx_ } from "../core/LeitorXlsx.js";
+import { LeitorXlsx as LeitorXlsx_ } from "../core/LeitorXlsx";
 import { fmtNum as fmtNum_, fmtPct as fmtPct_ } from "../core/utils";
 
 export const QuebraService: any = QuebraService_;

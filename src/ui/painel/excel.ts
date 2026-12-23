@@ -1,7 +1,7 @@
 // Exportar para Excel — versão TS do js/painel/exportar.js do Farol (mesmas colunas,
 // mesmo nome de arquivo). LGPD: só o login do técnico.
 // O SheetJS (public/vendor/sheetjs, copiado do Farol) só é baixado no primeiro clique.
-import { BaseReincidentes } from "../../core/BaseReincidentes.js";
+import { BaseReincidentes } from "../../core/BaseReincidentes";
 import { Historico } from "../../core/Historico";
 import { showToast } from "../../core/utils";
 import { fmtNum, QuebraService as QS } from "../domain";

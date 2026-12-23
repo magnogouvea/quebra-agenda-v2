@@ -1,11 +1,13 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/ResumoDia.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { CONFIG } from "./config.js";
-import { Dashboard } from "./Dashboard.js";
-import { QuebraService } from "./QuebraService.js";
-import { codigoFrase } from "./Textos.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/ResumoDia.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
+import { CONFIG } from "./config";
+import { Dashboard } from "./Dashboard";
+import { QuebraService } from "./QuebraService";
+import { codigoFrase } from "./Textos";
 import { agruparPor } from "./utils";
 /**
  * ResumoDia — contas do topo do Painel e dos quadros de motivo (sem tela).
@@ -17,16 +19,16 @@ import { agruparPor } from "./utils";
  */
 const ResumoDia = (() => {
   const ABERTAS = ["pendente", "em rota", "iniciado"];
-  const num = (n) => Number(n || 0).toLocaleString("pt-BR");
-  const pl = (n, um, varios) => `${num(n)} ${n === 1 ? um : varios}`;
+  const num = (n: any) => Number(n || 0).toLocaleString("pt-BR");
+  const pl = (n: number, um: string, varios: string) => `${num(n)} ${n === 1 ? um : varios}`;
 
   // ----- Limite e meta -----
 
   /** Fora do OK: quebras acima do limite da faixa melhor. No OK: quantas seguidas ainda cabem. */
-  function distanciaDoLimite(quebras, concl) {
+  function distanciaDoLimite(quebras: number, concl: number) {
     if (!concl) return null;
-    const faixas = CONFIG.faixas;
-    const indice = (q, c) => faixas.indexOf(QuebraService.faixa((q * 100) / c));
+    const faixas: any[] = CONFIG.faixas;
+    const indice = (q: number, c: number) => faixas.indexOf(QuebraService.faixa((q * 100) / c));
     const i = indice(quebras, concl);
     if (i > 0) {
       let n = 1;
@@ -38,7 +40,7 @@ const ResumoDia = (() => {
     return { tipo: "folga", n, limite: faixas[0].ate };
   }
 
-  function textoDoLimite(quebras, concl) {
+  function textoDoLimite(quebras: any, concl: any) {
     const d = distanciaDoLimite(quebras, concl);
     if (!d) return null;
     if (d.tipo === "acima") return { forte: pl(d.n, "quebra acima", "quebras acima"), resto: `do limite de ${d.limite}%` };
@@ -47,19 +49,19 @@ const ResumoDia = (() => {
   }
 
   /** Das abertas, quantas podem quebrar sem o dia passar do limite (supõe que todas serão baixadas). */
-  function metaDoDia(lista) {
+  function metaDoDia(lista: any) {
     const m = QuebraService.metricas(lista);
-    const abertas = lista.filter((a) => !a.concl && a.janela && ABERTAS.includes(a.st)).length;
+    const abertas = lista.filter((a: Dicionario) => !a.concl && a.janela && ABERTAS.includes(a.st)).length;
     const d = distanciaDoLimite(m.quebras, m.concl);
     if (!d || !abertas) return null;
     const fim = m.concl + abertas;
-    const cabe = (q) => Math.round((q * 10000) / fim) / 100 <= d.limite; // mesma conta da faixa
+    const cabe = (q: number) => Math.round((q * 10000) / fim) / 100 <= d.limite; // mesma conta da faixa
     let total = Math.floor((d.limite * fim) / 100);
     while (cabe(total + 1)) total++;
     return { limite: d.limite, abertas, podem: total - m.quebras };
   }
 
-  function textoDaMeta(lista) {
+  function textoDaMeta(lista: any) {
     const x = metaDoDia(lista);
     if (!x) return "";
     if (x.podem < 0) return `Meta de ${x.limite}% fora de alcance`;
@@ -71,24 +73,24 @@ const ResumoDia = (() => {
   // ----- O dia em partes -----
 
   /** Cada atividade está em uma parte só. "Fora da conta": as que não entram no QB% (VT cancelada, sem janela...). */
-  function partesDoDia(lista) {
+  function partesDoDia(lista: Dicionario) {
     const abertas = ["iniciado", "em rota", "pendente", "suspenso"];
-    const info = (id) => QuebraService.infoStatus(id);
+    const info = (id: string) => QuebraService.infoStatus(id);
     const partes = [
-      { id: "conectados", rotulo: "Conectadas", cor: "var(--faixa-ok)", filtro: (a) => a.concl && !a.quebra },
-      { id: "quebras", rotulo: "Quebras", cor: "var(--faixa-critico)", filtro: (a) => a.concl && a.quebra },
-      ...abertas.map((id) => ({ id, rotulo: info(id).rotulo, cor: info(id).cor, filtro: (a) => !a.concl && a.st === id })),
-      { id: "fora", rotulo: "Fora da conta", cor: "var(--faixa-vazio)", filtro: (a) => !a.concl && !abertas.includes(a.st) },
+      { id: "conectados", rotulo: "Conectadas", cor: "var(--faixa-ok)", filtro: (a: Dicionario) => a.concl && !a.quebra },
+      { id: "quebras", rotulo: "Quebras", cor: "var(--faixa-critico)", filtro: (a: Dicionario) => a.concl && a.quebra },
+      ...abertas.map((id) => ({ id, rotulo: info(id).rotulo, cor: info(id).cor, filtro: (a: Dicionario) => !a.concl && a.st === id })),
+      { id: "fora", rotulo: "Fora da conta", cor: "var(--faixa-vazio)", filtro: (a: Dicionario) => !a.concl && !abertas.includes(a.st) },
     ];
     const sempre = new Set(["conectados", "quebras", "pendente"]);
     return partes.map((p) => ({ ...p, n: lista.filter(p.filtro).length })).filter((p) => p.n || sempre.has(p.id));
   }
 
   /** As mesmas partes para um dia do Historico: [total, concl, quebras, rev, pend, rota, inic, susp, canc]. */
-  function partesDoHistorico(v) {
+  function partesDoHistorico(v: any) {
     const [total, concl, quebras] = v;
-    const p = (id, rotulo, cor, n) => ({ id, rotulo, cor, n });
-    const st = (id, i) => p(id, QuebraService.infoStatus(id).rotulo, QuebraService.infoStatus(id).cor, v[i]);
+    const p = (id: string, rotulo: string, cor: string, n: number) => ({ id, rotulo, cor, n });
+    const st = (id: string, i: number) => p(id, QuebraService.infoStatus(id).rotulo, QuebraService.infoStatus(id).cor, v[i]);
     const partes = [p("conectados", "Conectadas", "var(--faixa-ok)", concl - quebras), p("quebras", "Quebras", "var(--faixa-critico)", quebras)];
     if (v.length >= 9) partes.push(st("iniciado", 6), st("em rota", 5), st("pendente", 4), st("suspenso", 7));
     const resto = Math.max(0, total - partes.reduce((s, x) => s + x.n, 0));
@@ -99,7 +101,7 @@ const ResumoDia = (() => {
   // ----- Janelas -----
 
   /** "08 - 12" ou "08:00 - 12:30" -> fim em minutos (720, 750); sem janela -> null. */
-  function fimDaJanela(janela) {
+  function fimDaJanela(janela: any) {
     const m = /^\s*\d{1,2}(?::\d{2})?\s*-\s*(\d{1,2})(?::(\d{2}))?/.exec(String(janela || ""));
     return m ? Number(m[1]) * 60 + Number(m[2] || 0) : null;
   }
@@ -108,7 +110,7 @@ const ResumoDia = (() => {
    * Hora do dia a que os dados se referem (minutos): a hora em que o TOA GEROU o arquivo, não a
    * de agora. Arquivo gerado em dia posterior = o dia acabou; em dia anterior = não começou.
    */
-  function minutoDosDados(dia, geradoEm) {
+  function minutoDosDados(dia: string, geradoEm: any) {
     if (!dia || !geradoEm) return null;
     const d = new Date(geradoEm);
     const g = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -118,16 +120,16 @@ const ResumoDia = (() => {
   }
 
   // iniciada não entra: o técnico já está no cliente
-  const porIniciar = (a) => !a.concl && (a.st === "pendente" || a.st === "em rota");
+  const porIniciar = (a: Dicionario) => !a.concl && (a.st === "pendente" || a.st === "em rota");
 
-  function filtrosDeAcao(minuto) {
-    const falta = (a) => {
+  function filtrosDeAcao(minuto: any) {
+    const falta = (a: Dicionario) => {
       const fim = fimDaJanela(a.janela);
       return minuto === null || fim === null ? null : fim - minuto;
     };
     return {
-      vencidas: (a) => porIniciar(a) && (falta(a) ?? 1) <= 0,
-      vencendo: (a) => {
+      vencidas: (a: any) => porIniciar(a) && (falta(a) ?? 1) <= 0,
+      vencendo: (a: any) => {
         const f = porIniciar(a) ? falta(a) : null;
         return f !== null && f > 0 && f <= 60;
       },
@@ -135,26 +137,26 @@ const ResumoDia = (() => {
   }
 
   const SEM_JANELA = "Sem janela";
-  function janelasDoDia(lista, minuto) {
-    const grupos = agruparPor(lista, (a) => a.janela || SEM_JANELA);
+  function janelasDoDia(lista: Iterable<any>, minuto: any) {
+    const grupos = agruparPor(lista, (a: any) => a.janela || SEM_JANELA);
     const modelo = partesDoDia(lista);
     return QuebraService.ordenarJanelas([...grupos.keys()]).map((janela) => {
-      const itens = grupos.get(janela);
+      const itens = grupos.get(janela)!;
       const fim = fimDaJanela(janela);
       return {
         janela,
         total: itens.length,
         falta: fim === null || minuto === null || minuto < 0 ? null : fim - minuto,
         paradas: itens.filter(porIniciar).length,
-        partes: modelo.map((p) => ({ id: p.id, rotulo: p.rotulo, cor: p.cor, n: itens.filter(p.filtro).length })),
+        partes: modelo.map((p: any) => ({ id: p.id, rotulo: p.rotulo, cor: p.cor, n: itens.filter(p.filtro).length })),
       };
     });
   }
 
-  const minutoTexto = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, "0")}` : ""}`);
+  const minutoTexto = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, "0")}` : ""}`);
 
   /** "agora", "há 8 min", "há 2 h 05" (só no mesmo dia); senão "". */
-  function haQuanto(ms, agora = Date.now()) {
+  function haQuanto(ms: any, agora = Date.now()) {
     const min = Math.floor((agora - ms) / 60000);
     if (min < 0 || new Date(ms).toDateString() !== new Date(agora).toDateString()) return "";
     return min < 1 ? "agora" : `há ${minutoTexto(min)}`;
@@ -164,18 +166,18 @@ const ResumoDia = (() => {
 
   const SEM_CODIGO = "(sem código)";
   const CANCELADA = "(cancelada)"; // a cancelada que conta como quebra não tem código de baixa
-  const codigoDaQuebra = (a) => String(a.cb || "").trim() || (a.st === "cancelado" ? CANCELADA : SEM_CODIGO);
-  const rotuloCodigo = (c) => (c === CANCELADA ? "Cancelada" : c === SEM_CODIGO ? "Sem código de baixa" : codigoFrase(c));
+  const codigoDaQuebra = (a: Dicionario) => String(a.cb || "").trim() || (a.st === "cancelado" ? CANCELADA : SEM_CODIGO);
+  const rotuloCodigo = (c: string) => (c === CANCELADA ? "Cancelada" : c === SEM_CODIGO ? "Sem código de baixa" : codigoFrase(c));
 
-  function contarCodigos(lista) {
-    const out = {};
+  function contarCodigos(lista: any) {
+    const out: Dicionario = {};
     for (const a of lista) if (a.quebra) out[codigoDaQuebra(a)] = (out[codigoDaQuebra(a)] || 0) + 1;
     return out;
   }
 
   /** O código mais frequente: { texto, conta, dica }. Dois empatados aparecem os dois; três ou mais, nenhum. */
-  function motivo(codigos) {
-    const ord = Object.entries(codigos || {})
+  function motivo(codigos: any) {
+    const ord = Object.entries<any>(codigos || {})
       .filter(([, n]) => n)
       .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "pt-BR"));
     if (!ord.length) return null;
@@ -183,7 +185,7 @@ const ResumoDia = (() => {
     const dica = ord.slice(0, 5).map(([c, n]) => `${num(n)} × ${c}`).join("\n") + (ord.length > 5 ? `\ne mais ${ord.length - 5} códigos` : "");
     const n = ord[0][1];
     const empate = ord.filter((x) => x[1] === n);
-    const minuscula = (s) => (/^[A-Z][A-Z]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+    const minuscula = (s: string) => (/^[A-Z][A-Z]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
     if (empate.length > 2) return { texto: "Sem um motivo principal", conta: `${num(ord.length)} códigos em ${num(total)} quebras`, dica };
     if (empate.length === 2)
       return { texto: empate.map(([c], i) => (i ? minuscula(rotuloCodigo(c)) : rotuloCodigo(c))).join(" e "), conta: `${num(n)} de ${num(total)} quebras cada`, dica };
@@ -194,29 +196,29 @@ const ResumoDia = (() => {
    * Motivos do dia, com a parte de cada um hoje e nos até 7 dias ANTERIORES guardados no Dashboard.
    * O Dashboard não guarda as canceladas: elas aparecem na lista, mas ficam fora dos percentuais.
    */
-  function compararMotivos(lista, dashboard, dia, segId) {
+  function compararMotivos(lista: Dicionario, dashboard: Dicionario, dia: number, segId: any) {
     const hoje = contarCodigos(lista);
-    const canceladas = lista.filter((a) => a.quebra && a.st === "cancelado").length;
-    const semCancelada = contarCodigos(lista.filter((a) => a.st !== "cancelado"));
-    const total = Object.values(semCancelada).reduce((s, n) => s + n, 0);
-    const soma = {};
+    const canceladas = lista.filter((a: Dicionario) => a.quebra && a.st === "cancelado").length;
+    const semCancelada = contarCodigos(lista.filter((a: Dicionario) => a.st !== "cancelado"));
+    const total = Object.values<any>(semCancelada).reduce((s, n) => s + n, 0);
+    const soma: Dicionario = {};
     let totalAntes = 0;
     let dias = 0;
     if (dashboard && dia) {
       const anteriores = Object.keys(dashboard.dias)
-        .filter((d) => d < dia && (dashboard.dias[d].v || 1) >= 6)
+        .filter((d: any) => d < dia && (dashboard.dias[d].v || 1) >= 6)
         .sort()
         .slice(-7);
       for (const d of anteriores) {
         const cods = Dashboard.codigosDasQuebras(dashboard.dias[d], segId);
-        const n = Object.values(cods).reduce((s, x) => s + x, 0);
+        const n = Object.values<any>(cods).reduce((s, x) => s + x, 0);
         if (!n) continue;
         dias++;
         totalAntes += n;
-        for (const [c, q] of Object.entries(cods)) soma[c] = (soma[c] || 0) + q;
+        for (const [c, q] of Object.entries<any>(cods)) soma[c] = (soma[c] || 0) + q;
       }
     }
-    const linhas = Object.entries(hoje)
+    const linhas = Object.entries<any>(hoje)
       .map(([cod, n]) => {
         if (cod === CANCELADA) return { cod, n, pct: null, antes: null, acima: false };
         const pct = total ? ((semCancelada[cod] || 0) * 100) / total : null;

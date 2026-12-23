@@ -1,8 +1,9 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/Acesso.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { CONFIG } from "./config.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/Acesso.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import { CONFIG } from "./config";
 /**
  * Acesso — modo SOMENTE LEITURA x modo EDIÇÃO.
  *
@@ -39,7 +40,7 @@ const Acesso = (function () {
   function ehAdmGuardado() {
     try {
       return temAdm() && localStorage.getItem(CHAVE_ADM) === hashAdm();
-    } catch (e) {
+    } catch (e: any) {
       return false;
     }
   }
@@ -49,7 +50,7 @@ const Acesso = (function () {
     if (!exigeSenha()) return true;
     try {
       return localStorage.getItem(CHAVE) === CONFIG.edicao.senhaHash;
-    } catch (e) {
+    } catch (e: any) {
       return false;
     }
   }
@@ -59,7 +60,7 @@ const Acesso = (function () {
     return temAdm() ? ehAdmGuardado() : podeEditar();
   }
 
-  async function hash(texto) {
+  async function hash(texto: any) {
     if (!(window.crypto && crypto.subtle)) throw new Error("Este navegador não permite conferir a senha. Use o Chrome ou o Edge.");
     const dados = new TextEncoder().encode(String(texto));
     const h = await crypto.subtle.digest("SHA-256", dados);
@@ -67,7 +68,7 @@ const Acesso = (function () {
   }
 
   /** Confere a senha. Devolve true se entrou no modo edição. */
-  async function desbloquear(senha) {
+  async function desbloquear(senha: any) {
     if (Date.now() < bloqueadoAte) {
       const s = Math.ceil((bloqueadoAte - Date.now()) / 1000);
       throw new Error(`Muitas tentativas. Aguarde ${s} segundos.`);

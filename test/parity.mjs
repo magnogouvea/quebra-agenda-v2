@@ -1,8 +1,8 @@
 // Teste de paridade do nucleo portado (roda em Node, sem navegador).
 // Confere que os modulos ES carregam e que as regras batem com o sistema atual.
-import { CONFIG } from "../src/core/config.js";
-import { QuebraService } from "../src/core/QuebraService.js";
-import { ToaLeitor } from "../src/core/ToaLeitor.js";
+import { CONFIG } from "../src/core/config";
+import { QuebraService } from "../src/core/QuebraService";
+import { ToaLeitor } from "../src/core/ToaLeitor";
 
 let ok = 0, falhas = 0;
 function eq(nome, a, b) {

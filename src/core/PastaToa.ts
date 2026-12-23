@@ -1,16 +1,18 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/PastaToa.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { Acesso } from "./Acesso.js";
-import { BacklogService } from "./BacklogService.js";
-import { BaseParceiros } from "./BaseParceiros.js";
-import { BaseReincidentes } from "./BaseReincidentes.js";
-import { CONFIG } from "./config.js";
-import { Dashboard } from "./Dashboard.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/PastaToa.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
+import { Acesso } from "./Acesso";
+import { BacklogService } from "./BacklogService";
+import { BaseParceiros } from "./BaseParceiros";
+import { BaseReincidentes } from "./BaseReincidentes";
+import { CONFIG } from "./config";
+import { Dashboard } from "./Dashboard";
 import { Historico } from "./Historico";
-import { ToaLeitor } from "./ToaLeitor";
-import { ToaStorage } from "./ToaStorage.js";
+import { Retrato, ToaLeitor } from "./ToaLeitor";
+import { ToaStorage } from "./ToaStorage";
 import { APP_VERSION } from "./utils";
 /**
  * PastaToa — compartilha o último arquivo importado por uma PASTA do OneDrive
@@ -23,6 +25,18 @@ import { APP_VERSION } from "./utils";
  *  - Precisa do Chrome ou do Edge (acesso a pastas pelo navegador).
  */
 class PastaToaClass {
+  ultimoAviso: Dicionario = { em: 0, texto: "" };
+  assinaturaParceirosProprio = "";
+  pastaDoProjeto = false;
+  _cache: Map<any, any>;
+  ultimaLeitura: any;
+  invalidos: number;
+  arquivos: any;
+  erro: string;
+  estado: string;
+  usuario: any;
+  nomePasta: string;
+  dir: any;
   constructor() {
     this.dir = null;
     this.nomePasta = "";
@@ -32,11 +46,11 @@ class PastaToaClass {
     this.arquivos = []; // resumo de cada arquivo da pasta (quem importou, quando)
     this.invalidos = 0;
     this.ultimaLeitura = null;
-    this._cache = new Map(); // nome -> { lastModified, size, retrato }
+    this._cache = new Map<any, any>(); // nome -> { lastModified, size, retrato }
   }
 
   suportado() {
-    return typeof window !== "undefined" && typeof window.showDirectoryPicker === "function";
+    return typeof window !== "undefined" && typeof (window as any).showDirectoryPicker === "function";
   }
 
   get conectado() {
@@ -47,13 +61,13 @@ class PastaToaClass {
     return `toa_${this.usuario.id}.json`;
   }
 
-  _definirEstado(estado, erro = "") {
+  _definirEstado(estado: string, erro = "") {
     this.estado = estado;
     this.erro = erro;
     document.dispatchEvent(new CustomEvent("pasta:estado"));
   }
 
-  _novoId(nome) {
+  _novoId(nome: string) {
     const slug =
       String(nome || "")
         .normalize("NFD")
@@ -75,14 +89,14 @@ class PastaToaClass {
     try {
       const permissao = await this.dir.queryPermission({ mode: this.modo });
       this._definirEstado(permissao === "granted" ? "conectado" : "precisa-permissao");
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
     }
   }
 
   /** Abre o seletor de pasta. Precisa ser chamado direto de um clique. */
-  async escolherPasta(nome) {
-    const handle = await window.showDirectoryPicker({ id: "quebra-agenda", mode: this.modo });
+  async escolherPasta(nome: any) {
+    const handle = await (window as any).showDirectoryPicker({ id: "quebra-agenda", mode: this.modo });
     const nomeLimpo = String(nome || "").trim().slice(0, 40) || "Sem nome";
     const anterior = this.usuario || (await ToaStorage.ler("usuario"));
     this.usuario = { id: anterior && anterior.id ? anterior.id : this._novoId(nomeLimpo), nome: nomeLimpo };
@@ -111,7 +125,7 @@ class PastaToaClass {
       const p = await this.dir.requestPermission({ mode: "readwrite" });
       if (p === "granted" && this.estado !== "conectado") this._definirEstado("conectado");
       return p === "granted";
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return false;
     }
@@ -122,7 +136,7 @@ class PastaToaClass {
       const permissao = await this.dir.requestPermission({ mode: this.modo });
       this._definirEstado(permissao === "granted" ? "conectado" : "precisa-permissao", permissao === "granted" ? "" : "Permissão negada.");
       return permissao === "granted";
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return false;
     }
@@ -138,7 +152,7 @@ class PastaToaClass {
   }
 
   /** Grava o retrato no arquivo desta pessoa. */
-  async publicar(retrato) {
+  async publicar(retrato: Retrato) {
     if (!this.conectado || !this.podeGravar) return false;
     try {
       // formato compacto: o arquivo na pasta fica menor (menos para o OneDrive sincronizar)
@@ -147,7 +161,7 @@ class PastaToaClass {
       );
       await this._gravar(this.nomeArquivoProprio, conteudo);
       return true;
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return false;
     }
@@ -157,8 +171,8 @@ class PastaToaClass {
   async lerMaisRecente() {
     if (!this.conectado) return null;
     try {
-      const vistos = new Set();
-      const resumo = [];
+      const vistos = new Set<any>();
+      const resumo: Dicionario[] = [];
       let invalidos = 0;
       let melhor = null;
       let temIndex = false;
@@ -181,7 +195,7 @@ class PastaToaClass {
             if (!retrato) throw new Error("formato inválido");
             this._cache.set(nome, { lastModified: arq.lastModified, size: arq.size, retrato });
           }
-        } catch (e) {
+        } catch (e: any) {
           // ainda sincronizando no OneDrive, por exemplo: usa a última leitura boa
           invalidos++;
           retrato = this._cache.get(nome)?.retrato || null;
@@ -219,14 +233,14 @@ class PastaToaClass {
       if (this.estado !== "conectado") this._definirEstado("conectado");
       else document.dispatchEvent(new CustomEvent("pasta:estado"));
       return melhor;
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return null;
     }
   }
 
   /** "1.6" < "1.10"? (compara número a número; versão vazia = antiga) */
-  static versaoMenor(a, b) {
+  static versaoMenor(a: any, b: string) {
     if (!a) return true;
     const pa = String(a).split(".").map(Number);
     const pb = String(b).split(".").map(Number);
@@ -240,7 +254,7 @@ class PastaToaClass {
 
   /** Quantos colegas aparecem com versão antiga ou arquivo desatualizado (para o aviso no topo) */
   get pendencias() {
-    return this.arquivos.filter((a) => !a.eu && !a.ignorado && (a.versaoAntiga || a.desatualizado)).length;
+    return this.arquivos.filter((a: Dicionario) => !a.eu && !a.ignorado && (a.versaoAntiga || a.desatualizado)).length;
   }
 
   // ---------- Histórico (historico_<nome>-<código>.json) ----------
@@ -249,12 +263,12 @@ class PastaToaClass {
     return `historico_${this.usuario.id}.json`;
   }
 
-  async publicarHistorico(h) {
+  async publicarHistorico(h: any) {
     if (!this.conectado || !this.podeGravar) return false;
     try {
       await this._gravar(this.nomeArquivoHistorico, JSON.stringify(h));
       return true;
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return false;
     }
@@ -279,13 +293,13 @@ class PastaToaClass {
             if (!hist) throw new Error("formato inválido");
             this._cache.set(nome, { lastModified: arq.lastModified, size: arq.size, hist });
           }
-        } catch (e) {
+        } catch (e: any) {
           hist = this._cache.get(nome)?.hist || null;
         }
         if (hist) juntos = Historico.mesclar(juntos, hist);
       }
       return juntos;
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return null;
     }
@@ -297,12 +311,12 @@ class PastaToaClass {
     return `dashboard_${this.usuario.id}.json`;
   }
 
-  async publicarDashboard(h) {
+  async publicarDashboard(h: Dicionario) {
     if (!this.conectado || !this.podeGravar) return false;
     try {
       await this._gravar(this.nomeArquivoDashboard, JSON.stringify(h));
       return true;
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return false;
     }
@@ -328,13 +342,13 @@ class PastaToaClass {
             if (!dash) throw new Error("formato inválido");
             this._cache.set(nome, { lastModified: arq.lastModified, size: arq.size, dash });
           }
-        } catch (e) {
+        } catch (e: any) {
           dash = this._cache.get(nome)?.dash || null;
         }
         if (dash) juntos = Dashboard.mesclar(juntos, dash);
       }
       return juntos;
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return null;
     }
@@ -347,13 +361,13 @@ class PastaToaClass {
   }
 
   /** Grava a base de parceiros desta pessoa. */
-  async publicarParceiros(base) {
+  async publicarParceiros(base: Dicionario) {
     if (!this.conectado || !this.podeGravar) return false;
     try {
       await this._gravar(this.nomeArquivoParceiros, JSON.stringify({ ...base, importadoPor: base.importadoPor || this.usuario }));
       this.assinaturaParceirosProprio = BaseParceiros.assinatura(base);
       return true;
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return false;
     }
@@ -379,7 +393,7 @@ class PastaToaClass {
             if (!base) throw new Error("formato inválido");
             this._cache.set(nome, { lastModified: arq.lastModified, size: arq.size, base });
           }
-        } catch (e) {
+        } catch (e: any) {
           base = this._cache.get(nome)?.base || null; // ainda sincronizando: usa a última leitura boa
         }
         if (!base) continue;
@@ -392,7 +406,7 @@ class PastaToaClass {
           : base;
       }
       return juntos;
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return null;
     }
@@ -405,12 +419,12 @@ class PastaToaClass {
   }
 
   /** Grava a base de reincidentes desta pessoa. */
-  async publicarReincidentes(base) {
+  async publicarReincidentes(base: Dicionario) {
     if (!this.conectado || !this.podeGravar) return false;
     try {
       await this._gravar(this.nomeArquivoReincidentes, JSON.stringify({ ...base, importadoPor: base.importadoPor || this.usuario }));
       return true;
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return false;
     }
@@ -439,7 +453,7 @@ class PastaToaClass {
             if (!base) throw new Error("formato inválido");
             this._cache.set(nome, { lastModified: arq.lastModified, size: arq.size, base });
           }
-        } catch (e) {
+        } catch (e: any) {
           base = this._cache.get(nome)?.base || null; // ainda sincronizando: usa a última leitura boa
         }
         if (!base) continue;
@@ -451,7 +465,7 @@ class PastaToaClass {
         });
       }
       return juntos;
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return null;
     }
@@ -464,12 +478,12 @@ class PastaToaClass {
   }
 
   /** Grava o backlog desta pessoa (com as marcações de equipe, status e observação). */
-  async publicarBacklog(base) {
+  async publicarBacklog(base: any) {
     if (!this.conectado || !this.podeGravar) return false;
     try {
       await this._gravar(this.nomeArquivoBacklog, JSON.stringify({ ...base, por: this.usuario, versaoPainel: APP_VERSION }));
       return true;
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return false;
     }
@@ -494,14 +508,14 @@ class PastaToaClass {
             if (!base) throw new Error("formato inválido");
             this._cache.set(nome, { lastModified: arq.lastModified, size: arq.size, base });
           }
-        } catch (e) {
+        } catch (e: any) {
           base = this._cache.get(nome)?.base || null; // ainda sincronizando: usa a última leitura boa
         }
         if (!base) continue;
         juntos = juntos ? BacklogService.mesclar(juntos, base) : base;
       }
       return juntos;
-    } catch (e) {
+    } catch (e: any) {
       this._tratarErro(e);
       return null;
     }
@@ -512,13 +526,13 @@ class PastaToaClass {
    * ou gravava ("...the state had changed since it was read from disk"). Na próxima leitura
    * (ou na nova tentativa) dá certo: não é motivo para desconectar a pasta.
    */
-  static transitorio(e) {
+  static transitorio(e: any) {
     const nome = e && e.name;
     return ["InvalidStateError", "NotReadableError", "NoModificationAllowedError", "InvalidModificationError", "AbortError"].includes(nome);
   }
 
   /** Grava um arquivo na pasta; se o OneDrive estiver mexendo nele, tenta de novo (até 4 vezes). */
-  async _gravar(nome, conteudo) {
+  async _gravar(nome: string, conteudo: string) {
     for (let tentativa = 1; ; tentativa++) {
       try {
         const fh = await this.dir.getFileHandle(nome, { create: true });
@@ -526,14 +540,14 @@ class PastaToaClass {
         await w.write(conteudo);
         await w.close();
         return;
-      } catch (e) {
+      } catch (e: any) {
         if (!PastaToaClass.transitorio(e) || tentativa >= 4) throw e;
         await new Promise((r) => setTimeout(r, 400 * tentativa));
       }
     }
   }
 
-  _tratarErro(e) {
+  _tratarErro(e: any) {
     const nome = e && e.name;
     if (PastaToaClass.transitorio(e)) {
       // passageiro: a pasta continua conectada; a próxima leitura (a cada N segundos) acerta

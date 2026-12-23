@@ -1,11 +1,13 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/BacklogService.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { BaseParceiros } from "./BaseParceiros.js";
-import { BaseReincidentes } from "./BaseReincidentes.js";
-import { CODIGOS_TECNICOS } from "./codigos-tecnicos.js";
-import { CONFIG } from "./config.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/BacklogService.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
+import { BaseParceiros } from "./BaseParceiros";
+import { BaseReincidentes } from "./BaseReincidentes";
+import { CODIGOS_TECNICOS } from "./codigos-tecnicos";
+import { CONFIG } from "./config";
 import { Historico } from "./Historico";
 /**
  * BacklogService — quebras TÉCNICAS que precisam de tratamento.
@@ -62,12 +64,12 @@ class BacklogService {
   }
 
   /** Concluído e improcedente fecham a linha (saem do "em aberto"). */
-  static fechado(status) {
+  static fechado(status: string) {
     return status === "concluido" || status === "improcedente";
   }
 
   /** Regras (js/config.js -> backlog); sem a linha no config.js valem estes padrões. */
-  static conf(cfg = typeof CONFIG !== "undefined" ? CONFIG : {}) {
+  static conf(cfg: Dicionario = typeof CONFIG !== "undefined" ? CONFIG : {}) {
     return {
       manterConcluidosDias: 365, // fechadas (concluídas e improcedentes) ficam para consulta por tantos dias
       diasAtencao: 3, // "há X dias" fica amarelo a partir daqui
@@ -80,27 +82,27 @@ class BacklogService {
     return { formato: this.FORMATO, versao: this.VERSAO, itens: Object.create(null) };
   }
 
-  static _idEquipe(v) {
+  static _idEquipe(v: any) {
     const t = String(v || "")
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
       .toUpperCase()
       .replace(/[^A-Z]/g, "");
-    const apelidos = { REDE: "REDES", REDEEXTERNA: "REDES", REDESEXTERNAS: "REDES", IMPLANTACOES: "IMPLANTACAO", INSTALACOES: "INSTALACAO" };
+    const apelidos: Dicionario = { REDE: "REDES", REDEEXTERNA: "REDES", REDESEXTERNAS: "REDES", IMPLANTACOES: "IMPLANTACAO", INSTALACOES: "INSTALACAO" };
     const id = apelidos[t] || t;
     return this.EQUIPES.some((e) => e.id === id) ? id : "";
   }
 
   /** "217 - BACKBONE GPON COM PROBLEMA" -> "217" */
-  static codigoDe(cb) {
+  static codigoDe(cb: string) {
     const m = /^\s*(\d+)/.exec(String(cb || ""));
     return m ? String(Number(m[1])) : "";
   }
 
   /** Tabela de códigos técnicos limpa: { "217": ["REDES"] } */
-  static tabela(codigos = typeof CODIGOS_TECNICOS !== "undefined" ? CODIGOS_TECNICOS : {}) {
-    const out = Object.create(null);
-    for (const [c, eqs] of Object.entries(codigos || {})) {
+  static tabela(codigos: Dicionario = typeof CODIGOS_TECNICOS !== "undefined" ? CODIGOS_TECNICOS : {}) {
+    const out: Dicionario = Object.create(null);
+    for (const [c, eqs] of Object.entries<any>(codigos || {})) {
       const cod = this.codigoDe(c);
       if (!cod) continue;
       const lista = (Array.isArray(eqs) ? eqs : [eqs]).map((e) => this._idEquipe(e)).filter(Boolean);
@@ -109,26 +111,26 @@ class BacklogService {
     return out;
   }
 
-  static ehTecnica(a, tabela = this.tabela()) {
+  static ehTecnica(a: Dicionario, tabela = this.tabela()) {
     return !!(a.quebra && tabela[this.codigoDe(a.cb)]);
   }
 
-  static chave(a) {
+  static chave(a: Dicionario) {
     return `${Historico.diaIso(a.data) || "?"}|${BaseParceiros.chaveContrato(a.ctr)}|${a.os || a.id || ""}`;
   }
 
   /** Equipes da linha: as marcadas à mão ou, se ninguém mexeu, as do código. */
-  static equipesDe(item, tabela = this.tabela()) {
+  static equipesDe(item: Dicionario, tabela = this.tabela()) {
     if (Array.isArray(item.equipes)) return item.equipes;
     return tabela[this.codigoDe(item.cb)] || [];
   }
 
-  static automatica(item) {
+  static automatica(item: Dicionario) {
     return !Array.isArray(item.equipes);
   }
 
   /** Dias no backlog (até hoje, ou até a conclusão). */
-  static dias(item, agora = Date.now()) {
+  static dias(item: Dicionario, agora = Date.now()) {
     const [a, m, d] = String(item.dia || "").split("-").map(Number);
     if (!a) return null;
     const ini = Date.UTC(a, m - 1, d);
@@ -149,14 +151,14 @@ class BacklogService {
    * novo que o último usado nela (geradoEm = hora em que o arquivo foi gerado no TOA).
    * Devolve { base, novos, atualizados, revertidos } (a base de entrada não é alterada).
    */
-  static registrar(base, atividades, { indiceReinc = null, cfg = CONFIG, agora = Date.now(), tabela = this.tabela(), geradoEm = 0 } = {}) {
+  static registrar(base: Dicionario, atividades: any[], { indiceReinc = null, cfg = CONFIG, agora = Date.now(), tabela = this.tabela(), geradoEm = 0 }: Dicionario = {}) {
     const out = { ...this.vazio(), itens: Object.assign(Object.create(null), base?.itens || {}) };
     // a quebra que voltou para a agenda no mesmo dia (reversão) sai da conta, como no Painel
-    const candidatas = atividades.filter((a) => !a.repetida && a.regional === cfg.regiao && this.ehTecnica(a, tabela));
+    const candidatas = atividades.filter((a: Dicionario) => !a.repetida && a.regional === cfg.regiao && this.ehTecnica(a, tabela));
     if (indiceReinc && typeof BaseReincidentes !== "undefined") BaseReincidentes.marcar(candidatas, indiceReinc, cfg);
     let novos = 0;
     let atualizados = 0;
-    const doToa = (a) => ({
+    const doToa = (a: Dicionario): Dicionario => ({
       janela: a.janela || "",
       ini: a.ini || "",
       fim: a.fim || "",
@@ -264,9 +266,9 @@ class BacklogService {
     // já foi tratado/ativado. Vale também para as quebras que entraram AGORA, neste mesmo
     // arquivo (ex.: uma O.S quebrou e outra do mesmo contrato conectou no mesmo dia).
     let conectados = 0;
-    const ctrInfo = new Map(); // contrato -> conectada mais recente
-    const endInfo = new Map(); // chaveEnd -> conectada mais recente
-    const guardarUltima = (mapa, chave, a) => {
+    const ctrInfo = new Map<any, any>(); // contrato -> conectada mais recente
+    const endInfo = new Map<any, any>(); // chaveEnd -> conectada mais recente
+    const guardarUltima = (mapa: Map<any, any>, chave: string, a: Dicionario) => {
       const atual = mapa.get(chave);
       if (!atual || Historico.diaIso(a.data) > Historico.diaIso(atual.data)) mapa.set(chave, a);
     };
@@ -277,7 +279,7 @@ class BacklogService {
       const e = typeof BaseReincidentes !== "undefined" ? BaseReincidentes.chaveEndereco(a.end, a.compl) : "";
       if (e) guardarUltima(endInfo, e, a);
     }
-    const dm = (a) => {
+    const dm = (a: Dicionario) => {
       const [, m, d] = String(Historico.diaIso(a.data) || "").split("-");
       return d ? ` em ${d}/${m}` : "";
     };
@@ -316,7 +318,7 @@ class BacklogService {
    * Fecha VÁRIAS linhas de uma vez (ADM): status "concluido" ou "improcedente", com nota de aging.
    * Só mexe nas que estão em aberto. Devolve { base, fechados }.
    */
-  static fecharEmLote(base, chaves, status, { por = "", agora = Date.now() } = {}) {
+  static fecharEmLote(base: Dicionario, chaves: any, status: string, { por = "", agora = Date.now() }: Dicionario = {}) {
     if (!this.STATUS.some((s) => s.id === status) || !this.fechado(status)) return { base, fechados: 0 };
     const itens = Object.assign(Object.create(null), base.itens);
     let fechados = 0;
@@ -339,11 +341,11 @@ class BacklogService {
   }
 
   /** Muda equipes / status / observação de uma linha (devolve a base nova). */
-  static editar(base, k, mudancas, { por = "", agora = Date.now() } = {}) {
+  static editar(base: Dicionario, k: any, mudancas: Dicionario, { por = "", agora = Date.now() }: Dicionario = {}) {
     const atual = base.itens[k];
     if (!atual) return base;
     const item = { ...atual };
-    if ("equipes" in mudancas) item.equipes = mudancas.equipes === null ? null : [...new Set(mudancas.equipes.map((e) => this._idEquipe(e)).filter(Boolean))];
+    if ("equipes" in mudancas) item.equipes = mudancas.equipes === null ? null : [...new Set(mudancas.equipes.map((e: any) => this._idEquipe(e)).filter(Boolean))];
     if ("status" in mudancas && this.STATUS.some((s) => s.id === mudancas.status)) {
       item.status = mudancas.status;
       // concluidoEm = quando foi FECHADA (concluída ou improcedente).
@@ -361,10 +363,10 @@ class BacklogService {
    * Pedido de troca de equipe (editor sem ADM). equipes: as equipes que a linha deve ter.
    * pedidoEquipe = { equipes, motivo, por, em }
    */
-  static pedirEquipe(base, k, { equipes, motivo }, { por = "", agora = Date.now() } = {}) {
+  static pedirEquipe(base: Dicionario, k: any, { equipes, motivo }: any, { por = "", agora = Date.now() }: Dicionario = {}) {
     const atual = base.itens[k];
     if (!atual) return base;
-    const novas = [...new Set((equipes || []).map((e) => this._idEquipe(e)).filter(Boolean))];
+    const novas = [...new Set((equipes || []).map((e: any) => this._idEquipe(e)).filter(Boolean))];
     if (!novas.length || !String(motivo || "").trim()) return base;
     const item = {
       ...atual,
@@ -379,12 +381,12 @@ class BacklogService {
    * ADM decide o pedido: aprovar = a linha passa a ter as equipes pedidas; recusar = fica como está.
    * Nos dois casos o pedido sai e a decisão vai para a observação. cancelar = quem pediu desiste (sem nota).
    */
-  static decidirPedido(base, k, decisao, { por = "", agora = Date.now() } = {}) {
+  static decidirPedido(base: Dicionario, k: any, decisao: string, { por = "", agora = Date.now() }: Dicionario = {}) {
     const atual = base.itens[k];
     if (!atual || !atual.pedidoEquipe) return base;
     const p = atual.pedidoEquipe;
     const item = { ...atual, pedidoEquipe: null, editadoEm: Math.max(agora, (atual.editadoEm || 0) + 1), editadoPor: String(por || "").slice(0, 60) };
-    const rot = (ids) => ids.map((id) => (this.EQUIPES.find((e) => e.id === id) || { rotulo: id }).rotulo).join(" + ");
+    const rot = (ids: any[]) => ids.map((id: string) => (this.EQUIPES.find((e) => e.id === id) || { rotulo: id }).rotulo).join(" + ");
     const d = new Date(agora);
     const quando = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
     if (decisao === "aprovar") {
@@ -399,21 +401,21 @@ class BacklogService {
   }
 
   /** Linhas com pedido de troca de equipe esperando o ADM. */
-  static pedidos(base) {
-    return Object.values(base.itens).filter((it) => it.pedidoEquipe && !this.fechado(it.status));
+  static pedidos(base: Dicionario) {
+    return Object.values<any>(base.itens).filter((it) => it.pedidoEquipe && !this.fechado(it.status));
   }
 
   /** Quando a linha mudou por último: edição de alguém ou dados novos do TOA. */
-  static versao(it) {
+  static versao(it: any) {
     return Math.max(it.editadoEm || 0, it.atualizadoEm || 0);
   }
 
   /** Junta duas bases: em cada linha vale a alterada por último (edição ou arquivo do TOA mais novo). */
-  static mesclar(a, b) {
-    const itens = Object.create(null);
+  static mesclar(a: Dicionario, b: Dicionario) {
+    const itens: Dicionario = Object.create(null);
     for (const fonte of [a?.itens, b?.itens]) {
       if (!fonte) continue;
-      for (const [k, it] of Object.entries(fonte)) {
+      for (const [k, it] of Object.entries<any>(fonte)) {
         const x = itens[k];
         if (!x || this.versao(it) > this.versao(x)) itens[k] = it;
       }
@@ -422,10 +424,10 @@ class BacklogService {
   }
 
   /** Tira as concluídas há mais de "dias". */
-  static podar(base, dias = this.conf().manterConcluidosDias, agora = Date.now()) {
+  static podar(base: Dicionario, dias = this.conf().manterConcluidosDias, agora = Date.now()) {
     const limite = agora - dias * 86400000;
-    const itens = Object.create(null);
-    for (const [k, it] of Object.entries(base.itens)) {
+    const itens: Dicionario = Object.create(null);
+    for (const [k, it] of Object.entries<any>(base.itens)) {
       if (this.fechado(it.status) && it.concluidoEm && it.concluidoEm < limite) continue;
       itens[k] = it;
     }
@@ -433,14 +435,14 @@ class BacklogService {
   }
 
   /** Confere uma base lida da pasta ou do navegador. Devolve a base limpa ou null. */
-  static validar(b) {
+  static validar(b: Dicionario) {
     if (!b || typeof b !== "object" || b.formato !== this.FORMATO) return null;
     if (!b.itens || typeof b.itens !== "object" || Array.isArray(b.itens)) return null;
-    const itens = Object.create(null);
-    const txt = (v, n = 200) => String(v ?? "").slice(0, n);
-    const num = (v) => Number(v) || 0;
+    const itens: Dicionario = Object.create(null);
+    const txt = (v: string, n = 200) => String(v ?? "").slice(0, n);
+    const num = (v: any) => Number(v) || 0;
     let n = 0;
-    for (const [k, it] of Object.entries(b.itens)) {
+    for (const [k, it] of Object.entries<any>(b.itens)) {
       if (++n > 100000) break;
       if (!it || typeof it !== "object" || k === "__proto__" || k === "constructor" || k === "prototype") continue;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(it.dia))) continue;
@@ -467,7 +469,7 @@ class BacklogService {
         cb: txt(it.cb, 120),
         login: txt(it.login, 30),
         reinc: txt(it.reinc, 300),
-        equipes: Array.isArray(it.equipes) ? [...new Set(it.equipes.map((e) => this._idEquipe(e)).filter(Boolean))] : null,
+        equipes: Array.isArray(it.equipes) ? [...new Set(it.equipes.map((e: any) => this._idEquipe(e)).filter(Boolean))] : null,
         status,
         obs: txt(it.obs, 1000),
         criadoEm: num(it.criadoEm),
@@ -482,7 +484,7 @@ class BacklogService {
         pedidoEquipe:
           it.pedidoEquipe && typeof it.pedidoEquipe === "object" && Array.isArray(it.pedidoEquipe.equipes) && it.pedidoEquipe.equipes.length
             ? {
-                equipes: [...new Set(it.pedidoEquipe.equipes.map((e) => this._idEquipe(e)).filter(Boolean))].slice(0, 10),
+                equipes: [...new Set(it.pedidoEquipe.equipes.map((e: any) => this._idEquipe(e)).filter(Boolean))].slice(0, 10),
                 motivo: txt(it.pedidoEquipe.motivo, 300),
                 por: txt(it.pedidoEquipe.por, 60),
                 em: num(it.pedidoEquipe.em),
@@ -503,15 +505,15 @@ class BacklogService {
     return { ...this.vazio(), itens };
   }
 
-  static assinatura(b) {
+  static assinatura(b: Dicionario) {
     if (!b) return "";
-    const vals = Object.values(b.itens);
+    const vals = Object.values<any>(b.itens);
     let soma = 0;
     for (const it of vals) soma = (soma + (this.versao(it) % 1000003) + it.k.length) % 1e12;
     return `${vals.length}|${soma}`;
   }
 
-  static tamanho(b) {
+  static tamanho(b: Dicionario | null) {
     return b ? Object.keys(b.itens).length : 0;
   }
 }

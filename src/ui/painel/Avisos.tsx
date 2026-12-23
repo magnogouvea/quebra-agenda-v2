@@ -4,7 +4,7 @@
 // (No v2 público a lista de alarme vem vazia e não há base de qualificados/reincidentes
 // na nuvem: esses avisos ficam prontos para quando os dados existirem.)
 import { useState } from "react";
-import { Alarme } from "../../core/Alarme.js";
+import { Alarme } from "../../core/Alarme";
 import { fmtNum } from "../domain";
 import type { Atividade } from "../types";
 import type { ListaAberta } from "./Lista";

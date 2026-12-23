@@ -1,9 +1,11 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/NomesTec.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { Acesso } from "./Acesso.js";
-import { ToaStorage } from "./ToaStorage.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/NomesTec.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
+import { Acesso } from "./Acesso";
+import { ToaStorage } from "./ToaStorage";
 /**
  * NomesTec — nome do técnico (coluna "Recurso" do TOA) por login.
  *
@@ -19,6 +21,9 @@ import { ToaStorage } from "./ToaStorage.js";
  *  - aoMudar(cb): quando o acesso muda (liga/desliga Adm), recarrega e re-renderiza.
  */
 class NomesTec {
+  static _ultimaAssinatura: string;
+  static _reRender: any;
+  static _mapa: any;
   static get FORMATO() {
     return "quebra-agenda-nomes-tec";
   }
@@ -26,13 +31,13 @@ class NomesTec {
     return 1;
   }
 
-  static _limpaLogin(v) {
+  static _limpaLogin(v: any) {
     return String(v == null ? "" : v)
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 40);
   }
-  static _limpaNome(v) {
+  static _limpaNome(v: null) {
     return String(v == null ? "" : v)
       .replace(/\s+/g, " ")
       .trim()
@@ -40,8 +45,8 @@ class NomesTec {
   }
 
   /** Monta a base a partir de um objeto simples { login: nome }. */
-  static montar(nomes, meta = {}) {
-    const limpo = {};
+  static montar(nomes: Dicionario, meta: Dicionario = {}) {
+    const limpo: Dicionario = {};
     const src = nomes && typeof nomes === "object" ? nomes : {};
     for (const k of Object.keys(src)) {
       const login = this._limpaLogin(k);
@@ -52,10 +57,10 @@ class NomesTec {
   }
 
   /** Confere a base vinda da nuvem/navegador (nunca confia no conteúdo). */
-  static validar(b) {
+  static validar(b: Dicionario) {
     if (!b || typeof b !== "object" || b.formato !== this.FORMATO) return null;
     const src = b.nomes && typeof b.nomes === "object" && !Array.isArray(b.nomes) ? b.nomes : {};
-    const nomes = {};
+    const nomes: Dicionario = {};
     for (const k of Object.keys(src)) {
       const login = this._limpaLogin(k);
       const nome = this._limpaNome(src[k]);
@@ -65,17 +70,17 @@ class NomesTec {
   }
 
   /** Junta a base atual com a nova importação: os nomes mais novos vencem. */
-  static mesclar(atual, novos) {
+  static mesclar(atual: any, novos: any) {
     const a = (this.validar(atual) || { nomes: {} }).nomes;
     const b = (this.validar(novos) || { nomes: {} }).nomes;
     return this.montar({ ...a, ...b }, { atualizadoEm: Date.now() });
   }
 
-  static tamanho(b) {
+  static tamanho(b: Dicionario) {
     return b && b.nomes ? Object.keys(b.nomes).length : 0;
   }
 
-  static assinatura(b) {
+  static assinatura(b: Dicionario) {
     if (!b || !b.nomes) return "";
     return `${Object.keys(b.nomes).length}|${b.atualizadoEm}`;
   }
@@ -83,7 +88,7 @@ class NomesTec {
   // ---------- memória / exibição ----------
 
   /** Aceita a base validada ({nomes}) ou um objeto simples {login:nome}. */
-  static definir(base) {
+  static definir(base: Dicionario) {
     if (base && base.formato) this._mapa = base.nomes || {};
     else this._mapa = base && typeof base === "object" ? base : {};
   }
@@ -95,7 +100,7 @@ class NomesTec {
   }
 
   /** NOME do técnico por login, ou "" se desconhecido. */
-  static nome(login) {
+  static nome(login: any) {
     if (!this._mapa || !login) return "";
     return this._mapa[this._limpaLogin(login)] || "";
   }
@@ -109,15 +114,15 @@ class NomesTec {
   static ocultando() {
     try {
       return localStorage.getItem("quebra-agenda:ocultar-nome") === "1";
-    } catch (e) {
+    } catch (e: any) {
       return false;
     }
   }
-  static definirOcultar(v) {
+  static definirOcultar(v: boolean) {
     try {
       if (v) localStorage.setItem("quebra-agenda:ocultar-nome", "1");
       else localStorage.removeItem("quebra-agenda:ocultar-nome");
-    } catch (e) {
+    } catch (e: any) {
       /* sem localStorage */
     }
   }
@@ -132,8 +137,8 @@ class NomesTec {
    * "nome oculto" (demais, e o Adm que escolheu ocultar).
    * esc: função de escape de HTML (escapeHtml), passada pelo chamador.
    */
-  static rotuloHtml(login, esc) {
-    const escapa = typeof esc === "function" ? esc : (s) => String(s == null ? "" : s);
+  static rotuloHtml(login: any, esc: any) {
+    const escapa = typeof esc === "function" ? esc : (s: null) => String(s == null ? "" : s);
     if (!login) return "";
     if (this.mostraNome()) {
       const nome = this.nome(login);
@@ -149,7 +154,7 @@ class NomesTec {
       const b = this.validar(await ToaStorage.ler("nomestec"));
       this.definir(b || {});
       return b;
-    } catch (e) {
+    } catch (e: any) {
       console.warn("NomesTec: falha ao carregar:", e && e.message);
       this.definir({});
       return null;
@@ -157,7 +162,7 @@ class NomesTec {
   }
 
   /** Grava a base (só Adm/editor conseguem no servidor) juntando com o que já existe. */
-  static async gravar(nomes) {
+  static async gravar(nomes: any) {
     const base = this.montar(nomes || {});
     if (!this.tamanho(base)) return false;
     return ToaStorage.gravar("nomestec", base);
@@ -169,7 +174,7 @@ class NomesTec {
    *  - botão "Ocultar/Mostrar nomes" (só aparece no modo Adm): alterna a
    *    preferência deste navegador e redesenha, sem recarregar a base.
    */
-  static iniciarUI(reRender) {
+  static iniciarUI(reRender: any) {
     this._reRender = typeof reRender === "function" ? reRender : null;
     document.addEventListener("acesso:mudou", async () => {
       await this.carregar();
@@ -206,7 +211,7 @@ class NomesTec {
   }
 
   /** Compatibilidade: liga só o recarregar+redesenhar no acesso (sem o botão). */
-  static aoMudar(reRender) {
+  static aoMudar(reRender: any) {
     this.iniciarUI(reRender);
   }
 }

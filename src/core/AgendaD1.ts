@@ -1,10 +1,12 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/AgendaD1.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { Alarme } from "./Alarme.js";
-import { Antiquebra } from "./Antiquebra.js";
-import { CONFIG } from "./config.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/AgendaD1.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
+import { Alarme } from "./Alarme";
+import { Antiquebra } from "./Antiquebra";
+import { CONFIG } from "./config";
 /**
  * AgendaD1 — a agenda de AMANHÃ (CSV de agendamentos) com a nota de RISCO de quebra
  * de cada contrato, para tirar da agenda / confirmar antes de mandar o técnico.
@@ -51,17 +53,17 @@ const AgendaD1 = (() => {
   // Códigos do CLIENTE: pedem confirmação de presença/interesse
   const RE_CLIENTE = /^\s*(101|106|107|125|302|306|312)\b/;
 
-  const norm = (s) =>
+  const norm = (s: string) =>
     String(s ?? "")
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toUpperCase()
       .replace(/[^A-Z0-9]+/g, " ")
       .trim();
-  const normCab = (s) => norm(String(s ?? "").replace(/^\uFEFF/, ""));
+  const normCab = (s: string) => norm(String(s ?? "").replace(/^\uFEFF/, ""));
 
   /** CSV -> matriz (aspas, ; , TAB). */
-  function celulas(texto) {
+  function celulas(texto: any) {
     if (typeof Antiquebra !== "undefined" && Antiquebra.celulas) return Antiquebra.celulas(texto);
     return String(texto || "")
       .replace(/^\uFEFF/, "")
@@ -70,23 +72,23 @@ const AgendaD1 = (() => {
       .map((l) => l.split(";"));
   }
 
-  const chaveCtr = (v) => {
+  const chaveCtr = (v: string) => {
     let s = String(v ?? "").trim().replace(/\.0+$/, "").replace(/\s+/g, "");
     if (/^\d+$/.test(s)) s = s.replace(/^0+(?=\d)/, "");
     return s.slice(0, 40);
   };
 
   /** "11/12/2026" ou "11/12/2026 07:47:26" -> "2026-12-11" (ou ""). */
-  function iso(d) {
+  function iso(d: any) {
     const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(String(d || "").trim());
     if (!m) return "";
     const ano = Number(m[3]) < 100 ? 2000 + Number(m[3]) : Number(m[3]);
     return `${ano}-${String(m[2]).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`;
   }
-  const diasEntre = (a, b) => (a && b ? Math.round((Date.parse(b + "T12:00:00") - Date.parse(a + "T12:00:00")) / 86400000) : null);
+  const diasEntre = (a: string, b: string) => (a && b ? Math.round((Date.parse(b + "T12:00:00") - Date.parse(a + "T12:00:00")) / 86400000) : null);
 
   /** Texto do CSV -> base { formato, arquivo, importadoEm, linhas }. */
-  function lerCsv(texto, arquivo = {}) {
+  function lerCsv(texto: any, arquivo: Dicionario = {}) {
     const m = celulas(texto);
     if (!m.length) throw new Error("O arquivo está vazio.");
     // cabeçalho: a 1ª linha (entre as 5 primeiras) com CONTRATO e Data Agendamento
@@ -94,7 +96,7 @@ const AgendaD1 = (() => {
     while (r < Math.min(5, m.length) && !(m[r].map(normCab).includes("CONTRATO") && m[r].map(normCab).includes("DATA AGENDAMENTO"))) r++;
     if (r >= Math.min(5, m.length)) throw new Error("Não parece a agenda (faltam as colunas CONTRATO e Data Agendamento).");
     const cab = m[r].map(normCab);
-    const idx = {};
+    const idx: Dicionario = {};
     const faltando = [];
     for (const c of COLUNAS) {
       const i = cab.indexOf(normCab(c.h));
@@ -113,39 +115,39 @@ const AgendaD1 = (() => {
     return { formato: FORMATO, arquivo: { nome: String(arquivo.nome || ""), modificadoEm: Number(arquivo.modificadoEm) || 0 }, importadoEm: Date.now(), linhas };
   }
 
-  function validar(b) {
+  function validar(b: Dicionario) {
     return !!(b && b.formato === FORMATO && Array.isArray(b.linhas));
   }
 
   /** Vale a importação mais nova. */
-  function mesclar(atual, novo) {
+  function mesclar(atual: Dicionario, novo: Dicionario) {
     if (!validar(atual)) return validar(novo) ? novo : null;
     if (!validar(novo)) return atual;
     return (novo.importadoEm || 0) >= (atual.importadoEm || 0) ? novo : atual;
   }
 
-  const objeto = (l) => {
-    const o = {};
+  const objeto = (l: string[]) => {
+    const o: Dicionario = {};
     CAMPOS.forEach((k, i) => (o[k] = l[i] ?? ""));
     return o;
   };
 
   /** Datas de agendamento da base (ISO, crescente) com a quantidade de contratos. */
-  function datas(b) {
+  function datas(b: Dicionario) {
     if (!validar(b)) return [];
-    const m = new Map();
+    const m = new Map<any, any>();
     for (const l of b.linhas) {
       const o = objeto(l);
       const d = iso(o.dataAg);
       if (!d) continue;
-      if (!m.has(d)) m.set(d, new Set());
+      if (!m.has(d)) m.set(d, new Set<any>());
       m.get(d).add(o.ctr);
     }
     return [...m.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([dia, s]) => ({ dia, contratos: s.size }));
   }
 
   /** Endereço da agenda -> chaves iguais às do TOA: "RUA 123|COMPLEMENTO" e "RUA, 123". */
-  function enderecoDe(logr) {
+  function enderecoDe(logr: any) {
     const partes = String(logr || "").split(",").map((p) => p.trim());
     const rua = partes[0] || "";
     const num = partes[1] || "";
@@ -154,7 +156,7 @@ const AgendaD1 = (() => {
   }
 
   /** Endereço do TOA (endCompleto "RUA, 123 - BAIRRO,COMPL") -> a mesma chave. */
-  function chaveDoToa(endCompleto) {
+  function chaveDoToa(endCompleto: any) {
     const s = String(endCompleto || "");
     const i = s.indexOf(" - ");
     if (i < 0) return `${norm(s)}|`;
@@ -168,11 +170,11 @@ const AgendaD1 = (() => {
    *  reinc: base de reincidentes (BaseReincidentes) ou null
    *  dash:  base do Dashboard (nodes com quebra por dia) ou null
    */
-  function contexto({ reinc = null, dash = null, diasNode = 7 } = {}) {
-    const porCtr = new Map();
-    const porEnd = new Map();
+  function contexto({ reinc = null, dash = null, diasNode = 7 }: Dicionario = {}) {
+    const porCtr = new Map<any, any>();
+    const porEnd = new Map<any, any>();
     if (reinc && reinc.eventos) {
-      for (const e of Object.values(reinc.eventos)) {
+      for (const e of Object.values<any>(reinc.eventos)) {
         const q = { dia: e[0], ctr: e[1], cod: e[4] || "" };
         if (e[1]) {
           if (!porCtr.has(e[1])) porCtr.set(e[1], []);
@@ -186,16 +188,16 @@ const AgendaD1 = (() => {
       }
     }
     // node -> [{ dia, cod, n }] só com quebra de estrutura, dos últimos "diasNode" dias guardados
-    const nodes = new Map();
+    const nodes = new Map<any, any>();
     if (dash && dash.dias && typeof dash.dias === "object") {
       const dias = Object.keys(dash.dias).sort().slice(-diasNode);
       for (const dia of dias) {
         for (const l of dash.dias[dia].linhas || []) {
           const pn = l && l[16];
           if (!pn || typeof pn !== "object") continue;
-          for (const [node, v] of Object.entries(pn)) {
+          for (const [node, v] of Object.entries<any>(pn)) {
             if (!Array.isArray(v) || !v[3]) continue;
-            for (const [cod, q] of Object.entries(v[3])) {
+            for (const [cod, q] of Object.entries<any>(v[3])) {
               if (!RE_ESTRUTURA.test(cod)) continue;
               const k = norm(node);
               if (!nodes.has(k)) nodes.set(k, []);
@@ -217,11 +219,11 @@ const AgendaD1 = (() => {
     { id: "CONSUMO", rotulo: "Consumo" },
     { id: "OUTROS", rotulo: "Outros" },
   ];
-  function grupoSegmento(seg, cfg = typeof CONFIG !== "undefined" ? CONFIG : {}) {
-    const lista = (id) => ((cfg.segmentos || []).find((s) => s.id === id) || {}).segmentacao || [];
+  function grupoSegmento(seg: any, cfg: Dicionario = typeof CONFIG !== "undefined" ? CONFIG : {}) {
+    const lista = (id: string) => ((cfg.segmentos || []).find((s: Dicionario) => s.id === id) || {}).segmentacao || [];
     const v = norm(seg);
-    if (lista("PME").some((x) => norm(x) === v)) return "PME";
-    if (lista("CONSUMO").some((x) => norm(x) === v)) return "CONSUMO";
+    if (lista("PME").some((x: any) => norm(x) === v)) return "PME";
+    if (lista("CONSUMO").some((x: any) => norm(x) === v)) return "CONSUMO";
     return "OUTROS";
   }
 
@@ -231,22 +233,22 @@ const AgendaD1 = (() => {
     { id: "baixo", rotulo: "Baixo", min: 1 },
     { id: "nenhum", rotulo: "Sem risco", min: 0 },
   ];
-  const nivelDe = (p) => NIVEIS.find((n) => p >= n.min) || NIVEIS[NIVEIS.length - 1];
-  const dm = (isoDia) => (isoDia ? `${isoDia.slice(8, 10)}/${isoDia.slice(5, 7)}` : "");
+  const nivelDe = (p: number) => NIVEIS.find((n) => p >= n.min) || NIVEIS[NIVEIS.length - 1];
+  const dm = (isoDia: any) => (isoDia ? `${isoDia.slice(8, 10)}/${isoDia.slice(5, 7)}` : "");
 
   /**
    * Contratos agendados em "dia" (ISO) com a nota de risco.
    * Devolve [{ ctr, oss[], tipos[], periodo, seg, grupo (PME/CONSUMO/OUTROS), cid, bairro, node, endereco, cep,
    *            diasVenda, pontos, nivel, motivos:[{ tipo, txt, pts }], acao }] (maior risco primeiro).
    */
-  function avaliar(b, dia, ctx = contexto()) {
+  function avaliar(b: Dicionario, dia: any, ctx = contexto()) {
     if (!validar(b)) return [];
-    const grupos = new Map();
+    const grupos = new Map<any, any>();
     for (const l of b.linhas) {
       const o = objeto(l);
       if (iso(o.dataAg) !== dia) continue;
       let g = grupos.get(o.ctr);
-      if (!g) grupos.set(o.ctr, (g = { ...o, oss: [], tipos: new Set(), vendas: [] }));
+      if (!g) grupos.set(o.ctr, (g = { ...o, oss: [], tipos: new Set<any>(), vendas: [] }));
       if (o.os) g.oss.push(o.os);
       if (o.tipo) g.tipos.add(o.tipo);
       const v = iso(o.dataAt);
@@ -254,8 +256,8 @@ const AgendaD1 = (() => {
     }
     const out = [];
     for (const g of grupos.values()) {
-      const motivos = [];
-      const add = (tipo, pts, txt) => motivos.push({ tipo, pts, txt });
+      const motivos: { tipo: any; pts: any; txt: any; }[] = [];
+      const add = (tipo: string, pts: number, txt: string) => motivos.push({ tipo, pts, txt });
       // 1) venda antiga (a mais antiga das O.S do contrato)
       const venda = g.vendas.sort()[0] || "";
       const diasVenda = venda ? diasEntre(venda, dia) : null;
@@ -265,18 +267,18 @@ const AgendaD1 = (() => {
       const tipos = [...g.tipos];
       if (tipos.some((t) => /CONSTRUCAO MDU/i.test(norm(t)))) add("mdu", 3, "Construção MDU GPON");
       // 3) contrato / endereço que já quebrou (antes do dia)
-      const antes = (l) => (l || []).filter((q) => q.dia < dia).sort((a, b) => (a.dia < b.dia ? 1 : -1));
+      const antes = (l: any) => (l || []).filter((q: Dicionario) => q.dia < dia).sort((a: Dicionario, b: Dicionario) => (a.dia < b.dia ? 1 : -1));
       const qCtr = antes(ctx.porCtr.get(g.ctr));
       const end = enderecoDe(g.logr);
-      const qEnd = antes(ctx.porEnd.get(end.chave)).filter((q) => q.ctr !== g.ctr);
-      const fmtQ = (q) => `${dm(q.dia)}${q.cod ? " · " + q.cod : ""}`;
+      const qEnd = antes(ctx.porEnd.get(end.chave)).filter((q: Dicionario) => q.ctr !== g.ctr);
+      const fmtQ = (q: Dicionario) => `${dm(q.dia)}${q.cod ? " · " + q.cod : ""}`;
       if (qCtr.length) add("contrato", 3, `Contrato já quebrou ${qCtr.length}x (última ${fmtQ(qCtr[0])})`);
       if (qEnd.length) add("endereco", 2, `Endereço já quebrou com outro contrato (${fmtQ(qEnd[0])})`);
       // 4) node com quebra de estrutura recente
       const qNode = g.node ? ctx.nodes.get(norm(g.node)) || [] : [];
       if (qNode.length) {
-        const n = qNode.reduce((s, q) => s + q.n, 0);
-        const ult = qNode.reduce((a, q) => (q.dia > a.dia ? q : a));
+        const n = qNode.reduce((s: any, q: Dicionario) => s + q.n, 0);
+        const ult = qNode.reduce((a: Dicionario, q: Dicionario) => (q.dia > a.dia ? q : a));
         add("node", n >= 2 ? 2 : 1, `Node ${g.node} com ${n} quebra(s) de estrutura recente(s) (${dm(ult.dia)} · ${ult.cod})`);
       }
       // 5) endereço de alarme
@@ -313,14 +315,14 @@ const AgendaD1 = (() => {
         acao: acaoDe(motivos, qCtr[0] || qEnd[0]),
       });
     }
-    const ordemNivel = { alto: 0, medio: 1, baixo: 2, nenhum: 3 };
+    const ordemNivel: Dicionario = { alto: 0, medio: 1, baixo: 2, nenhum: 3 };
     return out.sort((a, b) => ordemNivel[a.nivel] - ordemNivel[b.nivel] || b.pontos - a.pontos || (b.diasVenda || 0) - (a.diasVenda || 0) || a.ctr.localeCompare(b.ctr));
   }
 
   /** Ação sugerida pelo principal motivo. */
-  function acaoDe(motivos, ultimaQuebra) {
+  function acaoDe(motivos: any[], ultimaQuebra: Dicionario) {
     if (!motivos.length) return "";
-    const tipos = new Set(motivos.map((m) => m.tipo));
+    const tipos = new Set(motivos.map((m: Dicionario) => m.tipo));
     const cod = (ultimaQuebra && ultimaQuebra.cod) || "";
     if (tipos.has("mdu")) return "Confirmar se a obra do prédio (MDU) está pronta antes de manter na agenda";
     if ((tipos.has("contrato") || tipos.has("endereco")) && RE_ESTRUTURA.test(cod)) return "Checar viabilidade/infraestrutura (já quebrou por estrutura) antes de mandar o técnico";

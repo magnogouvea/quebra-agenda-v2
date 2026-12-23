@@ -1,7 +1,8 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/codigos-tecnicos.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/codigos-tecnicos.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
 /**
  * CÓDIGOS DE QUEBRA TÉCNICA -> EQUIPE(S) RESPONSÁVEL(IS)
  * Fonte: planilha "cod baixa - backlog" (linhas com T BACKLOG = SIM).

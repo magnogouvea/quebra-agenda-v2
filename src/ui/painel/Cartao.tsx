@@ -2,8 +2,8 @@
 // (mesmas classes CSS e os mesmos blocos). Só mostra: não altera a atividade.
 // LGPD: aqui aparece só o LOGIN do técnico (o nome fica só no Farol, modo Adm).
 import { useState } from "react";
-import { BaseParceiros } from "../../core/BaseParceiros.js";
-import { BaseReincidentes } from "../../core/BaseReincidentes.js";
+import { BaseParceiros } from "../../core/BaseParceiros";
+import { BaseReincidentes } from "../../core/BaseReincidentes";
 import { Historico } from "../../core/Historico";
 import { QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";

@@ -1,14 +1,15 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/config.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/config.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
 /**
  * config.js — REGRAS DO PAINEL (edite aqui, sem mexer no resto do código)
  *
  * Tudo o que o painel considera "quebra", os filtros de cada segmento,
  * as faixas de cor e os subclusters ficam neste arquivo.
  */
-const CONFIG = {
+const BASE = {
   // ---------- QUEM PODE EDITAR ----------
   // Sem a senha, o painel fica em SOMENTE LEITURA (não importa, não limpa e não grava
   // na pasta compartilhada). senhaHash = SHA-256 da senha: para trocar, abra
@@ -272,5 +273,21 @@ const CONFIG = {
   // Quantos dias de resumo diário guardar (evolução do QB%, hoje × dia anterior, técnicos)
   historicoDias: 60,
 };
+
+/**
+ * Campos OPCIONAIS que as regras consultam mas que o config.js do Farol nem sempre traz
+ * (sem eles, valem os padrões de cada regra).
+ */
+export interface ConfigOpcional {
+  adm?: { senhaHash: string };
+  bruto?: { maxUploadMB?: number };
+  backlog?: Record<string, any>;
+  reincidentes?: Record<string, any>;
+  codigosReversao?: (string | number)[];
+  quebraSemJanelaForaDaConta?: boolean;
+  semJanelaForaDaConta?: boolean;
+}
+export type Config = typeof BASE & ConfigOpcional;
+const CONFIG: Config = BASE;
 
 export { CONFIG };

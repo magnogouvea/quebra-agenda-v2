@@ -1,10 +1,12 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/ArquivoBruto.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { CONFIG } from "./config.js";
-import { LeitorXlsx } from "./LeitorXlsx.js";
-import { ToaStorage } from "./ToaStorage.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/ArquivoBruto.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
+import { CONFIG } from "./config";
+import { LeitorXlsx } from "./LeitorXlsx";
+import { ToaStorage } from "./ToaStorage";
 /**
  * ArquivoBruto — guarda TUDO do TOA, não só o que o painel usa.
  *
@@ -24,6 +26,7 @@ import { ToaStorage } from "./ToaStorage.js";
  * só é acessível por quem administra (baixar/remover pelo Backup).
  */
 class ArquivoBruto {
+  static _jaLimpou: any;
   // Banco local legado (v6.42 guardava aqui): mantido só para LER e APAGAR o que sobrou.
   static get DB() { return "quebra-agenda-bruto"; }
   static get STORE() { return "toa-bruto"; }
@@ -40,39 +43,39 @@ class ArquivoBruto {
       if (typeof ToaStorage === "undefined") return false;
       await ToaStorage.iniciarNuvem();
       return !!ToaStorage.nuvem;
-    } catch (e) {
+    } catch (e: any) {
       return false;
     }
   }
 
-  static _url(id) {
+  static _url(id?: any) {
     return id ? `/api/bruto/${encodeURIComponent(id)}` : "/api/bruto";
   }
 
   // Hash da senha de edição/ADM (modo sem login Microsoft) — prova ao servidor que pode gravar.
   static _credenciais() {
-    const h = {};
+    const h: Dicionario = {};
     try {
       const e = localStorage.getItem("quebra-agenda:edicao");
       const a = localStorage.getItem("quebra-agenda:adm");
       if (e) h["x-edicao"] = e;
       if (a) h["x-adm"] = a;
-    } catch (err) {
+    } catch (err: any) {
       /* sem localStorage */
     }
     return h;
   }
 
-  static _id(file) {
+  static _id(file: Dicionario) {
     return `${file.lastModified || 0}-${file.size}-${file.name}`.replace(/[^\w.-]+/g, "_").slice(0, 160);
   }
 
   // Conta linhas/colunas SEM guardar nada (passagem em streaming; a matriz é descartada).
-  static async _contar(file, aoProgresso) {
+  static async _contar(file: any, aoProgresso: any) {
     let linhas = -1; // a primeira linha é o cabeçalho
     let colunas = 0;
     await LeitorXlsx.lerLinhas(file, {
-      aoLinha: (l) => {
+      aoLinha: (l: any) => {
         if (linhas < 0) colunas = l.length;
         linhas++;
       },
@@ -86,7 +89,7 @@ class ArquivoBruto {
    * Arquiva o TOA inteiro. Devolve a metadata. Nunca deixa a importação quebrar
    * (o chamador usa .catch). No modo nuvem, manda o arquivo original para a API.
    */
-  static async arquivar(file, aoProgresso) {
+  static async arquivar(file: File, aoProgresso?: any) {
     if (await this._naNuvem()) {
       this._limparLocalUmaVez(); // reaproveita o espaço que a v6.42 deixou no navegador
       return this._arquivarNuvem(file, aoProgresso);
@@ -106,7 +109,7 @@ class ArquivoBruto {
     };
   }
 
-  static async _arquivarNuvem(file, aoProgresso) {
+  static async _arquivarNuvem(file: Dicionario, aoProgresso: any) {
     const limite = this.MAX_UPLOAD_MB * 1024 * 1024;
     if (file.size > limite) {
       throw new Error(`arquivo grande demais para a nuvem (${Math.round(file.size / 1048576)} MB, máximo ${this.MAX_UPLOAD_MB} MB)`);
@@ -119,13 +122,13 @@ class ArquivoBruto {
         const c = await this._contar(file, aoProgresso);
         linhas = c.linhas;
         colunas = c.colunas;
-      } catch (e) {
+      } catch (e: any) {
         console.warn("ArquivoBruto: não consegui contar linhas/colunas:", e);
       }
     }
     const id = this._id(file);
     const corpo = await file.arrayBuffer(); // bytes crus do .xlsx (já comprimido)
-    const headers = {
+    const headers: Dicionario = {
       "Content-Type": "application/octet-stream",
       "x-nome": encodeURIComponent(file.name),
       "x-tamanho": String(file.size),
@@ -160,7 +163,7 @@ class ArquivoBruto {
         if (!r.ok) return [];
         const lista = await r.json();
         return (Array.isArray(lista) ? lista : []).sort((a, b) => b.modificadoEm - a.modificadoEm || b.importadoEm - a.importadoEm);
-      } catch (e) {
+      } catch (e: any) {
         console.warn("ArquivoBruto: falha ao listar da nuvem:", e);
         return [];
       }
@@ -169,7 +172,7 @@ class ArquivoBruto {
   }
 
   /** Devolve o arquivo original como File (com nome), pronto para baixar. */
-  static async obterArquivo(id) {
+  static async obterArquivo(id: string) {
     if (await this._naNuvem()) {
       const r = await fetch(this._url(id), { credentials: "include" });
       if (!r.ok) return null;
@@ -177,9 +180,9 @@ class ArquivoBruto {
       let nome = `${id}.xlsx`;
       try {
         const metas = await this.listar();
-        const m = metas.find((x) => x.id === id);
+        const m = metas.find((x: Dicionario) => x.id === id);
         if (m && m.nome) nome = m.nome;
-      } catch (e) {
+      } catch (e: any) {
         /* usa o nome padrão */
       }
       return new File([blob], nome, { type: blob.type || "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
@@ -187,7 +190,7 @@ class ArquivoBruto {
     return this._obterArquivoLocal(id);
   }
 
-  static async remover(id) {
+  static async remover(id: string) {
     if (await this._naNuvem()) {
       const r = await fetch(this._url(id), { method: "DELETE", credentials: "include", headers: this._credenciais() });
       if (!r.ok) throw new Error(`falha ao remover da nuvem (${r.status})`);
@@ -207,7 +210,7 @@ class ArquivoBruto {
   /** Resumo para a tela: quantos arquivos e quanto ocupam. */
   static async resumo() {
     const metas = await this.listar();
-    const bytes = metas.reduce((s, m) => s + (m.tamanho || 0), 0);
+    const bytes = metas.reduce((s: any, m: Dicionario) => s + (m.tamanho || 0), 0);
     return { arquivos: metas.length, bytes };
   }
 
@@ -215,7 +218,7 @@ class ArquivoBruto {
   // Mantido só para LER/APAGAR o que a v6.42 deixou guardado no navegador.
 
   static abrir() {
-    return new Promise((resolve, reject) => {
+    return new Promise<any>((resolve, reject) => {
       if (typeof indexedDB === "undefined") return reject(new Error("IndexedDB indisponível"));
       const pedido = indexedDB.open(this.DB, 1);
       pedido.onupgradeneeded = () => {
@@ -228,13 +231,13 @@ class ArquivoBruto {
     });
   }
 
-  static _tx(modo, fn) {
+  static _tx(modo: string, fn: any) {
     return this.abrir().then(
       (db) =>
-        new Promise((resolve, reject) => {
+        new Promise<any>((resolve, reject) => {
           const t = db.transaction(this.STORE, modo);
           const req = fn(t.objectStore(this.STORE));
-          let resultado;
+          let resultado: unknown;
           if (req) req.onsuccess = () => (resultado = req.result);
           t.oncomplete = () => {
             db.close();
@@ -250,36 +253,36 @@ class ArquivoBruto {
 
   static async _listarLocal() {
     try {
-      const todos = (await this._tx("readonly", (s) => s.getAll())) || [];
+      const todos = (await this._tx("readonly", (s: Dicionario) => s.getAll())) || [];
       return todos
-        .map(({ arquivo, matriz, ...meta }) => meta)
-        .sort((a, b) => b.modificadoEm - a.modificadoEm || b.importadoEm - a.importadoEm);
-    } catch (e) {
+        .map(({ arquivo, matriz, ...meta }: any) => meta)
+        .sort((a: Dicionario, b: Dicionario) => b.modificadoEm - a.modificadoEm || b.importadoEm - a.importadoEm);
+    } catch (e: any) {
       return [];
     }
   }
 
-  static async _obterArquivoLocal(id) {
+  static async _obterArquivoLocal(id: any) {
     try {
-      const r = await this._tx("readonly", (s) => s.get(id));
+      const r = await this._tx("readonly", (s: Dicionario) => s.get(id));
       return r ? r.arquivo : null;
-    } catch (e) {
+    } catch (e: any) {
       return null;
     }
   }
 
-  static async _removerLocal(id) {
+  static async _removerLocal(id: any) {
     try {
-      await this._tx("readwrite", (s) => s.delete(id));
-    } catch (e) {
+      await this._tx("readwrite", (s: Dicionario) => s.delete(id));
+    } catch (e: any) {
       /* nada a apagar */
     }
   }
 
   static async _limparLocal() {
     try {
-      await this._tx("readwrite", (s) => s.clear());
-    } catch (e) {
+      await this._tx("readwrite", (s: Dicionario) => s.clear());
+    } catch (e: any) {
       /* nada a apagar */
     }
   }

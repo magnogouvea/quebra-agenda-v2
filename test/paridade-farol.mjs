@@ -27,7 +27,7 @@ const modulos = fs
   .readdirSync(core)
   .filter((f) => {
     const txt = fs.readFileSync(path.join(core, f), "utf8");
-    return (f.endsWith(".js") && txt.startsWith("// GERADO")) || (f.endsWith(".ts") && txt.startsWith("// CONVERTIDO"));
+    return f.endsWith(".ts") && (txt.startsWith("// CONVERTIDO") || txt.startsWith("// GERADO"));
   })
   .map((f) => f.replace(/\.ts$/, ""));
 const pagina = `<!doctype html><meta charset="utf-8"><body>
@@ -44,7 +44,7 @@ const srv = http.createServer((req, res) => {
   if (f && !fs.existsSync(f) && fs.existsSync(f + ".ts")) f += ".ts";
   if (!f || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { "Content-Type": "text/javascript" });
-  if (f.endsWith(".ts")) return res.end(esbuild.transformSync(fs.readFileSync(f, "utf8"), { loader: "ts", format: "esm", target: "es2021" }).code);
+  if (f.endsWith(".ts")) return res.end(esbuild.transformSync(fs.readFileSync(f, "utf8"), { loader: "ts", format: "esm", target: "es2021", tsconfigRaw: { compilerOptions: { useDefineForClassFields: true } } }).code);
   res.end(fs.readFileSync(f));
 }).listen(0);
 const porta = srv.address().port;

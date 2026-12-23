@@ -1,8 +1,10 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/BaseParceiros.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { CONFIG } from "./config.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/BaseParceiros.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
+import { CONFIG } from "./config";
 import { ToaLeitor } from "./ToaLeitor";
 /**
  * BaseParceiros — o "PROCV" do painel.
@@ -54,13 +56,13 @@ class BaseParceiros {
   }
 
   /** A linha de cabeçalho é da planilha geral (NR_CONTRATO + NM_CANAL_VENDA_GRUPO)? */
-  static ehCabecalhoCanal(linha) {
-    const cab = (linha || []).map((c) => ToaLeitor.normalizarCabecalho(c));
+  static ehCabecalhoCanal(linha: any) {
+    const cab = (linha || []).map((c: any) => ToaLeitor.normalizarCabecalho(c));
     return cab.includes("NR_CONTRATO") && cab.includes("NM_CANAL_VENDA_GRUPO");
   }
 
   /** Arquivo JSON da agenda/canais (.json ou .json.gz, lista de objetos com NR_CONTRATO)? */
-  static ehNomeJson(nome) {
+  static ehNomeJson(nome: any) {
     return /\.json(\.gz)?$/i.test(String(nome || "")) || /\.gz$/i.test(String(nome || ""));
   }
 
@@ -70,7 +72,7 @@ class BaseParceiros {
    * Aceita uma lista de objetos ([{ NR_CONTRATO, NM_CANAL_VENDA_GRUPO, ... }]) ou
    * um objeto com essa lista em alguma chave (ex.: { dados: [...] }).
    */
-  static async linhasDeJson(file) {
+  static async linhasDeJson(file: Dicionario) {
     const buf = new Uint8Array(await file.arrayBuffer());
     let texto;
     if (buf[0] === 0x1f && buf[1] === 0x8b) {
@@ -81,30 +83,30 @@ class BaseParceiros {
     let dados;
     try {
       dados = JSON.parse(texto.replace(/^\uFEFF/, ""));
-    } catch (e) {
+    } catch (e: any) {
       throw new Error("O arquivo não é um JSON válido.");
     }
     return this.linhasDeObjetos(dados);
   }
 
   /** Lista de objetos -> [cabeçalho, ...linhas] (cabeçalho = chaves dos primeiros objetos). */
-  static linhasDeObjetos(dados) {
+  static linhasDeObjetos(dados: any) {
     let lista = Array.isArray(dados) ? dados : null;
-    if (!lista && dados && typeof dados === "object") lista = Object.values(dados).find((v) => Array.isArray(v)) || null;
+    if (!lista && dados && typeof dados === "object") lista = Object.values<any>(dados).find((v) => Array.isArray(v)) || null;
     if (!lista || !lista.length) throw new Error("A planilha não tem contratos.");
-    const cab = [];
+    const cab: string[] = [];
     for (const o of lista.slice(0, 200)) if (o && typeof o === "object") for (const k of Object.keys(o)) if (!cab.includes(k)) cab.push(k);
     return [cab, ...lista.map((o) => cab.map((k) => (o && o[k] != null ? o[k] : "")))];
   }
 
   /** O arquivo é a agenda antiga (tem a aba configurada, "Base")? */
-  static ehAgenda(nomesAbas, cfg = CONFIG) {
+  static ehAgenda(nomesAbas: any[], cfg: Dicionario = CONFIG) {
     const alvo = ToaLeitor.normalizarCabecalho(cfg.baseParceiros.aba);
-    return nomesAbas.some((n) => ToaLeitor.normalizarCabecalho(n) === alvo);
+    return nomesAbas.some((n: any) => ToaLeitor.normalizarCabecalho(n) === alvo);
   }
 
   /** Contrato como texto comparável: "0170724793", 170724793 e "170724793.0" dão no mesmo. */
-  static chaveContrato(v) {
+  static chaveContrato(v: string) {
     let s = String(v ?? "").trim();
     if (/^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
     s = s.replace(/\s+/g, "");
@@ -112,7 +114,7 @@ class BaseParceiros {
     return s.slice(0, 40);
   }
 
-  static _indiceLetra(letra) {
+  static _indiceLetra(letra: any) {
     const l = String(letra || "").trim().toUpperCase();
     if (!/^[A-Z]{1,3}$/.test(l)) return -1;
     let n = 0;
@@ -124,28 +126,28 @@ class BaseParceiros {
    * Processador linha a linha (mesmo jeito do ToaLeitor).
    *   p.linha(array) ... p.finalizar() -> { contratos, total }
    */
-  static novoProcessador(vistoEm, cfg = CONFIG) {
+  static novoProcessador(vistoEm: any, cfg: Dicionario = CONFIG) {
     const self = this;
     const cols = this.COLUNAS;
-    const conf = { aba: "", ...(cfg.baseParceiros || {}), chave: cols.chave };
-    const campos = [
+    const conf: Dicionario = { aba: "", ...((cfg.baseParceiros || {}) as Dicionario), chave: cols.chave };
+    const campos: [string, any][] = [
       ["parceiro", cols.parceiro],
       ["subgrupo", cols.subgrupo],
       ["canal", cols.canal],
       ["cnpj", cols.cnpj],
       ["canalVenda", cols.canalVenda],
     ];
-    let indices = null; // { chave, parceiro, subgrupo }
+    let indices: any = null; // { chave, parceiro, subgrupo }
     let antes = 0;
-    const contratos = Object.create(null);
+    const contratos: Dicionario = Object.create(null);
     let total = 0;
 
     return {
-      linha(bruta) {
+      linha(bruta: any[]) {
         bruta = bruta || [];
         if (!indices) {
           if (antes++ >= 10) return;
-          const cab = bruta.map((c) => ToaLeitor.normalizarCabecalho(c));
+          const cab = bruta.map((c: any) => ToaLeitor.normalizarCabecalho(c));
           const iChave = cab.indexOf(ToaLeitor.normalizarCabecalho(conf.chave.cabecalho));
           if (iChave < 0) return;
           indices = { chave: iChave };
@@ -158,8 +160,8 @@ class BaseParceiros {
         const contrato = self.chaveContrato(bruta[indices.chave]);
         if (!contrato || contrato.length > 30) return;
         total++;
-        const val = (k) => (indices[k] >= 0 ? ToaLeitor.texto(bruta[indices[k]], 150) : "");
-        const naoInf = (v) => (/^(n[aã]o informado|-1)$/i.test(v) ? "" : v);
+        const val = (k: string) => (indices[k] >= 0 ? ToaLeitor.texto(bruta[indices[k]], 150) : "");
+        const naoInf = (v: string) => (/^(n[aã]o informado|-1)$/i.test(v) ? "" : v);
         contratos[contrato] = [naoInf(val("parceiro")), naoInf(val("subgrupo")), vistoEm, naoInf(val("canal")), self.limparCnpj(val("cnpj")), naoInf(val("canalVenda"))];
       },
       finalizar() {
@@ -173,11 +175,11 @@ class BaseParceiros {
   }
 
   /** Junta duas bases: para cada contrato vale o visto por último. */
-  static mesclar(a, b) {
-    const out = Object.create(null);
+  static mesclar(a: Dicionario, b: Dicionario) {
+    const out: Dicionario = Object.create(null);
     for (const fonte of [a?.contratos, b?.contratos]) {
       if (!fonte) continue;
-      for (const [c, v] of Object.entries(fonte)) {
+      for (const [c, v] of Object.entries<any>(fonte)) {
         const x = out[c];
         if (!x) {
           out[c] = v;
@@ -193,20 +195,20 @@ class BaseParceiros {
   }
 
   /** Tira os contratos não vistos há mais de "dias". */
-  static podar(contratos, dias, agora = Date.now()) {
+  static podar(contratos: any, dias: number, agora = Date.now()) {
     const limite = agora - dias * 86400000;
-    const out = Object.create(null);
-    for (const [c, v] of Object.entries(contratos)) if (v[2] >= limite) out[c] = v;
+    const out: Dicionario = Object.create(null);
+    for (const [c, v] of Object.entries<any>(contratos)) if (v[2] >= limite) out[c] = v;
     return out;
   }
 
   /** "2917443001300" / "02.917.443/0013-00" -> "02917443001300" (14 dígitos), ou "" */
-  static limparCnpj(v) {
+  static limparCnpj(v: string) {
     const d = String(v ?? "").replace(/\.0+$/, "").replace(/\D/g, "");
     return d.length >= 11 && d.length <= 14 && !/^0+$/.test(d) ? d.padStart(14, "0") : "";
   }
 
-  static formatarCnpj(d) {
+  static formatarCnpj(d: any) {
     return d && d.length === 14 ? `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}` : d || "";
   }
 
@@ -215,7 +217,7 @@ class BaseParceiros {
    * parceiro às vezes com o número colado ("BRASILCENTER COMUNICACOES 02917443001220")
    * e, sem nome, trazia só o CNPJ. Pega formatado e cru, e os rótulos "CNPJ"/"CPF".
    */
-  static semCnpj(nome) {
+  static semCnpj(nome: any) {
     let s = String(nome ?? "");
     s = s.replace(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g, " "); // CNPJ (com ou sem máscara)
     s = s.replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, " "); // CPF (com ou sem máscara)
@@ -228,15 +230,15 @@ class BaseParceiros {
   }
 
   /** CNPJ -> nome do parceiro, aprendido dos contratos que têm os dois (o nome mais frequente). */
-  static nomesPorCnpj(contratos) {
-    const cont = new Map();
-    for (const v of Object.values(contratos || {})) {
+  static nomesPorCnpj(contratos: any) {
+    const cont = new Map<any, any>();
+    for (const v of Object.values<any>(contratos || {})) {
       if (!v[0] || !v[4]) continue;
-      const m = cont.get(v[4]) || new Map();
+      const m = cont.get(v[4]) || new Map<any, any>();
       m.set(v[0], (m.get(v[0]) || 0) + 1);
       cont.set(v[4], m);
     }
-    const out = Object.create(null);
+    const out: Dicionario = Object.create(null);
     for (const [cnpj, m] of cont) out[cnpj] = [...m.entries()].sort((a, b) => b[1] - a[1])[0][0];
     return out;
   }
@@ -246,7 +248,7 @@ class BaseParceiros {
    * parceiro = nome da agenda, ou o nome aprendido pelo CNPJ (SEM o número — veja semCnpj).
    * Nunca devolve CNPJ/CPF à tela: quando só existe o número, parceiro vem vazio.
    */
-  static dados(base, contrato) {
+  static dados(base: any, contrato: any) {
     const v = base && contrato ? base.contratos[this.chaveContrato(contrato)] : null;
     if (!v) return { parceiro: "", subgrupo: "", canal: "", cnpj: "", achou: false };
     const cnpj = v[4] || "";
@@ -255,9 +257,9 @@ class BaseParceiros {
     return { parceiro, subgrupo: v[1] || "", canal: v[5] || v[3] || "", cnpj, achou: true };
   }
 
-  static montar(contratos, extras = {}) {
+  static montar(contratos: any, extras: Dicionario = {}) {
     let atualizadoEm = 0;
-    for (const v of Object.values(contratos)) if (v[2] > atualizadoEm) atualizadoEm = v[2];
+    for (const v of Object.values<any>(contratos)) if (v[2] > atualizadoEm) atualizadoEm = v[2];
     const base = {
       formato: this.FORMATO,
       versao: this.VERSAO,
@@ -272,15 +274,15 @@ class BaseParceiros {
   }
 
   /** Confere uma base lida da pasta ou do navegador. Devolve a base limpa ou null. */
-  static validar(b) {
+  static validar(b: Dicionario) {
     if (!b || typeof b !== "object" || b.formato !== this.FORMATO) return null;
     // v2 (v6.12) guardou o canal de venda NO LUGAR do nome do parceiro: descartada.
     // v1 (só parceiro + subgrupo) continua valendo.
     if (Number(b.versao) === 2) return null;
     if (!b.contratos || typeof b.contratos !== "object" || Array.isArray(b.contratos)) return null;
-    const contratos = Object.create(null);
+    const contratos: Dicionario = Object.create(null);
     let n = 0;
-    for (const [c, v] of Object.entries(b.contratos)) {
+    for (const [c, v] of Object.entries<any>(b.contratos)) {
       if (++n > 200000) break;
       if (!Array.isArray(v) || c === "__proto__" || c === "constructor" || c === "prototype") continue;
       const visto = Number(v[2]) || 0;
@@ -294,15 +296,15 @@ class BaseParceiros {
     });
   }
 
-  static assinatura(b) {
+  static assinatura(b: Dicionario) {
     if (!b) return "";
-    const vals = Object.values(b.contratos);
+    const vals = Object.values<any>(b.contratos);
     let soma = 0;
     for (const v of vals) soma = (soma + (v[2] % 100000) + v[0].length + v[1].length) % 1e12;
     return `${vals.length}|${b.atualizadoEm}|${soma}`;
   }
 
-  static tamanho(b) {
+  static tamanho(b: Dicionario | null) {
     return b ? Object.keys(b.contratos).length : 0;
   }
 }

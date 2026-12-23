@@ -1,8 +1,10 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/Capacidade.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { CONFIG } from "./config.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/Capacidade.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
+import { CONFIG } from "./config";
 /**
  * Capacidade — plano de capacidade D+1 (contratos pendentes x técnicos escalados).
  * Só funções puras (sem tela), para ficar fácil de conferir e testar.
@@ -25,7 +27,7 @@ const Capacidade = (() => {
   const VERSAO = 1;
 
   // Grupo (NIVEL_04 da escala) de cada regional
-  const GRUPO_ESCALA = { RBS: "Grupo Bahia/Sergipe" };
+  const GRUPO_ESCALA: Dicionario = { RBS: "Grupo Bahia/Sergipe" };
 
   const GRUPOS = [
     // skills: começo do nome da Work Skill. Adesão: GPON_HFC (capital) e GPON_INST / GPON_COMPLETO (interior).
@@ -40,28 +42,28 @@ const Capacidade = (() => {
   // Contratos por técnico na janela: até 1 = folga · acima de 2 = carregado
   const MEDIA = { folga: 1, carregado: 2 };
 
-  const norm = (s) =>
+  const norm = (s: string) =>
     String(s ?? "")
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/\s+/g, " ")
       .trim()
       .toUpperCase();
-  const pad = (n) => String(n).padStart(2, "0");
+  const pad = (n: any) => String(n).padStart(2, "0");
 
   /** "SAL-AREA902" -> "SAL-AREA02"; "SAL-AREA1" -> "SAL-AREA01"; o resto (FORA TOA…) -> "". */
-  function area(z) {
+  function area(z: any) {
     const m = /^([A-Z]+)-AREA(\d+)$/.exec(norm(z));
     if (!m) return "";
     let n = Number(m[2]);
     if (n > 900) n -= 900;
     return `${m[1]}-AREA${pad(n)}`;
   }
-  const praca = (a) => String(a || "").split("-")[0];
+  const praca = (a: any) => String(a || "").split("-")[0];
 
   /** "17/12/2026", "17/12/26", serial do Excel ou Date -> "2026-12-17" */
-  function iso(v) {
-    if (v instanceof Date && !isNaN(v)) return `${v.getFullYear()}-${pad(v.getMonth() + 1)}-${pad(v.getDate())}`;
+  function iso(v: any) {
+    if (v instanceof Date && !isNaN(v.getTime())) return `${v.getFullYear()}-${pad(v.getMonth() + 1)}-${pad(v.getDate())}`;
     if (typeof v === "number" && v > 20000 && v < 80000) {
       const d = new Date(Math.round((v - 25569) * 86400000));
       return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
@@ -73,7 +75,7 @@ const Capacidade = (() => {
   }
 
   /** Janela de serviço -> turno do plano (pelo horário de início). */
-  function turno(janela) {
+  function turno(janela: string) {
     const m = /^\s*(\d{1,2})/.exec(String(janela ?? ""));
     if (!m) return "";
     const h = Number(m[1]);
@@ -81,7 +83,7 @@ const Capacidade = (() => {
   }
 
   /** "Classe 1, Classe 1 (PME)" -> "C13"; "Classe 15" -> "C15"; outras -> "" */
-  function grupoDaClasse(cap) {
+  function grupoDaClasse(cap: any) {
     const itens = String(cap ?? "")
       .split(",")
       .map(norm);
@@ -94,7 +96,7 @@ const Capacidade = (() => {
    * ("a;b", aspas dobradas e quebra de linha dentro das aspas). A escala vem nos dois jeitos:
    * com tab e sem aspas, ou com ";" e os campos entre aspas.
    */
-  function registros(txt, sep) {
+  function registros(txt: any, sep: string) {
     const out = [];
     let campo = "";
     let reg = [];
@@ -132,17 +134,17 @@ const Capacidade = (() => {
    * Lê o CSV da escala (tab ou ";", com ou sem aspas; data 17/12/2026 ou 2026-12-17). opcoes.regiao: sigla (padrão CONFIG.regiao).
    * Devolve { arquivo, importadoEm, grupo, linhas: [[dia, login, un, tipo("C13"|"C15"), areas("A|B"), bucket]] }.
    */
-  function lerEscala(texto, arquivo = {}, opcoes = {}) {
+  function lerEscala(texto: any, arquivo: Dicionario = {}, opcoes: Dicionario = {}) {
     const regiao = opcoes.regiao || (typeof CONFIG !== "undefined" && CONFIG.regiao) || "RBS";
     const grupo = GRUPO_ESCALA[regiao] || "";
     const txt = String(texto || "").replace(/^\uFEFF/, "");
     const fim = txt.search(/\r?\n/);
     const primeira = fim >= 0 ? txt.slice(0, fim) : txt;
-    const conta = (ch) => primeira.split(ch).length - 1;
+    const conta = (ch: string) => primeira.split(ch).length - 1;
     const sep = conta("\t") > conta(";") ? "\t" : ";";
     const regs = registros(txt, sep);
     const cab = (regs[0] || []).map(norm);
-    const ix = (n) => cab.indexOf(n);
+    const ix = (n: string) => cab.indexOf(n);
     const I = {
       un: ix("NOME_UN"),
       data: ix("DATA"),
@@ -153,7 +155,7 @@ const Capacidade = (() => {
       n04: ix("NIVEL_04"),
       n07: ix("NIVEL_07"),
     };
-    const faltam = Object.entries(I)
+    const faltam = Object.entries<any>(I)
       .filter(([, i]) => i < 0)
       .map(([k]) => k);
     if (faltam.length) throw new Error("não parece a Escala Skill: faltam as colunas " + faltam.join(", "));
@@ -193,8 +195,8 @@ const Capacidade = (() => {
    * Linha guardada: [dia, cidade, area, janela, turno, grupo("C13"|"C15")]
    */
   function novoLeitorAtividades() {
-    let I = null;
-    const linhas = [];
+    let I: Dicionario | null = null;
+    const linhas: string[][] = [];
     let lidas = 0;
     let semCidade = 0;
     const self = {
@@ -202,12 +204,12 @@ const Capacidade = (() => {
         return !!I;
       },
       indicesUteis() {
-        return I ? Object.values(I).filter((i) => i >= 0) : null;
+        return I ? Object.values<any>(I).filter((i) => i >= 0) : null;
       },
-      linha(l) {
+      linha(l: Dicionario) {
         if (!I) {
           const cab = (l || []).map(norm);
-          const ix = (n) => cab.indexOf(n);
+          const ix = (n: string) => cab.indexOf(n);
           I = {
             data: ix("DATA"),
             st: ix("STATUS DA ATIVIDADE"),
@@ -216,7 +218,7 @@ const Capacidade = (() => {
             area: ix("AREA DE TRABALHO"),
             cap: ix("CATEGORIAS DA CAPACIDADE"),
           };
-          const faltam = Object.entries(I)
+          const faltam = Object.entries<any>(I)
             .filter(([, i]) => i < 0)
             .map(([k]) => k);
           if (faltam.length) throw new Error("não parece o arquivo de atividades do TOA: faltam as colunas " + faltam.join(", "));
@@ -235,7 +237,7 @@ const Capacidade = (() => {
         const jan = String(l[I.jan] ?? "").trim();
         linhas.push([iso(l[I.data]), cid, ar, jan.slice(0, 20), turno(jan), g]);
       },
-      finalizar(arquivo = {}) {
+      finalizar(arquivo: Dicionario = {}) {
         if (!I) throw new Error("arquivo vazio");
         return {
           arquivo: { nome: arquivo.nome || "", modificadoEm: arquivo.modificadoEm || 0 },
@@ -253,31 +255,31 @@ const Capacidade = (() => {
   function nova() {
     return { formato: FORMATO, versao: VERSAO, escala: null, atividades: null };
   }
-  function validar(b) {
+  function validar(b: Dicionario) {
     return !!(b && b.formato === FORMATO && typeof b === "object");
   }
   /** Junta duas bases: cada parte (escala / atividades) fica com a importação mais nova. */
-  function mesclar(a, b) {
+  function mesclar(a: Dicionario, b: Dicionario) {
     if (!validar(a)) return validar(b) ? b : a;
     if (!validar(b)) return a;
-    const nova_ = (x, y) => (!x ? y : !y ? x : (y.importadoEm || 0) >= (x.importadoEm || 0) ? y : x);
+    const nova_ = (x: Dicionario, y: Dicionario) => (!x ? y : !y ? x : (y.importadoEm || 0) >= (x.importadoEm || 0) ? y : x);
     // ajustes de técnicos: por chave, vale o mais recente
     const ajustes = { ...(a.ajustes || {}) };
-    for (const [k, v] of Object.entries(b.ajustes || {})) if (!ajustes[k] || (v && (v.em || 0) >= (ajustes[k].em || 0))) ajustes[k] = v;
+    for (const [k, v] of Object.entries<any>(b.ajustes || {})) if (!ajustes[k] || (v && (v.em || 0) >= (ajustes[k].em || 0))) ajustes[k] = v;
     return { ...a, escala: nova_(a.escala, b.escala), atividades: nova_(a.atividades, b.atividades), ajustes };
   }
 
   /** Dias que dá para montar (atividades x escala), mais novo primeiro. */
-  function dias(b) {
+  function dias(b: Dicionario) {
     if (!validar(b)) return [];
-    const da = new Set(((b.atividades && b.atividades.linhas) || []).map((l) => l[0]).filter(Boolean));
-    const de = new Set(((b.escala && b.escala.linhas) || []).map((l) => l[0]));
+    const da = new Set(((b.atividades && b.atividades.linhas) || []).map((l: any[]) => l[0]).filter(Boolean));
+    const de = new Set(((b.escala && b.escala.linhas) || []).map((l: any[]) => l[0]));
     return [...da].sort().reverse().map((dia) => ({ dia, temEscala: de.has(dia) }));
   }
 
   /** Praças (prefixo da área, ex.: "SAL") com o nome da cidade mais comum nas atividades. */
-  function pracas(b, dia) {
-    const nomes = {};
+  function pracas(b: Dicionario, dia: any) {
+    const nomes: Dicionario = {};
     for (const l of (b && b.atividades && b.atividades.linhas) || []) {
       if (l[0] !== dia || !l[2]) continue;
       const p = praca(l[2]);
@@ -288,16 +290,16 @@ const Capacidade = (() => {
       if (l[0] !== dia) continue;
       for (const a of l[4] ? l[4].split("|") : []) nomes[praca(a)] = nomes[praca(a)] || {};
     }
-    return Object.entries(nomes)
+    return Object.entries<any>(nomes)
       .map(([id, c]) => {
-        const nome = Object.entries(c).sort((x, y) => y[1] - x[1])[0];
+        const nome = Object.entries<any>(c).sort((x, y) => y[1] - x[1])[0];
         return { id, nome: nome ? nome[0] : id };
       })
       .sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR"));
   }
 
   /** Chave dos ajustes manuais de técnicos: "2026-12-17|SAL|C13" */
-  const chaveAjuste = (dia, pracaId, grupoId) => `${dia}|${pracaId}|${grupoId}`;
+  const chaveAjuste = (dia: any, pracaId: any, grupoId: any) => `${dia}|${pracaId}|${grupoId}`;
 
   /**
    * Plano de uma praça, num dia, para um grupo (C13 / C15).
@@ -308,10 +310,10 @@ const Capacidade = (() => {
    *   totalTurno:{M,T1,T2}, totalArea:{area:n}, total, tecTotal, media(turno, area?), mediaArea(area),
    *   mediaTotal, porUn:{un:n}, tecSemArea, multiArea, atvSemArea, atvSemJanela }
    */
-  function plano(b, dia, pracaId, grupoId) {
-    const contratos = { M: {}, T1: {}, T2: {} };
-    const porUn = {};
-    const areas = new Set();
+  function plano(b: Dicionario, dia: any, pracaId: string, grupoId: any) {
+    const contratos: Dicionario = { M: {}, T1: {}, T2: {} };
+    const porUn: Dicionario = {};
+    const areas = new Set<any>();
     let tecSemArea = 0;
     let atvSemArea = 0;
     let atvSemJanela = 0;
@@ -331,13 +333,13 @@ const Capacidade = (() => {
       if (l[0] === dia && l[5] === grupoId && !l[2] && nomeCid && l[1] === nomeCid) atvSemArea++;
 
     // técnicos da praça com as áreas que cada um atende
-    const vistos = new Set();
+    const vistos = new Set<any>();
     const pessoas = [];
     for (const l of (b && b.escala && b.escala.linhas) || []) {
       if (l[0] !== dia || l[3] !== grupoId) continue;
       const chave = l[1];
       if (vistos.has(chave)) continue;
-      const doLocal = (l[4] ? l[4].split("|") : []).filter((a) => praca(a) === pracaId);
+      const doLocal = (l[4] ? l[4].split("|") : []).filter((a: any) => praca(a) === pracaId);
       if (!doLocal.length) {
         // sem área nesta praça: conta à parte se o bucket do técnico é da praça
         if (!l[4] && nomeCid && norm(l[5]).startsWith(norm(nomeCid))) {
@@ -352,15 +354,15 @@ const Capacidade = (() => {
       porUn[l[2] || "(sem U.N)"] = (porUn[l[2] || "(sem U.N)"] || 0) + 1;
     }
     const lista = [...areas].sort();
-    const totalTurno = {};
-    const totalArea = {};
-    for (const t of TURNOS) totalTurno[t.id] = lista.reduce((s, a) => s + (contratos[t.id][a] || 0), 0);
+    const totalTurno: Dicionario = {};
+    const totalArea: Dicionario = {};
+    for (const t of TURNOS) totalTurno[t.id] = lista.reduce((s, a: any) => s + (contratos[t.id][a] || 0), 0);
     for (const a of lista) totalArea[a] = TURNOS.reduce((s, t) => s + (contratos[t.id][a] || 0), 0);
     const total = TURNOS.reduce((s, t) => s + totalTurno[t.id], 0);
 
     // distribuição automática (inteira)
     const tecsAuto = Object.fromEntries(lista.map((a) => [a, 0]));
-    const ondeAuto = new Map(); // pessoa -> área automática
+    const ondeAuto = new Map<any, any>(); // pessoa -> área automática
     for (const ps of pessoas)
       if (ps.length === 1) {
         tecsAuto[ps[0]]++;
@@ -389,7 +391,7 @@ const Capacidade = (() => {
         const v = Number(aj.areas[a]);
         if (Number.isInteger(v) && v >= 0) tecs[a] = v;
       }
-    const tecTotal = lista.reduce((s, a) => s + (tecs[a] || 0), 0);
+    const tecTotal = lista.reduce((s, a: any) => s + (tecs[a] || 0), 0);
     // ajuste vindo de "Aplicar sugestão": guarda quem vai para onde (vale se a área ainda existe)
     const onde = new Map(ondeAuto);
     if (ajustado && aj.pessoas && typeof aj.pessoas === "object")
@@ -398,7 +400,7 @@ const Capacidade = (() => {
         if (typeof a === "string" && lista.includes(a)) onde.set(ps, a);
       }
     const { alocados, sobra, vagas } = alocarPessoas(lista, pessoas, onde, tecs, ondeAuto);
-    const div = (n, d) => (d > 0 ? n / d : null);
+    const div = (n: number, d: any) => (d > 0 ? n / d : null);
     return {
       areas: lista,
       contratos,
@@ -419,8 +421,8 @@ const Capacidade = (() => {
       multiArea: multi.length,
       atvSemArea,
       atvSemJanela,
-      media: (t, a) => (a ? div(contratos[t][a] || 0, tecs[a] || 0) : div(totalTurno[t], tecTotal)),
-      mediaArea: (a) => div(totalArea[a] || 0, tecs[a] || 0),
+      media: (t: any, a: any) => (a ? div(contratos[t][a] || 0, tecs[a] || 0) : div(totalTurno[t], tecTotal)),
+      mediaArea: (a: any) => div(totalArea[a] || 0, tecs[a] || 0),
       mediaTotal: div(total, tecTotal),
     };
   }
@@ -433,29 +435,29 @@ const Capacidade = (() => {
    *   de = área automática de onde o técnico saiu (só se foi remanejado); sobra = técnicos sem área
    *   (ajuste com menos técnicos que a escala); vagas = técnicos a mais que a escala não cobre.
    */
-  function alocarPessoas(lista, pessoas, onde, tecs, ondeAuto = onde) {
-    const item = (ps) => {
+  function alocarPessoas(lista: any[], pessoas: any[], onde: Map<any, any>, tecs: Dicionario, ondeAuto = onde) {
+    const item = (ps: any) => {
       const a = onde.get(ps);
       const auto = ondeAuto.get(ps);
       return { login: ps.login, un: ps.un, areas: [...ps], de: a !== auto ? auto : "", foraDaArea: !ps.includes(a) };
     };
-    const alocados = Object.fromEntries(lista.map((a) => [a, []]));
+    const alocados = Object.fromEntries(lista.map((a: any) => [a, []]));
     for (const ps of pessoas) alocados[onde.get(ps)].push(Object.assign(item(ps), { _ps: ps }));
     const sobra = [];
-    const vagas = {};
-    const excesso = (a) => alocados[a].length - (tecs[a] || 0);
+    const vagas: Dicionario = {};
+    const excesso = (a: any) => alocados[a].length - (tecs[a] || 0);
     // 1) quem sai das áreas com gente demais: primeiro quem atende outras áreas que precisam
-    const precisa = () => lista.filter((a) => excesso(a) < 0);
+    const precisa = () => lista.filter((a: any) => excesso(a) < 0);
     for (let volta = 0; volta < 2; volta++) {
       for (const para of precisa()) {
         while (excesso(para) < 0) {
-          let achou = null;
+          let achou: any = null;
           for (const de of lista) {
             if (excesso(de) <= 0) continue;
-            const cand = alocados[de].filter((x) => volta === 1 || x.areas.includes(para));
+            const cand = alocados[de].filter((x: Dicionario) => volta === 1 || x.areas.includes(para));
             if (!cand.length) continue;
             // quem atende o destino primeiro; entre eles, quem tem mais áreas (mais flexível)
-            cand.sort((x, y) => Number(y.areas.includes(para)) - Number(x.areas.includes(para)) || y.areas.length - x.areas.length || x.login.localeCompare(y.login));
+            cand.sort((x: Dicionario, y: Dicionario) => Number(y.areas.includes(para)) - Number(x.areas.includes(para)) || y.areas.length - x.areas.length || x.login.localeCompare(y.login));
             achou = { de, x: cand[0] };
             break;
           }
@@ -481,7 +483,7 @@ const Capacidade = (() => {
     }
     for (const a of lista) {
       for (const x of alocados[a]) delete x._ps;
-      alocados[a].sort((x, y) => Number(!!x.de) - Number(!!y.de) || x.login.localeCompare(y.login));
+      alocados[a].sort((x: Dicionario, y: Dicionario) => Number(!!x.de) - Number(!!y.de) || x.login.localeCompare(y.login));
     }
     for (const x of sobra) delete x._ps;
     return { alocados, sobra, vagas };
@@ -497,17 +499,17 @@ const Capacidade = (() => {
    *   antes, depois, travadas:[area] } (antes/depois = a maior média do dia entre as áreas;
    *   travadas = áreas carregadas que ninguém de outra área atende).
    */
-  function sugerir(p) {
+  function sugerir(p: Dicionario) {
     const tecs = { ...p.tecs };
     const c = p.totalArea;
-    const m = (a, t = tecs[a]) => (t > 0 ? (c[a] || 0) / t : (c[a] || 0) > 0 ? Infinity : 0);
-    const maior = () => Math.max(0, ...p.areas.map((a) => m(a)));
-    const minimo = (a) => ((c[a] || 0) > 0 ? 1 : 0);
+    const m = (a: any, t = tecs[a]) => (t > 0 ? (c[a] || 0) / t : (c[a] || 0) > 0 ? Infinity : 0);
+    const maior = () => Math.max(0, ...p.areas.map((a: any) => m(a)));
+    const minimo = (a: any) => ((c[a] || 0) > 0 ? 1 : 0);
     const antes = maior();
     const temLista = !!p.alocados;
     // onde está cada técnico agora (só os que estão em alguma área)
-    const gente = temLista ? p.areas.flatMap((a) => (p.alocados[a] || []).map((x) => ({ login: x.login, areas: x.areas, origem: a, at: a }))) : [];
-    const travadas = new Set();
+    const gente = temLista ? p.areas.flatMap((a: any) => (p.alocados[a] || []).map((x: Dicionario) => ({ login: x.login, areas: x.areas, origem: a, at: a }))) : [];
+    const travadas = new Set<any>();
     const passos = [];
     for (let i = 0; i < 300; i++) {
       const ord = [...p.areas].sort((x, y) => m(y) - m(x));
@@ -528,7 +530,7 @@ const Capacidade = (() => {
           if (lo && Math.max(m(hi, tecs[hi] + 1), m(lo, tecs[lo] - 1)) <= atual - 0.1) melhor = { g: { login: "", at: lo }, pior: 0 };
         }
         if (!melhor) {
-          if (temLista && atual > 0 && !gente.some((g) => g.at !== hi && g.areas.includes(hi))) travadas.add(hi);
+          if (temLista && atual > 0 && !gente.some((g: Dicionario) => g.at !== hi && g.areas.includes(hi))) travadas.add(hi);
           if (!temLista) break;
           continue; // tenta a próxima área mais carregada
         }
@@ -542,18 +544,18 @@ const Capacidade = (() => {
       if (!feito) break;
     }
     // resultado líquido por técnico (quem foi e voltou some)
-    const quem = gente.filter((g) => g.at !== g.origem).map((g) => ({ login: g.login, de: g.origem, para: g.at }));
-    const mov = {};
+    const quem = gente.filter((g: Dicionario) => g.at !== g.origem).map((g: Dicionario) => ({ login: g.login, de: g.origem, para: g.at }));
+    const mov: Dicionario = {};
     if (temLista) for (const q of quem) (mov[`${q.de}>${q.para}`] = mov[`${q.de}>${q.para}`] || []).push(q.login);
     else for (const s of passos) (mov[`${s.de}>${s.para}`] = mov[`${s.de}>${s.para}`] || []).push("");
     const movimentos = [];
-    for (const [k, ls] of Object.entries(mov)) {
+    for (const [k, ls] of Object.entries<any>(mov)) {
       const [de, para] = k.split(">");
       const volta = temLista ? 0 : (mov[`${para}>${de}`] || []).length;
       if (ls.length > volta) movimentos.push({ de, para, n: ls.length - volta, logins: ls.filter(Boolean).sort() });
     }
     movimentos.sort((x, y) => y.n - x.n || x.de.localeCompare(y.de));
-    const pessoas = temLista ? Object.fromEntries(gente.map((g) => [g.login, g.at])) : null;
+    const pessoas = temLista ? Object.fromEntries(gente.map((g: Dicionario) => [g.login, g.at])) : null;
     return { movimentos, quem, pessoas, tecs, antes, depois: maior(), travadas: [...travadas].filter((a) => m(a) > MEDIA.carregado || m(a) === Infinity) };
   }
 
@@ -561,15 +563,15 @@ const Capacidade = (() => {
    * Grava (ou desfaz, com areas = null) o ajuste de técnicos de uma praça/dia/grupo.
    * pessoas (opcional, do "Aplicar sugestão"): { login: area } para a lista bater com a sugestão.
    */
-  function ajustar(b, dia, pracaId, grupoId, areas, pessoas) {
+  function ajustar(b: any, dia: any, pracaId: any, grupoId: any, areas: any, pessoas: any) {
     const base = validar(b) ? b : nova();
-    const v = { areas: areas || null, em: Date.now() };
+    const v: Dicionario = { areas: areas || null, em: Date.now() };
     if (areas && pessoas && typeof pessoas === "object") v.pessoas = pessoas;
     return { ...base, ajustes: { ...(base.ajustes || {}), [chaveAjuste(dia, pracaId, grupoId)]: v } };
   }
 
   /** "folga" | "ok" | "carregado" | "" (sem técnico) */
-  function faixa(media) {
+  function faixa(media: any) {
     if (media === null || media === undefined) return "";
     return media > MEDIA.carregado ? "carregado" : media <= MEDIA.folga ? "folga" : "ok";
   }

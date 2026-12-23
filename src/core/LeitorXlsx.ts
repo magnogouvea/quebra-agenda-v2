@@ -1,7 +1,9 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/LeitorXlsx.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/LeitorXlsx.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
 /**
  * LeitorXlsx — leitor RÁPIDO de .xlsx para arquivos grandes (como o do TOA).
  *
@@ -24,7 +26,7 @@ class LeitorXlsx {
 
   // ---------- ZIP ----------
 
-  static _listarZip(buf) {
+  static _listarZip(buf: ArrayBuffer) {
     const dv = new DataView(buf);
     let eocd = -1;
     for (
@@ -41,7 +43,7 @@ class LeitorXlsx {
     const total = dv.getUint16(eocd + 10, true);
     let p = dv.getUint32(eocd + 16, true);
     const dec = new TextDecoder();
-    const entradas = new Map();
+    const entradas = new Map<any, any>();
     for (let n = 0; n < total; n++) {
       if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("zip inválido");
       const metodo = dv.getUint16(p + 10, true);
@@ -77,7 +79,7 @@ class LeitorXlsx {
     return entradas;
   }
 
-  static _fluxo(buf, entrada, aoLerBytes) {
+  static _fluxo(buf: any, entrada: Dicionario, aoLerBytes?: any) {
     const dv = new DataView(buf);
     if (dv.getUint32(entrada.local, true) !== 0x04034b50)
       throw new Error("zip inválido");
@@ -108,7 +110,7 @@ class LeitorXlsx {
     return fluxo.pipeThrough(new TextDecoderStream("utf-8"));
   }
 
-  static async _textoInteiro(buf, entrada) {
+  static async _textoInteiro(buf: any, entrada: any) {
     let s = "";
     const leitor = this._fluxo(buf, entrada).getReader();
     for (;;) {
@@ -121,19 +123,19 @@ class LeitorXlsx {
 
   // ---------- XML ----------
 
-  static _decodificar(s) {
+  static _decodificar(s: string) {
     if (s.indexOf("&") < 0) return s;
-    return s.replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, (_, e) => {
+    return s.replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, (_: any, e: any) => {
       if (e[0] === "#") {
         const cp =
           e[1] === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
         return Number.isFinite(cp) ? String.fromCodePoint(cp) : "";
       }
-      return { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }[e];
+      return ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" } as Dicionario)[e];
     });
   }
 
-  static _textoDosT(xml) {
+  static _textoDosT(xml: string) {
     let out = "";
     const re = /<(?:\w+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?t>/g;
     let m;
@@ -141,7 +143,7 @@ class LeitorXlsx {
     return this._decodificar(out);
   }
 
-  static _indiceColuna(letras) {
+  static _indiceColuna(letras: string) {
     let n = 0;
     for (let i = 0; i < letras.length; i++)
       n = n * 26 + (letras.charCodeAt(i) - 64);
@@ -149,7 +151,7 @@ class LeitorXlsx {
   }
 
   // Abas do workbook.xml, na ordem: [{ nome, rid }]
-  static _abasDoWorkbook(wb) {
+  static _abasDoWorkbook(wb: string) {
     const abas = [];
     const re = /<(?:\w+:)?sheet\b([^>]*)>/g;
     let m;
@@ -167,25 +169,25 @@ class LeitorXlsx {
 
   /** Nomes das abas do arquivo (sem ler as linhas). */
   /** Primeira linha não vazia da 1ª aba (para reconhecer o tipo do arquivo pelo cabeçalho). */
-  static async primeiraLinha(file) {
+  static async primeiraLinha(file: any) {
     let achada = null;
     const PARAR = { parar: true };
     try {
       await this.lerLinhas(file, {
-        aoLinha: (l) => {
-          if (l && l.some((c) => c !== null && c !== undefined && c !== "")) {
+        aoLinha: (l: any[]) => {
+          if (l && l.some((c: any) => c !== null && c !== undefined && c !== "")) {
             achada = l;
             throw PARAR;
           }
         },
       });
-    } catch (e) {
+    } catch (e: any) {
       if (e !== PARAR) throw e;
     }
     return achada;
   }
 
-  static async listarAbas(file) {
+  static async listarAbas(file: Dicionario) {
     const buf = await file.arrayBuffer();
     const entradas = this._listarZip(buf);
     const wbNome = [...entradas.keys()].find((n) =>
@@ -198,7 +200,7 @@ class LeitorXlsx {
   }
 
   // Encontra a aba pelo nome (ou a 1ª) pelo workbook.xml (+ rels); se não der, pega o primeiro sheetN.xml
-  static async _acharAba(buf, entradas, nomeAba = null) {
+  static async _acharAba(buf: any, entradas: Map<any, any>, nomeAba: any = null) {
     const wbNome = [...entradas.keys()].find((n) =>
       /(^|\/)workbook\.xml$/i.test(n),
     );
@@ -206,7 +208,7 @@ class LeitorXlsx {
       try {
         const wb = await this._textoInteiro(buf, entradas.get(wbNome));
         const abas = this._abasDoWorkbook(wb);
-        const chave = (x) =>
+        const chave = (x: any) =>
           String(x || "")
             .trim()
             .toUpperCase();
@@ -217,7 +219,7 @@ class LeitorXlsx {
           throw Object.assign(new Error(`aba "${nomeAba}" não encontrada`), {
             abaFaltando: true,
           });
-        const rid = escolhida ? [null, escolhida.rid] : null;
+        const rid: any = escolhida ? [null, escolhida.rid] : null;
         const pasta = wbNome.includes("/")
           ? wbNome.slice(0, wbNome.lastIndexOf("/") + 1)
           : "";
@@ -242,7 +244,7 @@ class LeitorXlsx {
             if (entradas.has(caminho)) return entradas.get(caminho);
           }
         }
-      } catch (e) {
+      } catch (e: any) {
         if (e.abaFaltando) throw e;
         /* tenta pelo nome abaixo */
       }
@@ -255,8 +257,8 @@ class LeitorXlsx {
     return entradas.get(nomes[0]);
   }
   static async lerLinhas(
-    file,
-    { aoLinha, colunasUteis, aoProgresso, aba: nomeAba } = {},
+    file: Dicionario,
+    { aoLinha, colunasUteis, aoProgresso, aba: nomeAba }: Dicionario = {},
   ) {
     const buf = await file.arrayBuffer();
     const entradas = this._listarZip(buf);
@@ -279,7 +281,7 @@ class LeitorXlsx {
     const reTipo = /\bt="(\w+)"/;
     const reValor = /<(?:\w+:)?v>([\s\S]*?)<\/(?:\w+:)?v>/;
 
-    const processarLinha = (xml) => {
+    const processarLinha = (xml: string) => {
       const uteis = colunasUteis ? colunasUteis() : null;
       const linha = [];
       let pos = 0;
@@ -320,7 +322,7 @@ class LeitorXlsx {
     const leitor = this._fluxo(
       buf,
       aba,
-      (lidos, total) => aoProgresso && aoProgresso(lidos / total),
+      (lidos: number, total: number) => aoProgresso && aoProgresso(lidos / total),
     ).getReader();
     let resto = "";
     let pausa = Date.now();

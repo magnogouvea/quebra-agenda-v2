@@ -1,7 +1,7 @@
 // Base de parceiros (contrato -> parceiro, canal, subgrupo): mesma leitura do importarBase
 // (js/painel/importacao.js) do Farol. Aceita a agenda D-0 Claro Empresas (aba "Base", com o
 // nome do parceiro) e a planilha geral (NR_CONTRATO + NM_CANAL_VENDA_GRUPO); uma completa a outra.
-import { BaseParceiros as BaseParceiros_ } from "../../core/BaseParceiros.js";
+import { BaseParceiros as BaseParceiros_ } from "../../core/BaseParceiros";
 import { CONFIG, LeitorXlsx } from "../domain";
 
 const BaseParceiros: any = BaseParceiros_;

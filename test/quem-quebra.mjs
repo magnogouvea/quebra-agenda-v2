@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { campoCanal, quemMaisQuebra } from "../src/ui/painel/quemQuebra.ts";
 import { abaDaBase, lerBase } from "../src/ui/painel/parceiros.ts";
-import { BaseParceiros } from "../src/core/BaseParceiros.js";
+import { BaseParceiros } from "../src/core/BaseParceiros";
 const A = "106 - CLIENTE AUSENTE", B = "203 - REDE EXTERNA COM PROBLEMA";
 const at = (canal, quebra, cb, n) => Array.from({ length: n }, () => ({ canal, quebra, cb, concl: true, st: "concluído" }));
 {

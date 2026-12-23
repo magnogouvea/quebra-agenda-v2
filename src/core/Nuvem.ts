@@ -1,7 +1,9 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/Nuvem.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/Nuvem.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
 /**
  * Nuvem — camada de dados pela API (Azure Functions + Blob Storage).
  * Substitui a leitura/gravação local pela fonte ÚNICA online.
@@ -20,26 +22,26 @@
  */
 const Nuvem = (() => {
 
-  const etags = Object.create(null);
-  const cache = Object.create(null); // último valor lido por tipo (reusado quando o servidor responde 304)
+  const etags: Dicionario = Object.create(null);
+  const cache: Dicionario = Object.create(null); // último valor lido por tipo (reusado quando o servidor responde 304)
   let base = ""; // "" = mesma origem (/api). Dá para apontar para outro host nos testes.
 
-  const url = (tipo) => `${base}/api/dados/${encodeURIComponent(tipo)}`;
+  const url = (tipo: any) => `${base}/api/dados/${encodeURIComponent(tipo)}`;
   const sabeGzip = () => typeof CompressionStream === "function" && typeof DecompressionStream === "function";
 
-  async function descompactar(resp) {
-    return new Response(resp.body.pipeThrough(new DecompressionStream("gzip"))).text();
+  async function descompactar(resp: Response) {
+    return new Response(resp.body!.pipeThrough(new DecompressionStream("gzip"))).text();
   }
-  async function compactar(texto) {
+  async function compactar(texto: BlobPart) {
     return new Response(new Blob([texto]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
   }
 
   // condicional=true: manda If-Match do ETag que já temos; se nada mudou o servidor
   // responde 304 e reusamos o valor em memória, sem rebaixar/re-parsear o arquivo.
-  async function ler(tipo, { condicional = true } = {}) {
+  async function ler(tipo: string, { condicional = true }: Dicionario = {}) {
     // manda também o hash de edição/ADM: alguns tipos (ex.: nome do técnico) só
     // são devolvidos para quem é Adm, e o servidor confere por este cabeçalho.
-    const headers = { Accept: "application/json", ...credenciais() };
+    const headers: Dicionario = { Accept: "application/json", ...credenciais() };
     if (sabeGzip()) headers["x-aceita"] = "gzip";
     if (condicional && etags[tipo] && tipo in cache) headers["If-None-Match"] = etags[tipo];
     const r = await fetch(url(tipo), { headers, credentials: "include" });
@@ -59,19 +61,19 @@ const Nuvem = (() => {
   // Hash da senha de edição/ADM (o login guarda em localStorage). No modo SEM login
   // Microsoft (Opção B), é o que prova ao servidor que a pessoa pode gravar.
   function credenciais() {
-    const h = {};
+    const h: Dicionario = {};
     try {
       const e = localStorage.getItem("quebra-agenda:edicao");
       const a = localStorage.getItem("quebra-agenda:adm");
       if (e) h["x-edicao"] = e;
       if (a) h["x-adm"] = a;
-    } catch (err) {
+    } catch (err: any) {
       /* sem localStorage */
     }
     return h;
   }
 
-  async function gravar(tipo, novos, mesclar, tentativas = 4) {
+  async function gravar(tipo: any, novos: any, mesclar?: ((atual: any, novos: any) => any) | null, tentativas = 4) {
     for (let i = 0; i < tentativas; i++) {
       // Sem função de mesclar, não precisa (nem pode, p/ tipos só-Adm) ler antes:
       // envia direto e o servidor resolve a juntada quando for o caso.
@@ -79,8 +81,8 @@ const Nuvem = (() => {
       const atual = typeof mesclar === "function" ? await ler(tipo) : null;
       const junto = typeof mesclar === "function" ? mesclar(atual, novos) : novos;
       const texto = JSON.stringify(junto == null ? null : junto);
-      const headers = { "If-Match": etags[tipo] || "*", ...credenciais() };
-      let body = texto;
+      const headers: Dicionario = { "If-Match": etags[tipo] || "*", ...credenciais() };
+      let body: string | ArrayBuffer = texto;
       if (sabeGzip()) {
         body = await compactar(texto);
         headers["Content-Type"] = "application/octet-stream";
@@ -102,14 +104,15 @@ const Nuvem = (() => {
   }
 
   class ErroNuvem extends Error {
-    constructor(msg, status) {
+    status: number;
+    constructor(msg: any, status: number) {
       super(msg);
       this.status = status;
     }
   }
 
   // Para os testes locais: aponta a API para outro endereço.
-  function usarBase(b) {
+  function usarBase(b: any) {
     base = String(b || "");
   }
 

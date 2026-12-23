@@ -1,14 +1,16 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/Visitas.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { BaseParceiros } from "./BaseParceiros.js";
-import { BaseReincidentes } from "./BaseReincidentes.js";
-import { CONFIG } from "./config.js";
-import { Dashboard } from "./Dashboard.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/Visitas.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
+import { BaseParceiros } from "./BaseParceiros";
+import { BaseReincidentes } from "./BaseReincidentes";
+import { Config, CONFIG } from "./config";
+import { Dashboard } from "./Dashboard";
 import { Historico } from "./Historico";
-import { QuebraService } from "./QuebraService.js";
-import { ToaStorage } from "./ToaStorage.js";
+import { QuebraService } from "./QuebraService";
+import { ToaStorage } from "./ToaStorage";
 /**
  * Visitas — histórico das visitas por contrato (páginas REVISITAS e CONTRATO).
  *
@@ -41,7 +43,7 @@ class Visitas {
   }
 
   /** Regras (js/config.js -> revisitas); sem a linha no config.js valem estes padrões. */
-  static conf(cfg = typeof CONFIG !== "undefined" ? CONFIG : {}) {
+  static conf(cfg: Dicionario = typeof CONFIG !== "undefined" ? CONFIG : {}) {
     return {
       manterDias: 90, // dias de visitas guardados
       maxLinhas: 400000, // teto da base inteira: passou, saem os dias mais antigos
@@ -68,17 +70,17 @@ class Visitas {
     return { formato: this.FORMATO, versao: this.VERSAO, dias: {} };
   }
 
-  static _segs(cfg) {
-    return cfg.segmentos.filter((s) => s.segmentacao || s.tiposOS || s.tiposAtividade || s.tiposAtividadeNorm || s.capacidade);
+  static _segs(cfg: any) {
+    return cfg.segmentos.filter((s: Dicionario) => s.segmentacao || s.tiposOS || s.tiposAtividade || s.tiposAtividadeNorm || s.capacidade);
   }
 
   // Guarda cada texto uma vez só e devolve a posição dele
   static _dicionario() {
-    const t = [];
-    const pos = new Map();
+    const t: string[] = [];
+    const pos = new Map<any, any>();
     return {
       t,
-      de(v, max) {
+      de(v: string, max: any) {
         const s = String(v ?? "").trim().slice(0, max);
         if (!pos.has(s)) pos.set(s, t.push(s) - 1);
         return pos.get(s);
@@ -86,15 +88,15 @@ class Visitas {
     };
   }
 
-  static situacao(a, cfg = CONFIG) {
-    const tem = (lista, v) => (lista || []).some((x) => String(x).toLowerCase() === String(v || "").toLowerCase());
+  static situacao(a: Dicionario, cfg: Dicionario = CONFIG) {
+    const tem = (lista: string[], v: any) => (lista || []).some((x: any) => String(x).toLowerCase() === String(v || "").toLowerCase());
     if (tem(cfg.statusCancelado || ["cancelado"], a.st)) return "C";
     if (!tem(cfg.statusConcluido, a.st)) return "A";
     return tem(cfg.statusOsQuebra, a.stos) ? "N" : "E";
   }
 
   /** Dia do arquivo do TOA, a partir das atividades já tratadas (com as repetidas marcadas). */
-  static resumir(retrato, atividades, cfg = CONFIG) {
+  static resumir(retrato: Dicionario, atividades: any, cfg: Dicionario = CONFIG) {
     const geradoEm = (retrato.arquivo && retrato.arquivo.modificadoEm) || Date.now();
     const dia = Historico.diaIso(retrato.dataRef, retrato.arquivo && retrato.arquivo.modificadoEm);
     if (!dia) return null;
@@ -107,12 +109,12 @@ class Visitas {
       const ctr = BaseParceiros.chaveContrato(a.ctr);
       if (!ctr) continue;
       let mascara = 0;
-      segs.forEach((s, i) => {
+      segs.forEach((s: Dicionario, i: number) => {
         if (QuebraService.aplicarSegmento([a], s, { porOS: false }).length) mascara |= 1 << i;
       });
       l.push([String(ctr).slice(0, 40), d.de(a.cb, 80), d.de(a.ativ, 60), d.de(a.login, 30), d.de(a.un, 60), d.de(a.cid, 60), this.situacao(a, cfg), String(a.ini || "").slice(0, 5), d.de(a.janela, 20), mascara]);
     }
-    return { dia, resumo: { geradoEm, v: 1, segs: segs.map((s) => s.id), t: d.t, l } };
+    return { dia, resumo: { geradoEm, v: 1, segs: segs.map((s: Dicionario) => s.id), t: d.t, l } };
   }
 
   /**
@@ -120,17 +122,17 @@ class Visitas {
    * Lá não há o status da O.S, então quem diz o que NÃO foi executado é a base de
    * reincidentes. Dia sem nenhuma quebra nela fica de fora: não dá para saber.
    */
-  static doDashboard(dash, reinc) {
-    const out = this.vazio();
+  static doDashboard(dash: Dicionario | null, reinc: Dicionario | null) {
+    const out: Dicionario = this.vazio();
     if (!dash || !dash.dias || !reinc) return out;
-    const cod = (v) => (/^\s*(\d+)/.exec(String(v || "")) || [])[1] || "";
-    const quebras = new Set();
-    const comQuebra = new Set();
-    for (const e of Object.values(reinc.eventos)) {
+    const cod = (v: any) => (/^\s*(\d+)/.exec(String(v || "")) || [])[1] || "";
+    const quebras = new Set<any>();
+    const comQuebra = new Set<any>();
+    for (const e of Object.values<any>(reinc.eventos)) {
       quebras.add(`${e[0]}|${e[1]}|${cod(e[4])}`);
       comQuebra.add(e[0]);
     }
-    for (const [dia, r] of Object.entries(dash.dias)) {
+    for (const [dia, r] of Object.entries<any>(dash.dias)) {
       if (!r || !Array.isArray(r.contratos) || !r.contratos.length || !comQuebra.has(dia)) continue;
       const d = this._dicionario();
       const l = [];
@@ -146,10 +148,10 @@ class Visitas {
   }
 
   /** Junta duas bases: em cada dia vale o arquivo mais novo; no mesmo arquivo, o mais completo. */
-  static mesclar(a, b) {
-    const dias = {};
+  static mesclar(a: Dicionario | null, b: Dicionario | null) {
+    const dias: Dicionario = {};
     for (const h of [a, b]) {
-      for (const [dia, r] of Object.entries((h && h.dias) || {})) {
+      for (const [dia, r] of Object.entries<any>((h && h.dias) || {})) {
         const x = dias[dia];
         if (!x || r.geradoEm > x.geradoEm || (r.geradoEm === x.geradoEm && r.v > x.v)) dias[dia] = r;
       }
@@ -157,10 +159,10 @@ class Visitas {
     return { formato: this.FORMATO, versao: this.VERSAO, dias };
   }
 
-  static podar(h, hoje = new Date()) {
+  static podar(h: Dicionario, hoje = new Date()) {
     const { manterDias, maxLinhas } = this.conf();
     const limite = new Date(hoje.getTime() - manterDias * 86400000).toISOString().slice(0, 10);
-    const dias = {};
+    const dias: Dicionario = {};
     let n = 0;
     for (const d of Object.keys(h.dias).sort().reverse()) {
       n += h.dias[d].l.length;
@@ -171,13 +173,13 @@ class Visitas {
   }
 
   /** Confere uma base lida da nuvem ou do navegador. Devolve a base limpa ou null. */
-  static validar(h) {
+  static validar(h: Dicionario) {
     if (!h || typeof h !== "object" || h.formato !== this.FORMATO || !h.dias || typeof h.dias !== "object") return null;
-    const dias = {};
-    for (const [dia, r] of Object.entries(h.dias)) {
+    const dias: Dicionario = {};
+    for (const [dia, r] of Object.entries<any>(h.dias)) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !r || !Array.isArray(r.t) || !Array.isArray(r.l)) continue;
-      const t = r.t.slice(0, 50000).map((x) => String(x ?? "").slice(0, 80));
-      const p = (v) => (Number.isInteger(v) && v >= 0 && v < t.length ? v : -1);
+      const t = r.t.slice(0, 50000).map((x: any) => String(x ?? "").slice(0, 80));
+      const p = (v: any) => (Number.isInteger(v) && v >= 0 && v < t.length ? v : -1);
       const l = [];
       for (const x of r.l.slice(0, 50000)) {
         if (!Array.isArray(x) || !x[0] || !/^[ENCA]$/.test(x[6])) continue;
@@ -189,7 +191,7 @@ class Visitas {
   }
 
   /** Painel: guarda o dia importado (e os dias que o Dashboard tem e a base ainda não). */
-  static async registrar(retrato, atividades, { dashboard = null, reincidentes = null } = {}) {
+  static async registrar(retrato: any, atividades: any, { dashboard = null, reincidentes = null }: Dicionario = {}) {
     const r = this.resumir(retrato, atividades);
     if (!r) return false;
     const novo = this.mesclar(this.doDashboard(dashboard, reincidentes), { dias: { [r.dia]: r.resumo } });
@@ -210,17 +212,17 @@ class Visitas {
   // ---------- Consultas ----------
 
   /** Base -> lista de visitas: { dia, ctr, cb, ativ, login, un, cid, sit, ini, janela, segs: [ids] } */
-  static lista(base) {
+  static lista(base: Dicionario) {
     const out = [];
-    const porMascara = new Map();
-    for (const [dia, r] of Object.entries(base.dias)) {
+    const porMascara = new Map<any, any>();
+    for (const [dia, r] of Object.entries<any>(base.dias)) {
       const nomes = r.segs.join();
-      const segsDe = (m) => {
+      const segsDe = (m: number) => {
         const k = `${nomes}|${m}`;
-        if (!porMascara.has(k)) porMascara.set(k, r.segs.filter((_, i) => m & (1 << i)));
+        if (!porMascara.has(k)) porMascara.set(k, r.segs.filter((_: any, i: number) => m & (1 << i)));
         return porMascara.get(k);
       };
-      const t = (i) => r.t[i] || "";
+      const t = (i: any) => r.t[i] || "";
       for (const x of r.l)
         out.push({ dia, ctr: x[0], cb: t(x[1]), ativ: t(x[2]), login: t(x[3]), un: t(x[4]), cid: t(x[5]), sit: x[6], ini: x[7], janela: t(x[8]), segs: segsDe(x[9]) });
     }
@@ -228,16 +230,16 @@ class Visitas {
   }
 
   /** Dias entre duas datas "AAAA-MM-DD" (b - a). */
-  static entre(a, b) {
+  static entre(a: any, b: any) {
     return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
   }
-  static somar(dia, n) {
+  static somar(dia: string, n: number) {
     return new Date(Date.parse(`${dia}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
   }
 
   /** A atividade entra na conta de revisita? (cancelada e tipos ignorados não) */
-  static conta(v, conf = this.conf()) {
-    if (!conf._ignorar) conf._ignorar = new Set(conf.ignorarAtividades.map((x) => BaseReincidentes.normalizar(x)));
+  static conta(v: Dicionario, conf = this.conf()) {
+    if (!conf._ignorar) conf._ignorar = new Set(conf.ignorarAtividades.map((x: any) => BaseReincidentes.normalizar(x)));
     return v.sit !== "C" && !conf._ignorar.has(BaseReincidentes.normalizar(v.ativ));
   }
 
@@ -247,24 +249,24 @@ class Visitas {
    *  - v.antes = { v, dias }: a última executada antes desta.
    * Devolve Map contrato -> visitas, da mais antiga para a mais nova.
    */
-  static ligar(lista) {
+  static ligar(lista: any) {
     const conf = this.conf();
-    const contam = new Map(); // tipo|sit -> conta? (poucos tipos, muitas linhas)
-    const ordem = { E: 0, N: 1, A: 2 };
-    const porCtr = new Map();
+    const contam = new Map<any, any>(); // tipo|sit -> conta? (poucos tipos, muitas linhas)
+    const ordem: Dicionario = { E: 0, N: 1, A: 2 };
+    const porCtr = new Map<any, any>();
     for (const v of lista) {
       const k = `${v.sit}|${v.ativ}`;
       if (!contam.has(k)) contam.set(k, this.conta(v, conf));
       if (!contam.get(k)) continue;
       let dias = porCtr.get(v.ctr);
-      if (!dias) porCtr.set(v.ctr, (dias = new Map()));
+      if (!dias) porCtr.set(v.ctr, (dias = new Map<any, any>()));
       const x = dias.get(v.dia);
       if (!x || ordem[v.sit] < ordem[x.sit]) dias.set(v.dia, v); // a executada representa o dia
     }
-    const out = new Map();
+    const out = new Map<any, any>();
     for (const [ctr, dias] of porCtr) {
       const vs = [...dias.values()].map((v) => ({ ...v })).sort((a, b) => (a.dia < b.dia ? -1 : 1));
-      let ultima = null;
+      let ultima: Dicionario | null = null;
       vs.forEach((v, i) => {
         if (ultima) v.antes = { v: ultima, dias: this.entre(ultima.dia, v.dia) };
         if (v.sit === "E") {
@@ -286,7 +288,7 @@ class Visitas {
    *  filtro(v): segmento, cidade e serviço. por: "primeira" (quem fez a visita) ou "volta" (quem voltou).
    *  dias: os dias guardados na base (Object.keys(base.dias)); sem ele, conta como se não faltasse nenhum.
    */
-  static analisar(ligadas, { prazo, filtro = () => true, por = "primeira", hoje = "", dias = null }) {
+  static analisar(ligadas: any[], { prazo, filtro = () => true, por = "primeira", hoje = "", dias = null }: any) {
     const conf = this.conf();
     let primeiro = "9999";
     let ultimo = hoje;
@@ -295,7 +297,7 @@ class Visitas {
         if (v.dia < primeiro) primeiro = v.dia;
         if (!hoje && v.dia > ultimo) ultimo = v.dia;
       }
-    const out = { ate: "", de: "", executadas: 0, revisitas: 0, tecnicos: [], retornos: [], ultimo, primeiro, faltam: [], foraDaConta: 0 };
+    const out: Dicionario = { ate: "", de: "", executadas: 0, revisitas: 0, tecnicos: [], retornos: [], ultimo, primeiro, faltam: [], foraDaConta: 0 };
     if (!ultimo) return out;
     out.ate = this.somar(ultimo, -prazo);
     const inicio = this.somar(out.ate, -(conf.periodoDias - 1));
@@ -306,8 +308,8 @@ class Visitas {
       for (let d = out.de; d <= ultimo; d = this.somar(d, 1)) if (!guardados.has(d)) out.faltam.push(d);
     }
     const falta = new Set(out.faltam);
-    const coberto = new Map(); // dia da visita -> todos os dias do prazo estão guardados?
-    const temPrazo = (dia) => {
+    const coberto = new Map<any, any>(); // dia da visita -> todos os dias do prazo estão guardados?
+    const temPrazo = (dia: any) => {
       if (!coberto.has(dia)) {
         let ok = true;
         for (let i = 1; i <= prazo && ok; i++) ok = !falta.has(this.somar(dia, i));
@@ -315,8 +317,8 @@ class Visitas {
       }
       return coberto.get(dia);
     };
-    const tec = new Map();
-    const doTec = (login) => {
+    const tec = new Map<any, any>();
+    const doTec = (login: string) => {
       const k = login || "(sem login)";
       if (!tec.has(k)) tec.set(k, { login: k, executadas: 0, revisitas: 0 });
       return tec.get(k);
@@ -338,8 +340,8 @@ class Visitas {
         }
       }
     out.tecnicos = [...tec.values()].filter((t) => t.executadas).map((t) => ({ ...t, pct: (t.revisitas * 100) / t.executadas }));
-    out.tecnicos.sort((a, b) => b.pct - a.pct || b.executadas - a.executadas);
-    out.retornos.sort((a, b) => a.antes.dias - b.antes.dias || a.ctr.localeCompare(b.ctr));
+    out.tecnicos.sort((a: any, b: any) => b.pct - a.pct || b.executadas - a.executadas);
+    out.retornos.sort((a: any, b: any) => a.antes.dias - b.antes.dias || a.ctr.localeCompare(b.ctr));
     out.pct = out.executadas ? (out.revisitas * 100) / out.executadas : null;
     return out;
   }
@@ -348,12 +350,12 @@ class Visitas {
    * Todas as visitas de um contrato, da mais nova para a mais antiga. As quebras antigas
    * que só estão na base de reincidentes (180 dias) entram também.
    */
-  static doContrato(ctr, lista, reincidentes) {
-    const cod = (v) => (/^\s*(\d+)/.exec(String(v || "")) || [])[1] || "";
-    const vs = lista.filter((v) => v.ctr === ctr).map((v) => ({ ...v }));
-    const ja = new Set(vs.filter((v) => v.sit !== "E").map((v) => `${v.dia}|${cod(v.cb)}`));
-    const dias = new Set(vs.map((v) => v.dia));
-    for (const e of Object.values((reincidentes && reincidentes.eventos) || {})) {
+  static doContrato(ctr: any, lista: any[], reincidentes: Dicionario) {
+    const cod = (v: any) => (/^\s*(\d+)/.exec(String(v || "")) || [])[1] || "";
+    const vs = lista.filter((v: Dicionario) => v.ctr === ctr).map((v: any) => ({ ...v }));
+    const ja = new Set(vs.filter((v: Dicionario) => v.sit !== "E").map((v: Dicionario) => `${v.dia}|${cod(v.cb)}`));
+    const dias = new Set(vs.map((v: Dicionario) => v.dia));
+    for (const e of Object.values<any>((reincidentes && reincidentes.eventos) || {})) {
       if (e[1] !== ctr || ja.has(`${e[0]}|${cod(e[4])}`)) continue;
       if (dias.has(e[0]) && !cod(e[4])) continue; // cancelada sem código num dia que já está na lista
       ja.add(`${e[0]}|${cod(e[4])}`);
@@ -361,10 +363,10 @@ class Visitas {
     }
     const ligadas = this.ligar(vs).get(ctr) || [];
     for (const v of vs) {
-      const par = ligadas.find((x) => x.dia === v.dia);
+      const par = ligadas.find((x: Dicionario) => x.dia === v.dia);
       if (par && par.antes && par.antes.dias <= 30 && this.conta(v)) v.revisita = par.antes;
     }
-    return vs.sort((a, b) => (a.dia === b.dia ? (a.ini < b.ini ? 1 : -1) : a.dia < b.dia ? 1 : -1));
+    return vs.sort((a: Dicionario, b: Dicionario) => (a.dia === b.dia ? (a.ini < b.ini ? 1 : -1) : a.dia < b.dia ? 1 : -1));
   }
 }
 

@@ -1,7 +1,8 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/Auth.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/Auth.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
 /**
  * Auth — login Microsoft (Entra ID) do Static Web Apps e o papel da pessoa.
  * Lê /.auth/me (que o Static Web Apps fornece depois do login) e diz se a pessoa
@@ -16,7 +17,7 @@
  */
 const Auth = (() => {
 
-  let info = { logado: false, nome: "", papeis: [], papel: "visitante" };
+  let info: { logado: boolean; nome: string; papeis: string[]; papel: string; semAuth?: boolean } = { logado: false, nome: "", papeis: [], papel: "visitante" };
   let carregado = false;
 
   async function carregar() {
@@ -25,7 +26,7 @@ const Auth = (() => {
       const j = await r.json();
       const p = j && j.clientPrincipal;
       if (p) {
-        const papeis = (p.userRoles || []).map((x) => String(x).toLowerCase());
+        const papeis = (p.userRoles || []).map((x: any) => String(x).toLowerCase());
         info = {
           logado: true,
           nome: p.userDetails || "",
@@ -35,7 +36,7 @@ const Auth = (() => {
       } else {
         info = { logado: false, nome: "", papeis: [], papel: "visitante" };
       }
-    } catch (e) {
+    } catch (e: any) {
       // /.auth/me indisponível (ex.: rodando fora do Static Web Apps): fica como visitante
       info = { logado: false, nome: "", papeis: [], papel: "visitante", semAuth: true };
     }

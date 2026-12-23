@@ -16,5 +16,130 @@
     "farol": "js/services/ToaLeitor.js",
     "sha256": "32288b3482b61514470b3de0416b6767cf4f4e7ffa133c2c106c979945c0a740",
     "versao": "6.77"
+  },
+  "Acesso": {
+    "farol": "js/services/Acesso.js",
+    "sha256": "4d686819a55f8ba1e971fcee316a3890653ea4fbb1d8bc9bb77084e253f65bce",
+    "versao": "6.87"
+  },
+  "AgendaD1": {
+    "farol": "js/services/AgendaD1.js",
+    "sha256": "192416a1a761f662725d810b343dc770806e56f4dbfdae0a107a5d11635f10ac",
+    "versao": "6.87"
+  },
+  "Alarme": {
+    "farol": "js/services/Alarme.js",
+    "sha256": "ed8d54339fc814e2f26ee1eebed3bff5d675a2d9c1f17d8526f023db329b0ba4",
+    "versao": "6.87"
+  },
+  "Antiquebra": {
+    "farol": "js/services/Antiquebra.js",
+    "sha256": "53aaa79e2b2d3e268bd852ad65d4cf11af47f928c091e50c14809bdd5597f721",
+    "versao": "6.87"
+  },
+  "ArquivoBruto": {
+    "farol": "js/services/ArquivoBruto.js",
+    "sha256": "5a6e9e9bd063a8b5058ac85ffe06fb223956b3fed07975741a9b582cae416a1f",
+    "versao": "6.87"
+  },
+  "Auth": {
+    "farol": "js/services/Auth.js",
+    "sha256": "2e90854536ea11472944cc5f487de894601b227794351a1882952bf3ae342a67",
+    "versao": "6.87"
+  },
+  "BacklogService": {
+    "farol": "js/services/BacklogService.js",
+    "sha256": "bed4a3e02f7385da5b3e684299d6023247fb5fb4e9d36589ebaee59e8614b88b",
+    "versao": "6.87"
+  },
+  "BaseParceiros": {
+    "farol": "js/services/BaseParceiros.js",
+    "sha256": "a31630703e81d56884190de515a7a3047296c142c6c6ab745b96972cb081493e",
+    "versao": "6.87"
+  },
+  "BaseQualificados": {
+    "farol": "js/services/BaseQualificados.js",
+    "sha256": "2e59ab20119a5633c7f5a347395c5066aa176d8a3752da44f66a8a676e999d09",
+    "versao": "6.87"
+  },
+  "BaseReincidentes": {
+    "farol": "js/services/BaseReincidentes.js",
+    "sha256": "a758052466a13f92ffe3c0893d944725c24b2ce6a79237e73f1575dda80af302",
+    "versao": "6.87"
+  },
+  "Capacidade": {
+    "farol": "js/services/Capacidade.js",
+    "sha256": "6d7e36db21a8d73c0688c4d2dbd057f3989a997b078009114d18bbc9d23da93b",
+    "versao": "6.87"
+  },
+  "Dashboard": {
+    "farol": "js/services/Dashboard.js",
+    "sha256": "46ab1a954db61a70e25d126744b366701acdfccf1edddb505377d9803685be1c",
+    "versao": "6.87"
+  },
+  "LeitorXlsx": {
+    "farol": "js/services/LeitorXlsx.js",
+    "sha256": "f95da58e3187cbcf78313eb52d5864e88a14dfb395f201f49b83031098c30805",
+    "versao": "6.87"
+  },
+  "NomesTec": {
+    "farol": "js/services/NomesTec.js",
+    "sha256": "46f2386350770ece0cee9123db76cd55fe2ad06cf07f8a1aa3e10e3311d09f9f",
+    "versao": "6.87"
+  },
+  "Nuvem": {
+    "farol": "js/services/Nuvem.js",
+    "sha256": "ed0bfaa5829ce59019539c9fdb1379ac2c3fe3a6368cdbbe79a054f86321dd19",
+    "versao": "6.87"
+  },
+  "PastaToa": {
+    "farol": "js/services/PastaToa.js",
+    "sha256": "9ed362916078d202b715ad167c3d27b078c406ea066047fe12cf48923688cb0e",
+    "versao": "6.87"
+  },
+  "ProducaoService": {
+    "farol": "js/services/ProducaoService.js",
+    "sha256": "df7a1051a3712751195f1da441af95831c4f6d9af6f19642f3b50faeaee8b108",
+    "versao": "6.87"
+  },
+  "QuebraService": {
+    "farol": "js/services/QuebraService.js",
+    "sha256": "1fc8facd2a118d0e987097913929112b6531852bbc95483dbe1969ddf8ec2abb",
+    "versao": "6.87"
+  },
+  "ResumoDia": {
+    "farol": "js/services/ResumoDia.js",
+    "sha256": "4cbc022526bec6f38f124ffbdb329810a9d51fee83f89f9bd3fc6023c6af216a",
+    "versao": "6.87"
+  },
+  "Textos": {
+    "farol": "js/components/Textos.js",
+    "sha256": "f13ac55a57ef7f005fc67f94efd231fb6409dfd7dbadc57c3ae56f8362de7116",
+    "versao": "6.87"
+  },
+  "ToaStorage": {
+    "farol": "js/services/ToaStorage.js",
+    "sha256": "d65858b1a641d49db911f62de9f6efb249195ec5d263572f209c4b5e1323b95c",
+    "versao": "6.87"
+  },
+  "Visitas": {
+    "farol": "js/services/Visitas.js",
+    "sha256": "fc544a767bb8a407efccc9b4f5c0966b21b0775ec07a58720dd48c7188c1b7ad",
+    "versao": "6.87"
+  },
+  "codigos-tecnicos": {
+    "farol": "js/codigos-tecnicos.js",
+    "sha256": "bbb82055eae25e146177fd6b39de601ae00564dc6b1c8315c1a6c2c33044127d",
+    "versao": "6.87"
+  },
+  "config": {
+    "farol": "js/config.js",
+    "sha256": "1bba687feb2ec28b590aefb9db059925d9b4e790fffc8ae18c90481ce3891f33",
+    "versao": "6.87"
+  },
+  "enderecos-alarme": {
+    "farol": "js/enderecos-alarme.js",
+    "sha256": "01f7f027a35688a88dba105fcde5c971170564ada6b207be1dc87e173d2eb248",
+    "versao": "6.87"
   }
 }

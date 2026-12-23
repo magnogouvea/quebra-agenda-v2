@@ -3,7 +3,7 @@
 // arquivo do Farol usado aqui e o script avisa quando ele muda lá (aí a mudança tem
 // de ser trazida para cá à mão). A versão (APP_VERSION) NÃO entra nessa conta: ela
 // continua vindo do Farol a cada sincronização, em versao-farol.js.
-import { APP_VERSION } from "./versao-farol.js";
+import { APP_VERSION } from "./versao-farol";
 
 /** Faixa de QB% do config.js (ok, atencao, alerta, critico). */
 export interface Faixa {

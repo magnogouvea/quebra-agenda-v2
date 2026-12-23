@@ -1,9 +1,11 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/QuebraService.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { BaseParceiros } from "./BaseParceiros.js";
-import { CONFIG } from "./config.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/QuebraService.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
+import { BaseParceiros } from "./BaseParceiros";
+import { CONFIG } from "./config";
 import { ToaLeitor } from "./ToaLeitor";
 import { agruparPor } from "./utils";
 /**
@@ -11,6 +13,8 @@ import { agruparPor } from "./utils";
  * Só funções puras (sem tela), para ficar fácil de conferir e testar.
  */
 class QuebraService {
+  static _regPorUfCfg: Dicionario | null;
+  static _regPorUf: any;
   // Status do TOA na ordem em que aparecem nos cartões
   static get STATUS() {
     return [
@@ -24,7 +28,7 @@ class QuebraService {
     ];
   }
 
-  static infoStatus(st) {
+  static infoStatus(st: string) {
     return (
       this.STATUS.find((s) => s.id === st) || {
         id: st,
@@ -40,30 +44,30 @@ class QuebraService {
    * Retrato (colunas + linhas) -> lista de atividades prontas para o painel.
    * parceiros: base de parceiros (BaseParceiros) para o "PROCV" pelo contrato, ou null.
    */
-  static expandir(retrato, cfg = CONFIG, parceiros = null) {
+  static expandir(retrato: Dicionario, cfg: Dicionario = CONFIG, parceiros: any = null) {
     const contratos = parceiros ? parceiros.contratos : null;
     const cols = retrato.colunas;
-    const concluido = new Set(cfg.statusConcluido.map((s) => s.toLowerCase()));
-    const quebraOs = new Set(cfg.statusOsQuebra.map((s) => s.toLowerCase()));
+    const concluido = new Set(cfg.statusConcluido.map((s: any) => s.toLowerCase()));
+    const quebraOs = new Set(cfg.statusOsQuebra.map((s: any) => s.toLowerCase()));
     // Chave da cidade sem acento, para "ILHÉUS" e "ILHEUS" darem no mesmo
-    const semAcento = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toUpperCase();
+    const semAcento = (s: string) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toUpperCase();
     // Cancelada conta como quebra (e como concluída, p/ o denominador do QB%), menos nos
     // segmentos marcados com "canceladaForaDaQuebra" (ex.: VT). Monta o conjunto de tipos
     // de atividade dessas exceções (sem acento/caixa) uma vez só.
     const cancelaEhQuebra = cfg.canceladaContaComoQuebra === true;
-    const statusCancel = new Set((cfg.statusCancelado || ["cancelado"]).map((s) => s.toLowerCase()));
-    const ativsForaCancel = new Set();
+    const statusCancel = new Set((cfg.statusCancelado || ["cancelado"]).map((s: any) => s.toLowerCase()));
+    const ativsForaCancel = new Set<any>();
     if (cancelaEhQuebra)
       for (const s of cfg.segmentos || [])
         if (s.canceladaForaDaQuebra)
           for (const t of [...(s.tiposAtividade || []), ...(s.tiposAtividadeNorm || [])]) ativsForaCancel.add(semAcento(t));
-    const subcl = Object.fromEntries(Object.entries(cfg.subclusterPorCidade || {}).map(([c, s]) => [semAcento(c), s]));
+    const subcl = Object.fromEntries(Object.entries<any>(cfg.subclusterPorCidade || {}).map(([c, s]) => [semAcento(c), s]));
     // codigosTos (O.S 1–10) só é usado por segmentos com qualquerTipoOS (ex.: aba BL).
     // Se nenhum segmento precisa, não vale pagar 10 regex por atividade em cada carga.
-    const precisaCodigosTos = (cfg.segmentos || []).some((s) => s.qualquerTipoOS);
-    return retrato.linhas.map((l, i) => {
-      const a = { _i: i };
-      cols.forEach((k, j) => (a[k] = l[j]));
+    const precisaCodigosTos = (cfg.segmentos || []).some((s: any) => s.qualquerTipoOS);
+    return retrato.linhas.map((l: Dicionario, i: any) => {
+      const a: Dicionario = { _i: i };
+      cols.forEach((k: any, j: any) => (a[k] = l[j]));
       for (const k of ToaLeitor.COLUNAS) if (a[k.k] === undefined) a[k.k] = "";
       const m = /^\s*(\d+)/.exec(a.tos);
       a.codTos = m ? Number(m[1]) : null;
@@ -73,7 +77,7 @@ class QuebraService {
         a.codigosTos = ["tos", "tos2", "tos3", "tos4", "tos5", "tos6", "tos7", "tos8", "tos9", "tos10"]
           .map((k) => /^\s*(\d+)/.exec(a[k]))
           .filter(Boolean)
-          .map((x) => Number(x[1]));
+          .map((x: any) => Number(x[1]));
       // Regra: com código de baixa, a atividade já foi feita -> conta como concluída
       a.stToa = a.st; // status como veio do TOA
       a.concluidoPeloCodigo = false;
@@ -121,7 +125,7 @@ class QuebraService {
    * "R HUMBERTO COSTA, 99999 - BARRA DO JACUIPE" + ",CASA 4"
    *   -> "R HUMBERTO COSTA, 99999 - BARRA DO JACUIPE,CASA 4"
    */
-  static juntarEndereco(end, compl) {
+  static juntarEndereco(end: any, compl: any) {
     const e = String(end || "").trim();
     const c = String(compl || "").replace(/\s+/g, " ").trim();
     if (!c.replace(/[,\s.-]/g, "")) return e; // complemento vazio ou só vírgula
@@ -133,7 +137,7 @@ class QuebraService {
    * Identidade de uma O.S: o número da O.S NÃO é único entre regionais
    * (a mesma numeração aparece em BA e em MG), então junta com o contrato e a UF.
    */
-  static chaveOs(a) {
+  static chaveOs(a: any) {
     return `${a.os}|${a.ctr}|${a.uf}`;
   }
 
@@ -142,10 +146,10 @@ class QuebraService {
    * nova atividade (mesmo "Número da O.S 1"). Se a O.S só tem linhas suspensas,
    * fica uma delas. Devolve a lista com a marcação.
    */
-  static marcarSuspensasReabertas(lista, cfg = CONFIG) {
+  static marcarSuspensasReabertas(lista: any[], cfg: Dicionario = CONFIG) {
     if (!cfg.ignorarSuspensaReaberta) return lista;
     const porOs = agruparPor(
-      lista.filter((a) => a.os),
+      lista.filter((a: Dicionario) => a.os),
       (a) => this.chaveOs(a),
     );
     for (const grupo of porOs.values()) {
@@ -162,7 +166,7 @@ class QuebraService {
   }
 
   // "10:18" -> 618 (minutos); sem horário, usa o começo da janela ("15 - 18" -> 900)
-  static minutosDe(a) {
+  static minutosDe(a: any) {
     const m = /^(\d{1,2}):(\d{2})/.exec(a.ini || "") || /^(\d{1,2}):(\d{2})/.exec(a.janelaHora || "");
     if (m) return Number(m[1]) * 60 + Number(m[2]);
     const j = this.inicioJanela(a.janela);
@@ -174,7 +178,7 @@ class QuebraService {
    * A visita reagendada pode voltar com OUTRA O.S (e outra WO), então a chave é
    * contrato + tipo de O.S + UF. Sem contrato ou tipo, usa a própria O.S.
    */
-  static chaveVisita(a) {
+  static chaveVisita(a: any) {
     return a.ctr && a.codTos !== null ? `${a.ctr}|${a.codTos}|${a.uf}` : a.os ? this.chaveOs(a) : "";
   }
 
@@ -190,21 +194,21 @@ class QuebraService {
    *  - Volta CANCELADA não tira a quebra: a quebra continua e mostra a.voltou.
    * Rodar depois de marcarSuspensasReabertas.
    */
-  static ehConectadoReversao(a, cfg = CONFIG) {
+  static ehConectadoReversao(a: any, cfg: Dicionario = CONFIG) {
     if (!a.concl || a.quebra) return false;
     const cods = cfg.codigosReversao ?? ["409"]; // sem a linha no config.js: 409
     if (!cods.length) return true;
     const cod = String(a.cb || "").trim();
-    return cods.some((c) => cod === String(c) || cod.startsWith(String(c) + " ") || cod.startsWith(String(c) + "-"));
+    return cods.some((c: any) => cod === String(c) || cod.startsWith(String(c) + " ") || cod.startsWith(String(c) + "-"));
   }
 
-  static marcarReversoes(lista, cfg = CONFIG) {
+  static marcarReversoes(lista: any[], cfg: Dicionario = CONFIG) {
     if (!cfg.contarReversoes) return lista;
     const porVisita = agruparPor(
-      lista.filter((a) => !a.repetida && this.chaveVisita(a)),
+      lista.filter((a: Dicionario) => !a.repetida && this.chaveVisita(a)),
       (a) => this.chaveVisita(a),
     );
-    const t = (a, padrao) => this.minutosDe(a) ?? padrao;
+    const t = (a: any, padrao: number) => this.minutosDe(a) ?? padrao;
     for (const grupo of porVisita.values()) {
       if (grupo.length < 2) continue;
       const quebras = grupo.filter((a) => a.quebra);
@@ -215,7 +219,7 @@ class QuebraService {
       if (tBase === null) continue;
       const depois = grupo.filter((a) => a !== base && t(a, -1) > tBase);
       if (!depois.length) continue;
-      const maisRecente = (l) => l.reduce((x, y) => (t(y, 0) > t(x, 0) ? y : x));
+      const maisRecente = (l: any[]) => l.reduce((x: any, y: any) => (t(y, 0) > t(x, 0) ? y : x));
       const validas = depois.filter((a) => a.st !== "cancelado");
       if (!validas.length) {
         // só voltou cancelada: a quebra continua valendo
@@ -251,18 +255,18 @@ class QuebraService {
    * Lista vazia = carga completa. Ex.: um arquivo só de BA/SE devolve
    * [{ sigla: "RRE", n: 0 }, ...]. Retrato sem UF/linhas devolve todas.
    */
-  static faltamCaboLeste(retrato, cfg = CONFIG) {
+  static faltamCaboLeste(retrato: Dicionario, cfg: Dicionario = CONFIG) {
     const minimo = Math.max(1, cfg.minimoAtividadesRegional || 0);
     const cont = Object.fromEntries(this.CABO_LESTE.map((s) => [s, 0]));
     const cols = (retrato && retrato.colunas) || [];
     const ju = cols.indexOf("uf");
     if (ju >= 0) {
-      const porUf = Object.create(null);
+      const porUf: Dicionario = Object.create(null);
       for (const l of retrato.linhas || []) {
         const uf = String(l[ju] || "").trim().toUpperCase();
         if (uf) porUf[uf] = (porUf[uf] || 0) + 1;
       }
-      for (const [uf, n] of Object.entries(porUf)) {
+      for (const [uf, n] of Object.entries<any>(porUf)) {
         if (uf === (cfg.regionalSP && cfg.regionalSP.uf)) continue; // SP não é Cabo Leste
         const sigla = this.regionalDe(uf, "", cfg);
         if (sigla in cont) cont[sigla] += n;
@@ -272,26 +276,26 @@ class QuebraService {
   }
 
   /** UF (+ cidade, para SP) -> sigla da regional (CONFIG.regionais / regionalSP). */
-  static regionalDe(uf, cidade, cfg = CONFIG, semAcento = (x) => String(x || "").toUpperCase()) {
+  static regionalDe(uf: string, cidade: string, cfg: Dicionario = CONFIG, semAcento = (x: any) => String(x || "").toUpperCase()) {
     const sp = cfg.regionalSP;
     if (sp && uf === sp.uf) {
       const cid = semAcento(cidade);
-      return (sp.cidadesCapital || []).some((c) => semAcento(c) === cid) ? sp.capital : sp.demais;
+      return (sp.cidadesCapital || []).some((c: any) => semAcento(c) === cid) ? sp.capital : sp.demais;
     }
     if (!this._regPorUf || this._regPorUfCfg !== cfg) {
       this._regPorUf = {};
       this._regPorUfCfg = cfg;
-      for (const [sigla, r] of Object.entries(cfg.regionais || {})) for (const u of r.ufs || []) this._regPorUf[u] = sigla;
+      for (const [sigla, r] of Object.entries<any>(cfg.regionais || {})) for (const u of r.ufs || []) this._regPorUf[u] = sigla;
     }
     return this._regPorUf[uf] || "";
   }
 
-  static segmento(id, cfg = CONFIG) {
+  static segmento(id: string, cfg: Dicionario = CONFIG) {
     if (id === "PME+CONSUMO") {
       const c = this.segmentoPmeConsumo(cfg);
       if (c) return c;
     }
-    return cfg.segmentos.find((s) => s.id === id) || cfg.segmentos[0];
+    return cfg.segmentos.find((s: any) => s.id === id) || cfg.segmentos[0];
   }
 
   /**
@@ -299,13 +303,13 @@ class QuebraService {
    * na Segmentação (tiposOS e capacidade são iguais), então a UNIÃO das regras pega os dois:
    * aplicarSegmento(uniao) == PME ou Consumo. Devolve null se faltar algum dos dois.
    */
-  static segmentoPmeConsumo(cfg = CONFIG) {
-    const pme = cfg.segmentos.find((s) => s.id === "PME");
-    const cons = cfg.segmentos.find((s) => s.id === "CONSUMO");
+  static segmentoPmeConsumo(cfg: Dicionario = CONFIG) {
+    const pme = cfg.segmentos.find((s: any) => s.id === "PME");
+    const cons = cfg.segmentos.find((s: any) => s.id === "CONSUMO");
     if (!pme || !cons) return null;
-    const uniao = (campo) => {
-      const a = Array.isArray(pme[campo]) ? pme[campo] : [];
-      const b = Array.isArray(cons[campo]) ? cons[campo] : [];
+    const uniao = (campo: string) => {
+      const a = Array.isArray((pme as Dicionario)[campo]) ? (pme as Dicionario)[campo] : [];
+      const b = Array.isArray((cons as Dicionario)[campo]) ? (cons as Dicionario)[campo] : [];
       return a.length || b.length ? [...new Set([...a, ...b])] : undefined;
     };
     return { id: "PME+CONSUMO", rotulo: "PME + Consumo", icone: "fa-briefcase", segmentacao: uniao("segmentacao"), tiposOS: uniao("tiposOS"), tiposAtividade: uniao("tiposAtividade"), capacidade: uniao("capacidade") };
@@ -315,7 +319,7 @@ class QuebraService {
    * Segmentos mostrados como abas no painel: os do config, com a aba combinada
    * "PME + Consumo" logo antes do PME (só quando existem PME e Consumo) — igual ao Dashboard.
    */
-  static segmentosExibidos(cfg = CONFIG) {
+  static segmentosExibidos(cfg: Dicionario = CONFIG) {
     const combinado = this.segmentoPmeConsumo(cfg);
     const out = [];
     for (const s of cfg.segmentos) {
@@ -326,7 +330,7 @@ class QuebraService {
   }
 
   /** Um id de segmento é válido para o painel? (inclui a aba combinada) */
-  static segmentoValido(id, cfg = CONFIG) {
+  static segmentoValido(id: string, cfg: Dicionario = CONFIG) {
     return this.segmentosExibidos(cfg).some((s) => s.id === id);
   }
 
@@ -336,7 +340,7 @@ class QuebraService {
    * Cada regional grava de um jeito ("Classe 1", "Classe 1 (PME)", "Classe 1, Classe 1 (PME)"):
    * todas viram "CLASSE 1".
    */
-  static chaveCapacidade(cap) {
+  static chaveCapacidade(cap: any) {
     const partes = String(cap ?? "")
       .split(",")
       .map((p) => p.replace(/\(\s*PME\s*\)/gi, "").replace(/\s+/g, " ").trim().toUpperCase())
@@ -349,7 +353,7 @@ class QuebraService {
    * NÚMERO de O.S da atividade (O.S 1 a 10) vira uma atividade na conta. Passe
    * { porOS: false } para só saber QUAIS atividades entram (Backlog, máscara do Dashboard).
    */
-  static aplicarSegmento(lista, seg, opcoes = {}) {
+  static aplicarSegmento(lista: any[], seg: Dicionario, opcoes: Dicionario = {}) {
     const filtradas = this._filtrarSegmento(lista, seg);
     return seg && seg.contarCadaOS && opcoes.porOS !== false ? this.expandirPorOS(filtradas) : filtradas;
   }
@@ -369,9 +373,9 @@ class QuebraService {
    *  - % quebra por O.S = O.S com quebra ÷ (O.S com quebra + O.S finalizadas),
    *    abrindo cada número de O.S da atividade (expandirPorOS).
    */
-  static visaoPorOS(lista, cfg = CONFIG) {
-    const chave = (a) => String(a.ctr || a.os || "").trim();
-    const grupos = { rota: new Set(), campo: new Set(), finalizada: new Set(), pendente: new Set(), quebra: new Set() };
+  static visaoPorOS(lista: any, cfg: Dicionario = CONFIG) {
+    const chave = (a: Dicionario) => String(a.ctr || a.os || "").trim();
+    const grupos = { rota: new Set<any>(), campo: new Set<any>(), finalizada: new Set<any>(), pendente: new Set<any>(), quebra: new Set<any>() };
     for (const a of lista) {
       const c = chave(a);
       if (!c) continue;
@@ -387,14 +391,14 @@ class QuebraService {
       if (o.quebra) osQuebra++;
       else if (o.concl) osFinalizada++;
     }
-    const contratos = {};
-    for (const [k, v] of Object.entries(grupos)) contratos[k] = v.size;
+    const contratos: Dicionario = {};
+    for (const [k, v] of Object.entries<any>(grupos)) contratos[k] = v.size;
     return { contratos, osQuebra, osFinalizada, qb: this.qb(osQuebra, osQuebra + osFinalizada) };
   }
 
-  static expandirPorOS(lista, cfg = CONFIG) {
-    const quebraOs = new Set((cfg.statusOsQuebra || []).map((x) => String(x).toLowerCase()));
-    const suf = (n) => (n === 1 ? "" : String(n));
+  static expandirPorOS(lista: any, cfg: Dicionario = CONFIG) {
+    const quebraOs = new Set((cfg.statusOsQuebra || []).map((x: any) => String(x).toLowerCase()));
+    const suf = (n: number) => (n === 1 ? "" : String(n));
     const saida = [];
     for (const a of lista) {
       const ns = [];
@@ -416,9 +420,9 @@ class QuebraService {
     return saida;
   }
 
-  static _filtrarSegmento(lista, seg) {
-    const semAcento = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toUpperCase();
-    const conj = (v) => (Array.isArray(v) && v.length ? new Set(v.map(String)) : null);
+  static _filtrarSegmento(lista: any[], seg: Dicionario) {
+    const semAcento = (s: any) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toUpperCase();
+    const conj = (v: any[]) => (Array.isArray(v) && v.length ? new Set(v.map(String)) : null);
     const segs = conj(seg.segmentacao);
     const tipos = Array.isArray(seg.tiposOS) && seg.tiposOS.length ? new Set(seg.tiposOS.map(Number)) : null;
     const ativs = conj(seg.tiposAtividade);
@@ -426,12 +430,12 @@ class QuebraService {
     // para não depender de como o "Tipo de Atividade" vem escrito em cada regional.
     const ativsNorm =
       Array.isArray(seg.tiposAtividadeNorm) && seg.tiposAtividadeNorm.length ? new Set(seg.tiposAtividadeNorm.map(semAcento)) : null;
-    const caps = Array.isArray(seg.capacidade) && seg.capacidade.length ? new Set(seg.capacidade.map((c) => this.chaveCapacidade(c))) : null;
+    const caps = Array.isArray(seg.capacidade) && seg.capacidade.length ? new Set(seg.capacidade.map((c: any) => this.chaveCapacidade(c))) : null;
     const habs = Array.isArray(seg.habilidadeContem) && seg.habilidadeContem.length ? seg.habilidadeContem.map(semAcento) : null;
     return lista.filter(
-      (a) =>
+      (a: Dicionario) =>
         (!segs || segs.has(a.seg)) &&
-        (!tipos || (seg.qualquerTipoOS ? (a.codigosTos || [a.codTos]).some((cod) => tipos.has(cod)) : tipos.has(a.codTos))) &&
+        (!tipos || (seg.qualquerTipoOS ? (a.codigosTos || [a.codTos]).some((cod: any) => tipos.has(cod)) : tipos.has(a.codTos))) &&
         (!ativs || ativs.has(a.ativ)) &&
         (!ativsNorm || ativsNorm.has(semAcento(a.ativ))) &&
         (!caps || caps.has(this.chaveCapacidade(a.cap))) &&
@@ -444,11 +448,11 @@ class QuebraService {
    * Compara cada item da lista ("PON(1/100)" -> "PON"), sem acento e em maiúsculas.
    * Sem a coluna (arquivo importado antes da v6.67): não filtra.
    */
-  static temHabilidade(hab, habs) {
+  static temHabilidade(hab: any, habs: any[]) {
     const txt = String(hab ?? "").trim();
     if (!txt) return true;
     const itens = txt.split(",").map((x) => x.replace(/\(.*?\)/g, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase());
-    return habs.some((h) => itens.includes(h));
+    return habs.some((h: string) => itens.includes(h));
   }
 
   // Filtros do painel (escolhidos pela pessoa). excluidos: { campo: Set(valores desmarcados) }
@@ -469,13 +473,13 @@ class QuebraService {
     ];
   }
 
-  static valorFiltro(a, filtro) {
+  static valorFiltro(a: Dicionario, filtro: Dicionario) {
     const v = a[filtro.campo];
     return v === "" || v === null || v === undefined ? filtro.vazio || "(vazio)" : String(v);
   }
 
-  static opcoesFiltro(lista, filtro) {
-    const cont = new Map();
+  static opcoesFiltro(lista: any, filtro: any) {
+    const cont = new Map<any, any>();
     for (const a of lista) {
       const v = this.valorFiltro(a, filtro);
       cont.set(v, (cont.get(v) || 0) + 1);
@@ -485,26 +489,26 @@ class QuebraService {
       .sort((x, y) => x.valor.localeCompare(y.valor, "pt-BR", { numeric: true }));
   }
 
-  static filtrar(lista, excluidos) {
+  static filtrar(lista: any[], excluidos: Dicionario) {
     const ativos = this.FILTROS.filter((f) => excluidos[f.id] && excluidos[f.id].size);
     if (!ativos.length) return lista;
-    return lista.filter((a) => ativos.every((f) => !excluidos[f.id].has(this.valorFiltro(a, f))));
+    return lista.filter((a: any) => ativos.every((f) => !excluidos[f.id].has(this.valorFiltro(a, f))));
   }
 
   // ---------- Números ----------
 
-  static qb(quebras, concl) {
+  static qb(quebras: number, concl: number) {
     return concl > 0 ? (quebras * 100) / concl : null;
   }
 
-  static faixa(qb, cfg = CONFIG) {
+  static faixa(qb: any, cfg: Dicionario = CONFIG) {
     if (qb === null || qb === undefined) return null;
     const v = Math.round(qb * 100) / 100;
-    return cfg.faixas.find((f) => v <= f.ate) || cfg.faixas[cfg.faixas.length - 1];
+    return cfg.faixas.find((f: any) => v <= f.ate) || cfg.faixas[cfg.faixas.length - 1];
   }
 
-  static metricas(lista) {
-    const porStatus = {};
+  static metricas(lista: any) {
+    const porStatus: Dicionario = {};
     let concl = 0;
     let quebras = 0;
     for (const a of lista) {
@@ -519,10 +523,10 @@ class QuebraService {
    * Agrupa por um campo e calcula as métricas de cada grupo.
    * ordem: "qb" (pior primeiro) | "total" | "nome"
    */
-  static agrupar(lista, campo, ordem = "qb", vazio = "(vazio)") {
-    const grupos = agruparPor(lista, (a) => (typeof campo === "function" ? campo(a) : a[campo]) || vazio);
+  static agrupar(lista: Iterable<any>, campo: any, ordem = "qb", vazio = "(vazio)") {
+    const grupos = agruparPor(lista, (a: any) => (typeof campo === "function" ? campo(a) : a[campo]) || vazio);
     const out = [...grupos].map(([chave, itens]) => ({ chave, itens, ...this.metricas(itens) }));
-    const nome = (x, y) => x.chave.localeCompare(y.chave, "pt-BR", { numeric: true });
+    const nome = (x: Dicionario, y: Dicionario) => x.chave.localeCompare(y.chave, "pt-BR", { numeric: true });
     if (ordem === "nome") out.sort(nome);
     else if (ordem === "total") out.sort((x, y) => y.total - x.total || nome(x, y));
     else
@@ -534,30 +538,30 @@ class QuebraService {
   }
 
   /** "08 - 12" -> 8 (para ordenar as janelas pelo horário de início) */
-  static inicioJanela(j) {
+  static inicioJanela(j: any) {
     const m = /^(\d{1,2})/.exec(j || "");
     return m ? Number(m[1]) : 99;
   }
 
-  static ordenarJanelas(janelas) {
+  static ordenarJanelas(janelas: any[]) {
     return [...janelas].sort(
       (a, b) => this.inicioJanela(a) - this.inicioJanela(b) || a.localeCompare(b, "pt-BR", { numeric: true }),
     );
   }
 
   /** Técnicos com concluídas/quebras; "melhores" = menor QB% com o mínimo de concluídas. */
-  static tecnicos(lista) {
+  static tecnicos(lista: any) {
     // Só o login (o nome do técnico não é guardado, por LGPD)
-    return this.agrupar(lista, (a) => a.login || "(sem login)", "qb").map((g) => {
-      const uns = [...new Set(g.itens.map((a) => a.un).filter(Boolean))];
+    return this.agrupar(lista, (a: Dicionario) => a.login || "(sem login)", "qb").map((g) => {
+      const uns = [...new Set(g.itens.map((a: any) => a.un).filter(Boolean))];
       return { ...g, login: g.chave, un: uns.join(", ") };
     });
   }
 
-  static melhoresTecnicos(tecnicos, minimo, qtd = 10) {
+  static melhoresTecnicos(tecnicos: any[], minimo: number, qtd = 10) {
     return tecnicos
-      .filter((t) => t.concl >= minimo)
-      .sort((a, b) => a.qb - b.qb || b.concl - a.concl || a.login.localeCompare(b.login, "pt-BR"))
+      .filter((t: Dicionario) => t.concl >= minimo)
+      .sort((a: Dicionario, b: Dicionario) => a.qb - b.qb || b.concl - a.concl || a.login.localeCompare(b.login, "pt-BR"))
       .slice(0, qtd);
   }
 }

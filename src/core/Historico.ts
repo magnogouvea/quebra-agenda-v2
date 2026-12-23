@@ -3,8 +3,8 @@
 // arquivo do Farol usado aqui e o script avisa quando ele muda lá (aí a mudança tem
 // de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes dele
 // (npm run test:farol) conferem.
-import { CONFIG } from "./config.js";
-import { QuebraService } from "./QuebraService.js";
+import { CONFIG } from "./config";
+import { QuebraService } from "./QuebraService";
 import { ToaLeitor } from "./ToaLeitor";
 import { agruparPor } from "./utils";
 

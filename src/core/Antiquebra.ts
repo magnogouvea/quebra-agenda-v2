@@ -1,7 +1,9 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/Antiquebra.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/Antiquebra.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
 /**
  * Antiquebra — lê o CSV exportado do sistema Antiquebra ("% de Quebras Cadastradas")
  * e monta o ranking de U.N por % de quebras NÃO cadastradas.
@@ -34,7 +36,7 @@ const Antiquebra = (() => {
   const ORDEM_LINHA = ["seg", "reg", "cluster", "uf", "cid", "un", "login", "tipo", "vol", "cad"];
   const MESES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
 
-  const norm = (s) =>
+  const norm = (s: string) =>
     String(s ?? "")
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
@@ -44,10 +46,10 @@ const Antiquebra = (() => {
       .replace(/\s+/g, " ");
 
   /** CSV -> matriz de células (aspas, ; , ou TAB, CRLF). */
-  function celulas(texto) {
+  function celulas(texto: any) {
     const t = String(texto || "").replace(/^﻿/, "");
     const primeira = t.split(/\r?\n/, 1)[0] || "";
-    const conta = (c) => primeira.split(c).length;
+    const conta = (c: string) => primeira.split(c).length;
     const sep = [";", "\t", ","].reduce((a, b) => (conta(b) > conta(a) ? b : a), ";");
     const linhas = [];
     let linha = [];
@@ -81,7 +83,7 @@ const Antiquebra = (() => {
     return linhas.filter((l) => l.some((x) => String(x).trim() !== ""));
   }
 
-  const inteiro = (v) => {
+  const inteiro = (v: any) => {
     const n = parseInt(String(v ?? "").replace(/\./g, "").trim(), 10);
     return Number.isFinite(n) && n > 0 ? n : 0;
   };
@@ -90,11 +92,11 @@ const Antiquebra = (() => {
    * Texto do CSV -> { meses } (só os meses que vieram no arquivo).
    * Lança erro se faltar coluna obrigatória.
    */
-  function lerCsv(texto, arquivo = {}) {
+  function lerCsv(texto: any, arquivo: Dicionario = {}) {
     const m = celulas(texto);
     if (!m.length) throw new Error("O arquivo está vazio.");
     const cab = m[0].map(norm);
-    const idx = {};
+    const idx: Dicionario = {};
     const faltando = [];
     for (const c of COLUNAS) {
       const i = cab.indexOf(norm(c.h));
@@ -103,13 +105,13 @@ const Antiquebra = (() => {
     }
     if (faltando.length)
       throw new Error(`Não parece o CSV do Antiquebra (% de Quebras Cadastradas): faltam as colunas ${faltando.join(", ")}.`);
-    const meses = {};
+    const meses: Dicionario = {};
     const agora = Date.now();
     for (let r = 1; r < m.length; r++) {
       const l = m[r];
       const mes = String(l[idx.mes] ?? "").trim().toUpperCase();
       if (!mes) continue;
-      const o = {};
+      const o: Dicionario = {};
       for (const k of ORDEM_LINHA) o[k] = idx[k] === undefined ? "" : String(l[idx[k]] ?? "").trim();
       o.login = o.login.toUpperCase();
       o.vol = inteiro(o.vol);
@@ -127,20 +129,20 @@ const Antiquebra = (() => {
     return montar(meses);
   }
 
-  function montar(meses) {
+  function montar(meses: Dicionario) {
     return { formato: FORMATO, meses: meses || {} };
   }
 
-  function validar(b) {
+  function validar(b: Dicionario) {
     return !!(b && b.formato === FORMATO && b.meses && typeof b.meses === "object");
   }
 
   /** Junta duas bases: em cada mês fica a importação mais nova. */
-  function mesclar(atual, novos) {
+  function mesclar(atual: Dicionario, novos: Dicionario) {
     if (!validar(atual)) return validar(novos) ? novos : montar({});
     if (!validar(novos)) return atual;
     const meses = { ...atual.meses };
-    for (const [mes, v] of Object.entries(novos.meses)) {
+    for (const [mes, v] of Object.entries<any>(novos.meses)) {
       const a = meses[mes];
       if (!a || (v.importadoEm || 0) >= (a.importadoEm || 0)) meses[mes] = v;
     }
@@ -148,7 +150,7 @@ const Antiquebra = (() => {
   }
 
   /** "DEZ/26" -> número para ordenar (mais novo = maior). */
-  function chaveMes(mes) {
+  function chaveMes(mes: string) {
     const [nome, ano] = String(mes).toUpperCase().split("/");
     const i = MESES.indexOf((nome || "").slice(0, 3));
     const a = parseInt(ano, 10);
@@ -156,23 +158,23 @@ const Antiquebra = (() => {
   }
 
   /** Meses da base, do mais novo para o mais antigo. */
-  function meses(b) {
+  function meses(b: Dicionario) {
     return validar(b) ? Object.keys(b.meses).sort((x, y) => chaveMes(y) - chaveMes(x)) : [];
   }
 
   /** Linhas de um mês como objetos. */
-  function linhasDoMes(b, mes) {
+  function linhasDoMes(b: Dicionario, mes: any) {
     const m = validar(b) && b.meses[mes];
     if (!m) return [];
-    return m.linhas.map((l) => {
-      const o = {};
+    return m.linhas.map((l: any[]) => {
+      const o: Dicionario = {};
       ORDEM_LINHA.forEach((k, i) => (o[k] = l[i]));
       return o;
     });
   }
 
   /** "QUEBRA COMERCIAL" -> "Comercial". */
-  function rotuloTipo(t) {
+  function rotuloTipo(t: any) {
     const s = norm(t).replace(/^quebra\s+/, "");
     if (!s) return "(sem tipo)";
     if (s.startsWith("comerc")) return "Comercial";
@@ -181,21 +183,21 @@ const Antiquebra = (() => {
   }
 
   /** filtros: { campo: valor } (valor "" = todos). */
-  function filtrar(lista, filtros = {}) {
-    const ativos = Object.entries(filtros).filter(([, v]) => v !== "" && v != null);
+  function filtrar(lista: any[], filtros: Dicionario = {}) {
+    const ativos = Object.entries<any>(filtros).filter(([, v]) => v !== "" && v != null);
     if (!ativos.length) return lista;
-    return lista.filter((o) => ativos.every(([k, v]) => (k === "tipo" ? rotuloTipo(o.tipo) : o[k]) === v));
+    return lista.filter((o: Dicionario) => ativos.every(([k, v]) => (k === "tipo" ? rotuloTipo(o.tipo) : o[k]) === v));
   }
 
   /** Valores distintos de um campo (para os filtros). */
-  function opcoes(lista, campo) {
-    const s = new Set(lista.map((o) => (campo === "tipo" ? rotuloTipo(o.tipo) : o[campo])).filter(Boolean));
+  function opcoes(lista: any[], campo: string) {
+    const s = new Set(lista.map((o: Dicionario) => (campo === "tipo" ? rotuloTipo(o.tipo) : o[campo])).filter(Boolean));
     return [...s].sort((a, b) => a.localeCompare(b, "pt-BR"));
   }
 
-  const pct = (parte, total) => (total ? (parte * 100) / total : 0);
+  const pct = (parte: number, total: number) => (total ? (parte * 100) / total : 0);
 
-  function total(lista) {
+  function total(lista: any) {
     let vol = 0;
     let cad = 0;
     for (const o of lista) {
@@ -210,12 +212,12 @@ const Antiquebra = (() => {
    * com a quebra por tipo (Comercial/Técnica).
    * ordem: "pct" (% não cadastrado), "falta" (qtd não cadastrada) ou "vol".
    */
-  function porUn(lista, ordem = "pct") {
-    const uns = new Map();
+  function porUn(lista: any, ordem = "pct") {
+    const uns = new Map<any, any>();
     for (const o of lista) {
       const chave = o.un || "(sem U.N)";
       let u = uns.get(chave);
-      if (!u) uns.set(chave, (u = { un: chave, vol: 0, cad: 0, cidades: new Set(), tecs: new Map() }));
+      if (!u) uns.set(chave, (u = { un: chave, vol: 0, cad: 0, cidades: new Set<any>(), tecs: new Map<any, any>() }));
       u.vol += o.vol;
       u.cad += o.cad;
       if (o.cid) u.cidades.add(o.cid);
@@ -245,15 +247,15 @@ const Antiquebra = (() => {
       };
     });
     const cmp = {
-      pct: (a, b) => b.pctNao - a.pctNao || b.falta - a.falta || b.vol - a.vol,
-      falta: (a, b) => b.falta - a.falta || b.pctNao - a.pctNao || b.vol - a.vol,
-      vol: (a, b) => b.vol - a.vol || b.pctNao - a.pctNao,
-    }[ordem] || ((a, b) => b.pctNao - a.pctNao);
+      pct: (a: Dicionario, b: Dicionario) => b.pctNao - a.pctNao || b.falta - a.falta || b.vol - a.vol,
+      falta: (a: Dicionario, b: Dicionario) => b.falta - a.falta || b.pctNao - a.pctNao || b.vol - a.vol,
+      vol: (a: Dicionario, b: Dicionario) => b.vol - a.vol || b.pctNao - a.pctNao,
+    }[ordem] || ((a: Dicionario, b: Dicionario) => b.pctNao - a.pctNao);
     return lista2.sort((a, b) => cmp(a, b) || a.un.localeCompare(b.un, "pt-BR"));
   }
 
   /** Faixa de cor pelo % NÃO cadastrado. */
-  function faixa(pctNao) {
+  function faixa(pctNao: number) {
     if (pctNao <= 0) return "ok";
     if (pctNao <= 10) return "atencao";
     if (pctNao <= 25) return "alerta";

@@ -3,11 +3,11 @@
 // navegador e restaura a partir desse arquivo. Um backup baixado no Farol abre aqui, e
 // vice-versa. Nada sai do navegador: o arquivo é lido e gravado só no IndexedDB local.
 import { useEffect, useRef, useState } from "react";
-import { ArquivoBruto } from "../core/ArquivoBruto.js";
-import { BacklogService } from "../core/BacklogService.js";
-import { BaseParceiros } from "../core/BaseParceiros.js";
-import { BaseReincidentes } from "../core/BaseReincidentes.js";
-import { ToaStorage } from "../core/ToaStorage.js";
+import { ArquivoBruto } from "../core/ArquivoBruto";
+import { BacklogService } from "../core/BacklogService";
+import { BaseParceiros } from "../core/BaseParceiros";
+import { BaseReincidentes } from "../core/BaseReincidentes";
+import { ToaStorage } from "../core/ToaStorage";
 import { APP_NOME, APP_VERSION, fmtDataHora, fmtNum, showToast } from "../core/utils";
 import { CONFIG } from "./domain";
 

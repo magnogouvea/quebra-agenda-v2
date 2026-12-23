@@ -1,11 +1,13 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/BaseQualificados.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
-import { BaseParceiros } from "./BaseParceiros.js";
-import { NomesTec } from "./NomesTec.js";
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/BaseQualificados.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
+import { BaseParceiros } from "./BaseParceiros";
+import { NomesTec } from "./NomesTec";
 import { ToaLeitor } from "./ToaLeitor";
-import { ToaStorage } from "./ToaStorage.js";
+import { ToaStorage } from "./ToaStorage";
 /**
  * BaseQualificados — contratos QUALIFICADOS (RETORNO - QUALIFICAÇÕES D-1).
  *
@@ -28,6 +30,7 @@ import { ToaStorage } from "./ToaStorage.js";
  *   { formato: "quebra-agenda-contatosqualif", versao, atualizadoEm, contatos: { "<contrato>": "(71) 99999-9999" } }
  */
 class BaseQualificados {
+  static _fones: any;
   static get FORMATO() {
     return "quebra-agenda-qualificados";
   }
@@ -36,11 +39,11 @@ class BaseQualificados {
   }
 
   /** Só este STATUS conta como qualificado. */
-  static confirmado(status) {
+  static confirmado(status: any) {
     return this._norm(status) === "CONFIRMADO";
   }
 
-  static _norm(v) {
+  static _norm(v: any) {
     return String(v ?? "")
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
@@ -49,14 +52,14 @@ class BaseQualificados {
   }
 
   /** Reaproveita a chave de contrato da base de parceiros (mesmo PROCV). */
-  static chaveContrato(v) {
+  static chaveContrato(v: string) {
     return typeof BaseParceiros !== "undefined" ? BaseParceiros.chaveContrato(v) : String(v ?? "").trim();
   }
 
   /** O cabeçalho é o da planilha de qualificações (D-1)? */
-  static ehCabecalho(linha) {
-    const cab = (linha || []).map((c) => ToaLeitor.normalizarCabecalho(c));
-    const tem = (h) => cab.includes(ToaLeitor.normalizarCabecalho(h));
+  static ehCabecalho(linha: any) {
+    const cab = (linha || []).map((c: any) => ToaLeitor.normalizarCabecalho(c));
+    const tem = (h: any) => cab.includes(ToaLeitor.normalizarCabecalho(h));
     return tem("DATA CONTATO") && tem("DATA AGENDAMENTO") && tem("CONTRATO") && tem("STATUS");
   }
 
@@ -73,20 +76,20 @@ class BaseQualificados {
       ["cidade", "CIDADE"],
       ["parceiro", "PARCEIRO"],
     ];
-    let idx = null; // { contrato, status, contato, obs, canal, periodo, cidade, parceiro }
+    let idx: any = null; // { contrato, status, contato, obs, canal, periodo, cidade, parceiro }
     let antes = 0;
     let total = 0;
     let confirmados = 0;
-    const contratos = Object.create(null);
-    const fones = Object.create(null); // contrato -> telefone (só confirmados; base só-Adm)
+    const contratos: Dicionario = Object.create(null);
+    const fones: Dicionario = Object.create(null); // contrato -> telefone (só confirmados; base só-Adm)
 
     return {
-      linha(bruta) {
+      linha(bruta: any[]) {
         bruta = bruta || [];
         if (!idx) {
           if (antes++ >= 10) return;
-          const cab = bruta.map((c) => ToaLeitor.normalizarCabecalho(c));
-          const ache = (h) => cab.indexOf(ToaLeitor.normalizarCabecalho(h));
+          const cab = bruta.map((c: any) => ToaLeitor.normalizarCabecalho(c));
+          const ache = (h: any) => cab.indexOf(ToaLeitor.normalizarCabecalho(h));
           const iCtr = ache("CONTRATO");
           const iSt = ache("STATUS");
           if (iCtr < 0 || iSt < 0) return;
@@ -99,7 +102,7 @@ class BaseQualificados {
         total++;
         if (!self.confirmado(bruta[idx.status])) return; // só CONFIRMADO vira qualificado
         confirmados++;
-        const val = (k) => (idx[k] >= 0 ? ToaLeitor.texto(bruta[idx[k]], 300) : "");
+        const val = (k: string) => (idx[k] >= 0 ? ToaLeitor.texto(bruta[idx[k]], 300) : "");
         contratos[contrato] = [val("obs"), val("canal"), val("periodo"), val("cidade"), val("parceiro")];
         const fone = idx.contato >= 0 ? self.formatarFone(bruta[idx.contato]) : "";
         if (fone) fones[contrato] = fone;
@@ -112,7 +115,7 @@ class BaseQualificados {
     };
   }
 
-  static montar(contratos, extras = {}) {
+  static montar(contratos: any, extras: Dicionario = {}) {
     return {
       formato: this.FORMATO,
       versao: this.VERSAO,
@@ -124,12 +127,12 @@ class BaseQualificados {
   }
 
   /** Confere uma base lida do navegador. Devolve a base limpa ou null. */
-  static validar(b) {
+  static validar(b: Dicionario) {
     if (!b || typeof b !== "object" || b.formato !== this.FORMATO) return null;
     if (!b.contratos || typeof b.contratos !== "object" || Array.isArray(b.contratos)) return null;
-    const contratos = Object.create(null);
+    const contratos: Dicionario = Object.create(null);
     let n = 0;
-    for (const [c, v] of Object.entries(b.contratos)) {
+    for (const [c, v] of Object.entries<any>(b.contratos)) {
       if (++n > 200000) break;
       if (!Array.isArray(v) || c === "__proto__" || c === "constructor" || c === "prototype") continue;
       contratos[this.chaveContrato(c)] = [
@@ -149,12 +152,12 @@ class BaseQualificados {
     });
   }
 
-  static tamanho(b) {
+  static tamanho(b: Dicionario) {
     return b ? Object.keys(b.contratos).length : 0;
   }
 
   /** Assinatura para detectar mudança (sincronização com a nuvem). */
-  static assinatura(b) {
+  static assinatura(b: Dicionario) {
     if (!b) return "";
     const ks = Object.keys(b.contratos);
     let soma = 0;
@@ -163,7 +166,7 @@ class BaseQualificados {
   }
 
   /** Dados de um contrato: { obs, canal, periodo, cidade, parceiro, achou }. */
-  static dados(base, contrato) {
+  static dados(base: Dicionario, contrato: any) {
     const v = base && contrato ? base.contratos[this.chaveContrato(contrato)] : null;
     if (!v) return { obs: "", canal: "", periodo: "", cidade: "", parceiro: "", achou: false };
     return { obs: v[0] || "", canal: v[1] || "", periodo: v[2] || "", cidade: v[3] || "", parceiro: v[4] || "", achou: true };
@@ -176,27 +179,27 @@ class BaseQualificados {
   }
 
   /** "71999998888" -> "(71) 99999-8888". Vários números na célula viram "a / b". */
-  static formatarFone(v) {
+  static formatarFone(v: any) {
     const txt = ToaLeitor.texto(v, 120);
     if (!txt) return "";
     const nums = (txt.match(/\d[\d\s().-]{6,}\d/g) || [])
       .map((n) => n.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, ""))
       .filter((n) => n.length >= 8 && n.length <= 13);
     if (!nums.length) return txt.slice(0, 60);
-    const fmt = (n) =>
+    const fmt = (n: any) =>
       n.length === 11 ? `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}` : n.length === 10 ? `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}` : n;
     return [...new Set(nums.map(fmt))].slice(0, 3).join(" / ");
   }
 
-  static montarContatos(fones, atualizadoEm) {
+  static montarContatos(fones: any, atualizadoEm: any) {
     return { formato: this.FORMATO_CONTATOS, versao: 1, atualizadoEm: atualizadoEm || Date.now(), contatos: fones || {} };
   }
 
-  static validarContatos(b) {
-    const contatos = Object.create(null);
+  static validarContatos(b: Dicionario) {
+    const contatos: Dicionario = Object.create(null);
     if (!b || typeof b !== "object" || b.formato !== this.FORMATO_CONTATOS || !b.contatos || typeof b.contatos !== "object") return contatos;
     let n = 0;
-    for (const [c, v] of Object.entries(b.contatos)) {
+    for (const [c, v] of Object.entries<any>(b.contatos)) {
       if (++n > 200000) break;
       if (c === "__proto__" || c === "constructor" || c === "prototype") continue;
       const f = String(v ?? "").slice(0, 60);
@@ -206,7 +209,7 @@ class BaseQualificados {
   }
 
   /** Guarda na memória os telefones (vazio para quem não é Adm). */
-  static definirContatos(contatos) {
+  static definirContatos(contatos: Dicionario | null) {
     this._fones = contatos || Object.create(null);
   }
 
@@ -215,20 +218,20 @@ class BaseQualificados {
     if (typeof NomesTec !== "undefined" && !NomesTec.ehAdm()) return this.definirContatos(null);
     try {
       this.definirContatos(this.validarContatos(await ToaStorage.ler("contatosqualif")));
-    } catch (e) {
+    } catch (e: any) {
       this.definirContatos(null);
     }
   }
 
   /** Telefone do contrato, só no modo Adm (e se o Adm não escolheu ocultar). */
-  static fone(contrato) {
+  static fone(contrato: any) {
     if (!contrato || !this._fones) return "";
     if (typeof NomesTec === "undefined" || !NomesTec.mostraNome()) return "";
     return this._fones[this.chaveContrato(contrato)] || "";
   }
 
   /** Marca a.qualificado nas atividades cujo contrato está na base (confirmados). */
-  static marcar(atividades, base) {
+  static marcar(atividades: any, base: any) {
     for (const a of atividades) {
       delete a.qualificado;
       if (!base) continue;

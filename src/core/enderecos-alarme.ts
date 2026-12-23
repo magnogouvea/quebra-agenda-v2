@@ -1,7 +1,9 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/enderecos-alarme.js).
-// Não edite à mão: mude no Farol e rode o script de novo.
-/* eslint-disable */
-// @ts-nocheck
+// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/enderecos-alarme.js).
+// Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
+// arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
+// mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
+// dele (npm run test:farol) conferem.
+import type { Dicionario } from "./tipos";
 /**
  * ENDEREÇOS DE ALARME — shoppings, empresariais e prédios que precisam de atenção.
  *
@@ -16,8 +18,8 @@
  */
 // v2 (repositório público): a lista de endereços de alarme e as regras de acesso
 // são dados internos e ficam SÓ no Farol. Aqui elas vêm vazias.
-const ENDERECOS_ALARME = [];
+const ENDERECOS_ALARME: [string, string][] = [];
 
-const REGRAS_ALARME = {};
+const REGRAS_ALARME: Dicionario = {};
 
 export { ENDERECOS_ALARME, REGRAS_ALARME };
