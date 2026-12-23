@@ -1,4 +1,4 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.78 (js/services/Nuvem.js).
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/Nuvem.js).
 // Não edite à mão: mude no Farol e rode o script de novo.
 /* eslint-disable */
 // @ts-nocheck
@@ -13,6 +13,10 @@
  *
  * "mesclar(atual, novos)" é a função de juntar de cada base (Backlog, Dashboard, etc.).
  * Sem "mesclar", grava "novos" por cima.
+ *
+ * Volume (a API fica em outro continente e as bases somam ~30 MB): quando o navegador sabe
+ * compactar (CompressionStream), os dados vão e voltam em gzip (~6x menor). Antes de gravar,
+ * só rebaixa a base se ela mudou desde a última leitura (ETag); senão usa a que já tem.
  */
 const Nuvem = (() => {
 
@@ -21,6 +25,14 @@ const Nuvem = (() => {
   let base = ""; // "" = mesma origem (/api). Dá para apontar para outro host nos testes.
 
   const url = (tipo) => `${base}/api/dados/${encodeURIComponent(tipo)}`;
+  const sabeGzip = () => typeof CompressionStream === "function" && typeof DecompressionStream === "function";
+
+  async function descompactar(resp) {
+    return new Response(resp.body.pipeThrough(new DecompressionStream("gzip"))).text();
+  }
+  async function compactar(texto) {
+    return new Response(new Blob([texto]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  }
 
   // condicional=true: manda If-Match do ETag que já temos; se nada mudou o servidor
   // responde 304 e reusamos o valor em memória, sem rebaixar/re-parsear o arquivo.
@@ -28,17 +40,19 @@ const Nuvem = (() => {
     // manda também o hash de edição/ADM: alguns tipos (ex.: nome do técnico) só
     // são devolvidos para quem é Adm, e o servidor confere por este cabeçalho.
     const headers = { Accept: "application/json", ...credenciais() };
-    if (condicional && etags[tipo]) headers["If-None-Match"] = etags[tipo];
+    if (sabeGzip()) headers["x-aceita"] = "gzip";
+    if (condicional && etags[tipo] && tipo in cache) headers["If-None-Match"] = etags[tipo];
     const r = await fetch(url(tipo), { headers, credentials: "include" });
     if (r.status === 304) return tipo in cache ? cache[tipo] : null;
     if (r.status === 403) throw new ErroNuvem("sem permissão para ver os dados", 403);
     if (!r.ok) throw new ErroNuvem(`falha ao ler ${tipo} (${r.status})`, r.status);
     const etag = r.headers.get("ETag");
+    const txt = /gzip/i.test(r.headers.get("x-compactado") || "") ? await descompactar(r) : await r.text();
+    const val = txt ? JSON.parse(txt) : null;
+    // ETag e valor andam juntos: um 304 depois devolve exatamente este valor
+    cache[tipo] = val;
     if (etag) etags[tipo] = etag;
     else delete etags[tipo];
-    const txt = await r.text();
-    const val = txt ? JSON.parse(txt) : null;
-    cache[tipo] = val;
     return val;
   }
 
@@ -61,14 +75,18 @@ const Nuvem = (() => {
     for (let i = 0; i < tentativas; i++) {
       // Sem função de mesclar, não precisa (nem pode, p/ tipos só-Adm) ler antes:
       // envia direto e o servidor resolve a juntada quando for o caso.
-      const atual = typeof mesclar === "function" ? await ler(tipo, { condicional: false }) : null;
+      // Só rebaixa se mudou desde a nossa última leitura (304 = usa a que já temos).
+      const atual = typeof mesclar === "function" ? await ler(tipo) : null;
       const junto = typeof mesclar === "function" ? mesclar(atual, novos) : novos;
-      const r = await fetch(url(tipo), {
-        method: "PUT",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", "If-Match": etags[tipo] || "*", ...credenciais() },
-        body: JSON.stringify(junto == null ? null : junto),
-      });
+      const texto = JSON.stringify(junto == null ? null : junto);
+      const headers = { "If-Match": etags[tipo] || "*", ...credenciais() };
+      let body = texto;
+      if (sabeGzip()) {
+        body = await compactar(texto);
+        headers["Content-Type"] = "application/octet-stream";
+        headers["x-compactado"] = "gzip";
+      } else headers["Content-Type"] = "application/json";
+      const r = await fetch(url(tipo), { method: "PUT", credentials: "include", headers, body });
       if (r.ok) {
         const b = await r.json().catch(() => ({}));
         if (b && b.etag) etags[tipo] = b.etag;
@@ -77,6 +95,7 @@ const Nuvem = (() => {
       }
       if (r.status === 412) continue; // conflito: alguém gravou antes — relê e tenta de novo
       if (r.status === 403) throw new ErroNuvem("sem permissão para gravar", 403);
+      if (r.status === 413) throw new ErroNuvem(`${tipo} ficou grande demais para a nuvem`, 413);
       throw new ErroNuvem(`falha ao gravar ${tipo} (${r.status})`, r.status);
     }
     throw new ErroNuvem(`conflito persistente ao gravar ${tipo}`, 409);

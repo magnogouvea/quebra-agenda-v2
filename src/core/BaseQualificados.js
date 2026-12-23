@@ -1,4 +1,4 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.78 (js/services/BaseQualificados.js).
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/BaseQualificados.js).
 // Não edite à mão: mude no Farol e rode o script de novo.
 /* eslint-disable */
 // @ts-nocheck

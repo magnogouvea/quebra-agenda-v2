@@ -1,4 +1,4 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.78 (js/config.js).
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/config.js).
 // Não edite à mão: mude no Farol e rode o script de novo.
 /* eslint-disable */
 // @ts-nocheck
@@ -247,6 +247,11 @@ const CONFIG = {
   // ---------- VISITAS ----------
   // Status que aparecem marcados no quadro "Visitas por cidade / U.N / contrato"
   statusVisitasPadrao: ["pendente", "iniciado", "em rota"],
+
+  // ---------- REVISITAS e CONTRATO ----------
+  // Só o que for diferente do padrão (veja Visitas.conf em js/services/Visitas.js):
+  // dias guardados, prazos, mínimo de visitas por técnico e tipos de atividade ignorados.
+  revisitas: {},
 
   // ---------- TÉCNICOS ----------
   // Para entrar no "Top 10 melhores técnicos" é preciso ter pelo menos isto de concluídas

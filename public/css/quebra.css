@@ -1,4 +1,4 @@
-/* GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.78 (css/quebra.css). Não edite à mão. */
+/* GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (css/quebra.css). Não edite à mão. */
 /* =========================================================
    quebra.css — página Painel (index.html)
    As cores e medidas (var(--...)) ficam no tema.css.
@@ -1801,27 +1801,6 @@ body.somente-leitura.arrastando::after {
 .topo-painel [data-kpi="total"] .kpi-label {
   padding-right: 0;
 }
-/* Equipes do Backlog: todas têm o mesmo ícone e os nomes são compridos:
-   ficam só com o quadradinho de cor, para o nome caber */
-#bk-kpis-equipes .kpi-icone {
-  display: none;
-}
-#bk-kpis-equipes .kpi-label {
-  padding-right: 0;
-}
-#bk-kpis-equipes .kpi-label::before {
-  display: block;
-}
-#bk-kpis-equipes .kpi {
-  padding-left: 0.65rem;
-  padding-right: 0.5rem;
-}
-.bk-cartoes #bk-kpis-equipes .kpi-label {
-  gap: 0.3rem;
-  font-size: 0.7rem;
-  letter-spacing: 0;
-}
-
 /* ===== v6.11 · Alarme de IP FIXO (coluna Produto do TOA) ===== */
 .pill-ipfixo {
   color: #fff;
@@ -2604,7 +2583,14 @@ body.tv-aberto {
   border-radius: 999px;
 }
 
-/* ---------- "Ver números de outro dia" (cartões do Painel, v6.78) ---------- */
+/* ---------- "Ver números de outro dia" (cartões do Painel, v6.78) ----------
+   O seletor fica no cabeçalho, ao lado de "Atividades de ..."; a faixa, junto dos cartões. */
+.subtitulo-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
 .kpis-dia {
   display: flex;
   flex-wrap: wrap;
@@ -2612,16 +2598,17 @@ body.tv-aberto {
   gap: 0.35rem 0.5rem;
 }
 .kpis-dia-rotulo {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
 }
 .kpis-dia .form-select {
   width: auto;
-  min-width: 11rem;
+  min-width: 10.5rem;
+  padding-top: 0.15rem;
+  padding-bottom: 0.15rem;
 }
 .kpis-dia-aviso {
-  flex-basis: 100%;
   padding: 0.45rem 0.7rem;
   font-size: 0.82rem;
   line-height: 1.35;

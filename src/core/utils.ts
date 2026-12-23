@@ -55,7 +55,7 @@ export function showToast(mensagem: string, tipo: TipoToast | string = "info", t
   el.className = `toast ${cores[tipo as TipoToast] || cores.info}`;
   el.setAttribute("role", "status");
   el.setAttribute("aria-live", "polite");
-  el.dataset.bsDelay = "4000";
+  el.dataset.bsDelay = tipo === "danger" ? "20000" : "4000"; // erro fica mais tempo para dar tempo de ler
   el.innerHTML = `
     <div class="d-flex">
       <div class="toast-body">${titulo ? `<strong>${escapeHtml(titulo)}</strong><br>` : ""}${escapeHtml(mensagem)}</div>

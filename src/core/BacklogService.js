@@ -1,4 +1,4 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.78 (js/services/BacklogService.js).
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/BacklogService.js).
 // Não edite à mão: mude no Farol e rode o script de novo.
 /* eslint-disable */
 // @ts-nocheck
@@ -156,7 +156,6 @@ class BacklogService {
     if (indiceReinc && typeof BaseReincidentes !== "undefined") BaseReincidentes.marcar(candidatas, indiceReinc, cfg);
     let novos = 0;
     let atualizados = 0;
-    const criadosAgora = new Set();
     const doToa = (a) => ({
       janela: a.janela || "",
       ini: a.ini || "",
@@ -195,7 +194,6 @@ class BacklogService {
         continue;
       }
       novos++;
-      criadosAgora.add(k);
       out.itens[k] = {
         k,
         dia: Historico.diaIso(a.data),
@@ -262,7 +260,9 @@ class BacklogService {
 
     // CONECTADAS: toda linha aberta cujo CONTRATO ou ENDEREÇO (com complemento) aparece
     // CONECTADO (concluída sem quebra) neste arquivo é concluída sozinha — mesmo que seja
-    // outra O.S / outro serviço. Limpa o backlog de quem já foi tratado/ativado.
+    // outra O.S / outro serviço / outro código de baixa / outro dia. Limpa o backlog de quem
+    // já foi tratado/ativado. Vale também para as quebras que entraram AGORA, neste mesmo
+    // arquivo (ex.: uma O.S quebrou e outra do mesmo contrato conectou no mesmo dia).
     let conectados = 0;
     const ctrInfo = new Map(); // contrato -> conectada mais recente
     const endInfo = new Map(); // chaveEnd -> conectada mais recente
@@ -283,7 +283,7 @@ class BacklogService {
     };
     for (const k of Object.keys(out.itens)) {
       const it = out.itens[k];
-      if (this.fechado(it.status) || it.conectadaAuto || it.revertidaAuto || criadosAgora.has(k)) continue;
+      if (this.fechado(it.status) || it.conectadaAuto || it.revertidaAuto) continue;
       let por = "";
       let a = null;
       if (it.ctr && ctrInfo.has(it.ctr)) {
@@ -346,8 +346,10 @@ class BacklogService {
     if ("equipes" in mudancas) item.equipes = mudancas.equipes === null ? null : [...new Set(mudancas.equipes.map((e) => this._idEquipe(e)).filter(Boolean))];
     if ("status" in mudancas && this.STATUS.some((s) => s.id === mudancas.status)) {
       item.status = mudancas.status;
-      // concluidoEm = quando foi FECHADA (concluída ou improcedente)
-      item.concluidoEm = this.fechado(mudancas.status) ? (this.fechado(atual.status) && atual.concluidoEm) || agora : 0;
+      // concluidoEm = quando foi FECHADA (concluída ou improcedente).
+      // mudancas.concluidoEm: a data a manter (o "Desfazer" devolve a quebra à data em que foi fechada)
+      const manter = Number(mudancas.concluidoEm) > 0 ? Number(mudancas.concluidoEm) : 0;
+      item.concluidoEm = this.fechado(mudancas.status) ? manter || (this.fechado(atual.status) && atual.concluidoEm) || agora : 0;
     }
     if ("obs" in mudancas) item.obs = String(mudancas.obs || "").slice(0, 1000);
     item.editadoEm = Math.max(agora, (atual.editadoEm || 0) + 1);

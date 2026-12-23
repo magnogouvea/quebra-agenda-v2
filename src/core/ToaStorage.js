@@ -1,4 +1,4 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.78 (js/services/ToaStorage.js).
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/ToaStorage.js).
 // Não edite à mão: mude no Farol e rode o script de novo.
 /* eslint-disable */
 // @ts-nocheck
@@ -11,6 +11,7 @@ import { Capacidade } from "./Capacidade.js";
 import { Dashboard } from "./Dashboard.js";
 import { Historico } from "./Historico";
 import { Nuvem } from "./Nuvem.js";
+import { showToast } from "./utils";
 /**
  * ToaStorage — onde o painel guarda os dados.
  *
@@ -26,7 +27,7 @@ import { Nuvem } from "./Nuvem.js";
 class ToaStorage {
   // bases que vão para a nuvem quando a API está disponível
   static get TIPOS_NUVEM() {
-    return new Set(["backlog", "dashboard", "historico", "reincidentes", "parceiros", "retrato", "qualificados", "contatosqualif", "nomestec", "antiquebra", "agendad1", "capacidade"]);
+    return new Set(["backlog", "dashboard", "historico", "reincidentes", "parceiros", "retrato", "qualificados", "contatosqualif", "nomestec", "antiquebra", "agendad1", "capacidade", "visitas"]);
   }
 
   /** Decide (uma vez) se estamos na nuvem: há API /api respondendo? */
@@ -36,7 +37,9 @@ class ToaStorage {
       this.nuvem = false;
       if (typeof Nuvem === "undefined" || (typeof location !== "undefined" && location.protocol === "file:")) return false;
       try {
-        const r = await fetch("/api/dados/retrato", { method: "GET", credentials: "include" });
+        // Pergunta por um tipo que não existe: a API responde 400 na hora, sem abrir o
+        // Storage (antes pedia o "retrato" e baixava o arquivo do TOA inteiro, ~7 MB, à toa).
+        const r = await fetch("/api/dados/_existe", { method: "GET", credentials: "include" });
         this.nuvem = r.status !== 404; // 404 = app estático puro (sem API)
       } catch (e) {
         this.nuvem = false;
@@ -68,6 +71,8 @@ class ToaStorage {
         return (s, l) => AgendaD1.mesclar(s, l); // vale a agenda importada por último
       case "capacidade":
         return (s, l) => Capacidade.mesclar(s, l); // escala e atividades: vale a importação mais nova de cada
+      case "visitas":
+        return (s, l) => Visitas.podar(Visitas.mesclar(Visitas.validar(s), l)); // cada dia fica com o arquivo mais novo
       case "antiquebra":
         return (s, l) => Antiquebra.mesclar(s, l); // cada mês fica com a importação mais nova
       // "contatosqualif" (telefone, só-Adm) também não: cada upload substitui o anterior.
@@ -82,6 +87,47 @@ class ToaStorage {
     if (!b) return a;
     const t = (x) => (x && x.arquivo && x.arquivo.modificadoEm) || 0;
     return t(b) >= t(a) ? b : a;
+  }
+
+  /** Nome que aparece para as pessoas (aviso de falha ao gravar). */
+  static nomeDaBase(chave) {
+    const nomes = {
+      retrato: "o arquivo do TOA",
+      backlog: "o Backlog",
+      dashboard: "o Dashboard",
+      historico: "o histórico do dia",
+      reincidentes: "a base de reincidentes",
+      parceiros: "a base de parceiros",
+      qualificados: "os qualificados",
+      contatosqualif: "os telefones dos qualificados",
+      nomestec: "os nomes dos técnicos",
+      antiquebra: "o Anti-quebra",
+      agendad1: "a agenda D-1",
+      capacidade: "a capacidade",
+      visitas: "as visitas por contrato",
+    };
+    return nomes[chave] || chave;
+  }
+
+  /**
+   * A gravação na nuvem falhou: avisa NA TELA (antes ficava só no console e quem
+   * importou achava que todos já estavam vendo). Junta as falhas que vêm em sequência
+   * num aviso só.
+   */
+  static avisarFalhaGravar(chave, erro) {
+    if (typeof showToast !== "function") return;
+    this._falhas = this._falhas || new Map();
+    this._falhas.set(chave, (erro && erro.message) || "erro desconhecido");
+    clearTimeout(this._timerFalhas);
+    this._timerFalhas = setTimeout(() => {
+      const itens = [...this._falhas].map(([k, m]) => `${this.nomeDaBase(k)} (${m})`);
+      this._falhas.clear();
+      showToast(
+        `Não consegui guardar na nuvem: ${itens.join("; ")}. Quem está com o Farol aberto NÃO vai ver essa atualização. Confira a internet e importe o arquivo de novo.`,
+        "danger",
+        "Nuvem",
+      );
+    }, 800);
   }
 
   // ---------- leitura/gravação (roteia nuvem x local) ----------
@@ -112,6 +158,7 @@ class ToaStorage {
           return true;
         } catch (e) {
           console.warn(`Falha ao gravar ${chave} na nuvem:`, e.message);
+          this.avisarFalhaGravar(chave, e);
           return false;
         }
       }

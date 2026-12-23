@@ -6,8 +6,8 @@
   },
   "utils": {
     "farol": "js/utils.js",
-    "sha256": "c380d5f8b1e0376efefb316a6ab74e9b394f9dacf84a5ae1265a0ef67481148b",
-    "versao": "6.77",
+    "sha256": "185e54c004cdce1edf64c5216b45d3bb4d4f6515c4c4bf42f1da17074bb9d626",
+    "versao": "6.87",
     "ignorar": [
       "^const APP_VERSION = .*$"
     ]

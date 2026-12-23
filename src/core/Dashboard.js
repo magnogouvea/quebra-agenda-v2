@@ -1,4 +1,4 @@
-// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.78 (js/services/Dashboard.js).
+// GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (js/services/Dashboard.js).
 // Não edite à mão: mude no Farol e rode o script de novo.
 /* eslint-disable */
 // @ts-nocheck
@@ -524,6 +524,40 @@ class Dashboard {
       }
     }
     return out;
+  }
+
+  /** Códigos das quebras de um dia (segmento + filtros): { "106 - CLIENTE AUSENTE": 12, ... } */
+  static codigosDasQuebras(r, segId, filtros) {
+    const out = {};
+    for (const l of this.linhasFiltradas(r, segId, filtros))
+      for (const q of Object.values(l[16] || {})) for (const [c, n] of Object.entries(q[3] || {})) out[c] = (out[c] || 0) + n;
+    return out;
+  }
+
+  /**
+   * Quebras por canal ou por parceiro nos dias (a partir da v8, quando passaram a ser guardados):
+   * { linhas: [{ nome, concl, quebras, qb, codigos }], semNome, diasComDado, diasSemDado }
+   * campo: "canal" | "parceiro". Da que tem mais quebras para a que tem menos.
+   */
+  static quemQuebra(h, dias, segId, filtros, campo) {
+    const i = campo === "canal" ? 20 : 19;
+    const com = dias.filter((d) => (h.dias[d].v || 1) >= 8);
+    const soma = new Map();
+    for (const d of com)
+      for (const l of this.linhasFiltradas(h.dias[d], segId, filtros)) {
+        const nome = !l[i] || l[i] === `(sem ${campo})` ? "" : l[i];
+        let s = soma.get(nome);
+        if (!s) soma.set(nome, (s = { nome, concl: 0, quebras: 0, codigos: {} }));
+        s.concl += l[12][0];
+        s.quebras += l[12][1];
+        for (const q of Object.values(l[16] || {})) for (const [c, n] of Object.entries(q[3] || {})) s.codigos[c] = (s.codigos[c] || 0) + n;
+      }
+    const semNome = soma.get("")?.quebras || 0;
+    soma.delete("");
+    const linhas = [...soma.values()]
+      .map((s) => ({ ...s, qb: s.concl ? (s.quebras * 100) / s.concl : null }))
+      .sort((a, b) => b.quebras - a.quebras || (b.qb ?? -1) - (a.qb ?? -1) || a.nome.localeCompare(b.nome, "pt-BR"));
+    return { linhas, semNome, diasComDado: com.length, diasSemDado: dias.length - com.length };
   }
 
   /** Por cidade num dia (segmento + filtros): { temDado, cidades: { cidade: { total, prod, improd, concl, quebras } } } */

@@ -1,4 +1,4 @@
-/* GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.78 (css/backlog.css). Não edite à mão. */
+/* GERADO por scripts/sincronizar-nucleo.mjs a partir do Farol v6.87 (css/backlog.css). Não edite à mão. */
 /* =========================================================
    Páginas no topo (Painel / Backlog) e página BACKLOG
    (arquivo separado: não mexe no quebra.css)
@@ -6,47 +6,104 @@
 
 /* Links das páginas no topo: ficam no base.css (valem para todas as páginas). */
 
-/* ---------- Cartões ----------
-   Dois quadros de leitura (status | equipes), divididos por filetes,
-   como a leitura do dia no Painel. */
-.bk-cartoes {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+/* ---------- Régua do tempo em aberto ----------
+   Um trecho por faixa; a largura cresce com a quantidade de quebras. */
+.bk-regua {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.bk-trecho {
+  display: flex;
+  flex: 1 1 9.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--text-primary);
+  text-align: left;
+  background: var(--bg-card);
+  border: 0;
+  border-top: 14px solid var(--cor);
+}
+.bk-trecho strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.bk-trecho:hover {
+  background: var(--bg-secondary);
+}
+.bk-trecho.ativo {
+  color: var(--bg-card);
+  background: var(--primary);
+}
+.bk-trecho.faixa-critico,
+.bk-dias.faixa-critico {
+  --cor: var(--faixa-critico);
+}
+.bk-trecho.faixa-alerta {
+  --cor: var(--faixa-alerta);
+}
+.bk-dias.faixa-alerta {
+  --cor: color-mix(in srgb, var(--faixa-alerta) 78%, var(--text-primary));
+}
+.bk-trecho.faixa-atencao,
+.bk-dias.faixa-atencao {
+  --cor: var(--faixa-atencao);
+}
+.bk-trecho.faixa-ok,
+.bk-dias.faixa-ok {
+  --cor: var(--faixa-ok);
+}
+
+/* ---------- Equipes e busca ---------- */
+.bk-barra {
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
 }
-.bk-cartoes .kpis-grade {
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  gap: 0;
-  overflow: hidden;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+.bk-equipes {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 1px;
+  padding: 1px;
+  background: var(--border-color);
+  border-radius: var(--radius);
 }
-.bk-cartoes .kpis-grade > .kpi {
-  margin: -1px 0 0 -1px;
-  border: 0;
-  border-top: 1px solid var(--border-color);
-  border-left: 1px solid var(--border-color);
-  border-radius: 0;
-}
-@media (max-width: 1199px) {
-  .bk-cartoes {
-    grid-template-columns: 1fr;
-  }
-}
-.bk-cartoes .kpi.bk-kpi-ativo {
-  background: var(--bg-secondary);
-  box-shadow: inset 0 -3px 0 var(--cor);
-}
-.bk-kpi-ativo .kpi-label {
+.bk-equipe {
+  flex: 1 0 auto;
+  min-height: 2.5rem;
+  padding: 0 0.85rem;
+  font: inherit;
+  font-size: 0.875rem;
   color: var(--text-primary);
-  font-weight: 600;
+  background: var(--bg-card);
+  border: 0;
+}
+.bk-equipe::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.4rem;
+  background: var(--cor);
+}
+.bk-equipe:hover {
+  background: var(--bg-secondary);
+}
+.bk-equipe.ativo {
+  color: var(--bg-card);
+  background: var(--primary);
 }
 
 /* ---------- Filtros ---------- */
 .bk-filtros {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
+  justify-content: flex-start;
   align-items: center;
   gap: 0.6rem 1.4rem;
 }
@@ -62,31 +119,146 @@
   white-space: nowrap;
 }
 .bk-busca {
-  flex: 1 1 22rem;
-  justify-content: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 .bk-busca input {
-  max-width: 26rem;
+  flex: 1 1 16rem;
+  width: auto;
+  min-width: 0;
 }
-.bk-filtros {
-  padding-top: 0.75rem;
+.bk-filtros[hidden] {
+  display: none;
+}
+.bk-filtros.painel {
+  flex-direction: row;
+  padding: 0.9rem 1rem;
+}
+.bk-aging-adm {
+  flex-wrap: wrap;
+}
+.bk-aging-adm[hidden] {
+  display: none;
 }
 
-/* ---------- Tabela ---------- */
-.tabela-backlog td {
-  vertical-align: middle;
+/* ---------- Fila e quebra selecionada ---------- */
+.bk-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 1fr);
+  gap: 1rem;
+  align-items: start;
 }
-.tabela-backlog .bk-end {
-  min-width: 10rem;
-  max-width: 16rem;
-  white-space: normal;
-  font-size: 0.82rem;
+.bk-fila-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.5rem;
 }
-.tabela-backlog .bk-col-obs {
-  min-width: 14rem;
+.bk-fila-topo h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
 }
-.bk-concluida td {
+.bk-lista,
+.bk-detalhe {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+.bk-lista {
+  overflow: hidden;
+}
+.bk-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+.bk-item:last-child {
+  border-bottom: 0;
+}
+.bk-item:hover {
+  background: var(--bg-secondary);
+}
+.bk-item.selecionado {
+  background: color-mix(in srgb, var(--fibra-azul) 11%, var(--bg-card));
+}
+.bk-item.bk-concluida .bk-dias,
+.bk-item.bk-concluida .bk-abrir {
+  opacity: 0.65;
+}
+.bk-item-meio {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.bk-abrir {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0.1rem 0;
+  font: inherit;
+  line-height: 1.4;
+  color: var(--text-primary);
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: transparent;
+  border: 0;
+}
+.bk-abrir strong {
+  font-weight: 600;
+}
+.bk-abrir span {
+  font-size: 0.875rem;
   color: var(--text-secondary);
+}
+.bk-abrir small {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.bk-abrir .bk-st {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--cor) 72%, var(--text-primary));
+}
+[data-bs-theme="dark"] .bk-abrir .bk-st {
+  color: color-mix(in srgb, var(--cor) 45%, var(--text-primary));
+}
+.bk-trecho:focus-visible,
+.bk-equipe:focus-visible,
+.bk-abrir:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+.bk-acoes {
+  display: flex;
+  gap: 0.4rem;
+}
+.bk-acoes .btn {
+  min-height: 2.5rem;
+  font-size: 0.875rem;
+}
+.bk-acoes .btn:first-child {
+  min-width: 5.6rem;
+  font-weight: 600;
+}
+.bk-btn-leve {
+  --bs-btn-color: var(--text-secondary);
+  --bs-btn-hover-color: var(--text-primary);
+  --bs-btn-hover-bg: var(--border-color);
+  --bs-btn-active-bg: var(--border-color);
+}
+.bk-selos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.4rem;
+}
+.bk-vazio {
+  padding: 2.5rem 1rem;
+  text-align: center;
 }
 .bk-reinc {
   display: inline-block;
@@ -95,35 +267,182 @@
   font-size: 0.72rem;
   font-stretch: 100%;
 }
+.bk-tag-pedido {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--fibra-violeta);
+}
 
-/* "Há X dias" */
+/* "16 dias" */
 .bk-dias {
-  display: inline-block;
-  min-width: 2.4rem;
-  padding: 0.1rem 0.4rem;
-  font-size: 0.95rem;
-  font-stretch: var(--largura-condensada);
-  font-weight: 700;
-  text-align: center;
-  border-radius: var(--radius-sm);
+  flex: 0 0 4.6rem;
+  font-size: 0.875rem;
+  color: var(--cor);
+  white-space: nowrap;
+}
+.bk-dias strong {
+  font-size: 1.4rem;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
-.bk-dias.dias-ok {
-  color: var(--text-primary);
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--border-color);
-}
-.bk-dias.dias-atencao {
-  color: #fff;
-  background: var(--faixa-alerta);
-}
-.bk-dias.dias-critico {
-  color: #fff;
-  background: var(--faixa-critico);
-}
 .bk-dias.dias-fim {
+  --cor: var(--text-secondary);
+}
+
+/* Quebra selecionada: acompanha a rolagem ao lado da fila */
+.bk-detalhe {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  max-height: calc(100vh - 2rem);
+  padding: 1.1rem 1.25rem;
+  overflow: auto;
+}
+.bk-detalhe[hidden] {
+  display: none;
+}
+.bk-detalhe:focus {
+  outline: none;
+}
+.bk-det-titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.bk-detalhe h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.bk-detalhe .bk-status-grupo,
+.bk-detalhe .pilulas-equipe {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.bk-detalhe .bk-status-grupo {
+  overflow: visible;
+  border: 0;
+}
+.bk-detalhe .bk-status-op,
+.bk-detalhe .pilula-equipe {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+.bk-detalhe .bk-status-op {
+  justify-content: center;
+}
+.bk-detalhe .bk-status-op:has(input:checked) {
   color: #fff;
-  background: var(--editor);
+  background: var(--cor);
+  border-color: var(--cor);
+}
+.bk-detalhe .pilula-equipe.so-leitura:not(:has(input:checked)) {
+  display: none;
+}
+.bk-detalhe .bk-pedir,
+.bk-detalhe .bk-pedido,
+.bk-detalhe .bk-pedido-botoes .btn {
+  font-size: 0.85rem;
+}
+.bk-detalhe .bk-pedido {
+  max-width: none;
+}
+.bk-detalhe .bk-pedido-selo,
+.bk-detalhe .bk-pedido-motivo {
+  font-size: 0.8rem;
+}
+.bk-detalhe .bk-obs {
+  min-height: 4.5rem;
+  font-size: 0.9rem;
+}
+.bk-dados {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.4rem 0.75rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.bk-dados dt {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.bk-dados dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bk-voltar {
+  display: none;
+}
+
+/* Desfazer a última mudança de status */
+.bk-desfazer {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  z-index: 1090;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  color: var(--bg-card);
+  background: var(--primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-50%);
+}
+.bk-desfazer:empty {
+  display: none;
+}
+.bk-desfazer .btn {
+  font-weight: 600;
+  color: inherit;
+  border: 1px solid currentcolor;
+}
+
+@media (max-width: 991px) {
+  .bk-corpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bk-detalhe {
+    display: none;
+  }
+  .bk-detalhe.aberto {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    display: flex;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .bk-voltar {
+    display: block;
+    align-self: flex-start;
+    min-height: 2.75rem;
+  }
+  body.bk-com-detalhe {
+    overflow: hidden;
+  }
+  .bk-acoes {
+    flex: 1 1 100%;
+  }
+  .bk-acoes .btn {
+    flex: 1;
+    min-height: 2.75rem;
+  }
 }
 
 /* Pílulas das equipes (como os sistemas do painel de atividades) */
@@ -261,31 +580,16 @@
 }
 
 @media print {
-  .bk-filtros,
+  .bk-barra,
+  .bk-acoes,
+  .bk-desfazer,
   #bk-exportar,
   .btn-menu {
     display: none !important;
   }
 }
 
-/* nomes compridos das equipes (CANCELAMENTO, IMPLANTAÇÃO) cabem no cartão */
-#bk-kpis-equipes .kpi-label {
-  font-size: 0.78rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tabela-backlog .bk-parceiro {
-  max-width: 13rem;
-  font-size: 0.8rem;
-  white-space: normal;
-}
-
 /* Código de baixa: número em destaque + descrição (quebra de linha sem partir a borda) */
-.tabela-backlog .bk-col-cod {
-  min-width: 9.5rem;
-  max-width: 15rem;
-}
 .bk-cod {
   display: inline-flex;
   flex-direction: column;
@@ -310,13 +614,6 @@
   line-height: 1.3;
   color: var(--text-secondary);
 }
-.tabela-backlog .bk-tos {
-  min-width: 11rem;
-  max-width: 14rem;
-  font-size: 0.78rem;
-  white-space: normal;
-}
-
 /* Quebra que voltou para a agenda / revertida */
 .bk-volta {
   display: inline-block;
@@ -382,11 +679,7 @@ button.bk-cod.ativo .bk-cod-icone {
   font-size: 0.8rem;
 }
 
-/* Linha alterada agora que saiu dos filtros: continua na tela, apagada */
-.bk-fora-filtro td {
-  opacity: 0.55;
-  background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--fibra-ardosia) 8%, transparent) 10px 20px);
-}
+/* Linha alterada agora que saiu dos filtros: continua na fila até mexer neles */
 .bk-tag-fora {
   display: inline-block;
   margin-top: 0.2rem;
