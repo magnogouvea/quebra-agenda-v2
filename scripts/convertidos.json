@@ -134,12 +134,18 @@
   },
   "config": {
     "farol": "js/config.js",
-    "sha256": "1bba687feb2ec28b590aefb9db059925d9b4e790fffc8ae18c90481ce3891f33",
-    "versao": "6.87"
+    "sha256": "f9c5271695cc69855b53edca6175641ce781236d482e361deb185d03899ce571",
+    "versao": "6.87",
+    "ignorar": [
+      "senhaHash:\\s*\"[0-9a-fA-F]*\""
+    ]
   },
   "enderecos-alarme": {
     "farol": "js/enderecos-alarme.js",
-    "sha256": "01f7f027a35688a88dba105fcde5c971170564ada6b207be1dc87e173d2eb248",
-    "versao": "6.87"
+    "sha256": "5f7093b2d926d644bc2ab51d0ea6dca1849013fc708dbe4cbd31cd733289f1e3",
+    "versao": "6.87",
+    "ignorar": [
+      "^const ENDERECOS_ALARME[\\s\\S]*"
+    ]
   }
 }

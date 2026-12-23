@@ -1,6 +1,6 @@
 // Exportar para Excel — versão TS do js/painel/exportar.js do Farol (mesmas colunas,
 // mesmo nome de arquivo). LGPD: só o login do técnico.
-// O SheetJS (public/vendor/sheetjs, copiado do Farol) só é baixado no primeiro clique.
+// O SheetJS (pacote xlsx) só é baixado no primeiro clique.
 import { BaseReincidentes } from "../../core/BaseReincidentes";
 import { Historico } from "../../core/Historico";
 import { showToast } from "../../core/utils";
@@ -63,16 +63,14 @@ let carregando: Promise<any> | null = null;
 export function garantirXLSX(): Promise<any> {
   const w = window as any;
   if (w.XLSX) return Promise.resolve(w.XLSX);
-  carregando ??= new Promise((ok, falha) => {
-    const s = document.createElement("script");
-    s.src = `${import.meta.env.BASE_URL}vendor/sheetjs/xlsx.full.min.js`;
-    s.onload = () => (w.XLSX ? ok(w.XLSX) : falha(new Error("SheetJS não carregou")));
-    s.onerror = () => {
+  // pacote xlsx do npm (mesma versão que o Farol usa), num pedaço à parte do build
+  carregando ??= import("xlsx").then(
+    (XLSX) => (w.XLSX = XLSX),
+    (e) => {
       carregando = null;
-      falha(new Error("não consegui baixar o SheetJS"));
-    };
-    document.head.appendChild(s);
-  });
+      throw new Error(`não consegui baixar o SheetJS (${e?.message || e})`);
+    },
+  );
   return carregando;
 }
 

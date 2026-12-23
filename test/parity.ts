@@ -5,7 +5,7 @@ import { QuebraService } from "../src/core/QuebraService";
 import { ToaLeitor } from "../src/core/ToaLeitor";
 
 let ok = 0, falhas = 0;
-function eq(nome, a, b) {
+function eq(nome: string, a: number | boolean | null, b: string | number | boolean | null) {
   const pass = JSON.stringify(a) === JSON.stringify(b);
   if (pass) ok++;
   else { falhas++; console.log(`  FALHOU ${nome}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`); }
@@ -20,12 +20,12 @@ eq("faixa 30 = critico", QuebraService.faixa(30).chave, "critico");
 eq("faixa null = null", QuebraService.faixa(null), null);
 
 // --- qb% = quebras / concluidas ---
-eq("qb 37/129", Math.round(QuebraService.qb(37, 129) * 100) / 100, 28.68);
+eq("qb 37/129", Math.round(QuebraService.qb(37, 129)! * 100) / 100, 28.68);
 eq("qb sem concluidas", QuebraService.qb(0, 0), null);
 
 // --- expandir: retrato -> atividades (concl/quebra pela regra do TOA) ---
 const colunas = ["st", "uf", "cid", "stos", "cb", "janela", "ctr", "os", "tos", "un", "seg", "ativ", "cap"];
-const L = (st, stos, cb, janela = "08 - 12", uf = "BA", cid = "SALVADOR") =>
+const L = (st: string, stos: string, cb: string, janela = "08 - 12", uf = "BA", cid = "SALVADOR") =>
   [st, uf, cid, stos, cb, janela, "30000001", "700001", "1 - ADESAO", "UN-SSA-01", "PME", "Instalacao", "Classe 1"];
 const retrato = {
   colunas,

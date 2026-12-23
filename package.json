@@ -6,20 +6,26 @@
   "description": "Quebra de Agenda - TOA · v2 (React + TypeScript). Fundacao da proxima versao.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && tsc -p tsconfig.node.json && vite build",
     "preview": "vite preview --port 4173 --strictPort",
-    "test": "tsx test/parity.mjs && tsx test/resumo-dia.mjs && tsx test/motivo.mjs && tsx test/por-que-onde.mjs && tsx test/quem-quebra.mjs",
-    "sincronizar": "node scripts/sincronizar-nucleo.mjs ../quebra-agenda/quebra-agenda-deploy",
-    "test:farol": "node test/paridade-farol.mjs ../quebra-agenda/quebra-agenda-deploy"
+    "test": "tsx test/parity.ts && tsx test/resumo-dia.ts && tsx test/motivo.ts && tsx test/por-que-onde.ts && tsx test/quem-quebra.ts",
+    "sincronizar": "tsx scripts/sincronizar-nucleo.ts ../quebra-agenda/quebra-agenda-deploy",
+    "test:farol": "tsx test/paridade-farol.ts ../quebra-agenda/quebra-agenda-deploy",
+    "typecheck": "tsc -b && tsc -p tsconfig.node.json"
   },
   "dependencies": {
+    "@popperjs/core": "^2.11.8",
     "@tanstack/react-virtual": "^3.14.34",
+    "bootstrap": "^5.3.3",
     "chart.js": "^4.4.7",
     "framer-motion": "^15.0.2",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@types/bootstrap": "^5.2.11",
+    "@types/node": "^22.20.8",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",

@@ -1,9 +1,9 @@
 // Motivo principal do ranking (src/ui/painel/motivo.ts)
 import assert from "node:assert/strict";
 import { codigoFrase, motivoPrincipal } from "../src/ui/painel/motivo.ts";
-const q = (cb, n = 1) => Array.from({ length: n }, () => ({ cb, quebra: true }));
+const q = (cb: string, n = 1) => Array.from({ length: n }, () => ({ cb, quebra: true }));
 const A = "106 - CLIENTE AUSENTE", B = "217 - BACKBONE GPON COM PROBLEMA", C = "125 - CLIENTE DESISTE DA AGENDA";
-const r = (l) => { const m = motivoPrincipal(l); return m && `${m.texto}: ${m.conta}`; };
+const r = (l: any[]) => { const m = motivoPrincipal(l); return m && `${m.texto}: ${m.conta}`; };
 assert.equal(codigoFrase(B), "Backbone GPON com problema");
 assert.equal(codigoFrase(""), "Sem código de baixa");
 assert.equal(codigoFrase("106"), "Código 106");

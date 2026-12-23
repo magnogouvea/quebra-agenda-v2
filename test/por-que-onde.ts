@@ -4,11 +4,11 @@ import { compararMotivos, registrarDia } from "../src/ui/painel/diasMotivos.ts";
 import { janelasDoDia, metaDoDia, minutoTexto, textoDaMeta } from "../src/ui/painel/resumoDia.ts";
 import { montarResumo } from "../src/ui/painel/copiarResumo.ts";
 const A = "106 - CLIENTE AUSENTE", B = "203 - REDE EXTERNA COM PROBLEMA";
-const q = (cb, n, x = {}) => Array.from({ length: n }, () => ({ cb, quebra: true, concl: true, st: "concluído", janela: "08 - 12", regional: "RBS", ...x }));
-const ok = (n, x = {}) => Array.from({ length: n }, () => ({ cb: "409 - OK", quebra: false, concl: true, st: "concluído", janela: "08 - 12", regional: "RBS", ...x }));
-const ab = (st, n, janela = "08 - 12") => Array.from({ length: n }, () => ({ st, quebra: false, concl: false, janela, regional: "RBS" }));
+const q = (cb: string, n: number, x = {}) => Array.from({ length: n }, () => ({ cb, quebra: true, concl: true, st: "concluído", janela: "08 - 12", regional: "RBS", ...x }));
+const ok = (n: number, x = {}) => Array.from({ length: n }, () => ({ cb: "409 - OK", quebra: false, concl: true, st: "concluído", janela: "08 - 12", regional: "RBS", ...x }));
+const ab = (st: string, n: number, janela = "08 - 12") => Array.from({ length: n }, () => ({ st, quebra: false, concl: false, janela, regional: "RBS" }));
 let n = 0;
-const teste = (nome, f) => { f(); n++; console.log(`  ok  ${nome}`); };
+const teste = (nome: string, f: { (): void; (): void; (): void; (): void; (): void; (): void; }) => { f(); n++; console.log(`  ok  ${nome}`); };
 
 teste("motivos: compara só com dias anteriores, na mesma regional e segmento", () => {
   let d = {};
@@ -31,8 +31,8 @@ teste("motivos: vale o arquivo gerado mais tarde e guarda 15 dias", () => {
 teste("meta do dia", () => {
   // 30 quebras em 100, 100 abertas, limite 27%: 54 no fim, então mais 24
   assert.deepEqual(metaDoDia([...q(A, 30), ...ok(70), ...ab("pendente", 100)]), { limite: 27, abertas: 100, podem: 24 });
-  assert.match(textoDaMeta([...q(A, 50), ...ok(50), ...ab("pendente", 2)]), /fora de alcance/);
-  assert.match(textoDaMeta([...q(A, 1), ...ok(99), ...ab("em rota", 2)]), /garantida/);
+  assert.match(String(textoDaMeta([...q(A, 50), ...ok(50), ...ab("pendente", 2)])), /fora de alcance/);
+  assert.match(String(textoDaMeta([...q(A, 1), ...ok(99), ...ab("em rota", 2)])), /garantida/);
   assert.equal(textoDaMeta([...q(A, 1), ...ok(9)]), null); // nada aberto
   assert.equal(textoDaMeta(ab("pendente", 3)), null); // nada concluído
 });
