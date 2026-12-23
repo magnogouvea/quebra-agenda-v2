@@ -1,0 +1,337 @@
+/* Topo do Painel: cabeçalho do dia, QB%, régua do dia e "precisa de ação" */
+.dashboard-header.rd-cabecalho {
+  display: block;
+}
+.dashboard-header.rd-cabecalho h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.rd-detalhes {
+  display: inline;
+  margin-left: 0.75rem;
+}
+.rd-detalhes summary {
+  display: inline;
+  color: var(--fibra-azul);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.rd-detalhes span {
+  display: inline-block;
+  margin-left: 1rem;
+  font-size: 0.875rem;
+}
+.rd-ok {
+  background: var(--faixa-ok);
+}
+.rd-atencao {
+  background: var(--faixa-atencao);
+}
+.rd-alerta {
+  background: var(--faixa-alerta);
+}
+.rd-critico {
+  background: var(--faixa-critico);
+}
+.rd-txt-ok {
+  color: color-mix(in srgb, var(--faixa-ok) 82%, var(--text-primary));
+}
+.rd-txt-atencao {
+  color: var(--faixa-atencao);
+}
+.rd-txt-alerta {
+  color: color-mix(in srgb, var(--faixa-alerta) 72%, var(--text-primary));
+}
+.rd-txt-critico {
+  color: var(--faixa-critico);
+}
+
+.painel.rd-bloco {
+  display: block;
+  padding: 1.25rem 1.5rem;
+}
+.rd-bloco h2 {
+  margin: 1.4rem 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.rd-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 3rem;
+  align-items: flex-end;
+}
+.rd-qb {
+  flex: 3 1 28rem;
+  min-width: 0;
+}
+.rd-frase {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+.rd-frase > span {
+  flex: 1 1 16rem;
+}
+.rd-valores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 3rem;
+  margin-bottom: 0.6rem;
+}
+.rd-valores button {
+  padding: 0;
+  font: inherit;
+  color: var(--text-primary);
+  text-align: left;
+  background: none;
+  border: 0;
+}
+.rd-valores strong {
+  display: block;
+  font-size: 3.4rem;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.rd-valores span {
+  font-size: 1.05rem;
+}
+.rd-valores button:hover span {
+  text-decoration: underline;
+}
+.rd-regua {
+  position: relative;
+  height: 3.4rem;
+  margin-top: 0.9rem;
+}
+.rd-regua-faixas {
+  position: absolute;
+  top: 0.75rem;
+  right: 0;
+  left: 0;
+  display: flex;
+  height: 12px;
+}
+.rd-regua-marca {
+  position: absolute;
+  top: 0.2rem;
+  width: 4px;
+  height: 2rem;
+  margin-left: -2px;
+  background: var(--text-primary);
+}
+.rd-regua-nome {
+  position: absolute;
+  top: 2.1rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.rd-dias {
+  flex: 1 1 18rem;
+  min-width: 0;
+  font-size: 0.8125rem;
+}
+.rd-dias-vazio {
+  flex: 1 1 14rem;
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+}
+.rd-dias ol {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rd-dias li {
+  flex: 1 1 0;
+  max-width: 4rem;
+  text-align: center;
+}
+.rd-dias li i {
+  display: block;
+  opacity: 0.45;
+}
+.rd-dias li:last-child {
+  font-weight: 700;
+}
+.rd-dias li:last-child i {
+  opacity: 1;
+}
+
+.rd-dia {
+  display: flex;
+  gap: 0.75rem;
+}
+.rd-total {
+  display: flex;
+  flex: 0 0 9rem;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: var(--bg-card, #fff);
+  text-align: left;
+  background: var(--text-primary);
+  border: 0;
+  border-radius: 4px;
+}
+.rd-total strong {
+  font-size: 2rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.rd-total:hover {
+  opacity: 0.88;
+}
+.rd-partes {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.rd-partes button {
+  display: flex;
+  flex: 1 1 7.4rem;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--text-primary);
+  text-align: left;
+  background: var(--bg-secondary);
+  border: 0;
+  border-top: 14px solid var(--cor);
+}
+.rd-partes span {
+  white-space: nowrap;
+}
+.rd-partes strong {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.rd-partes button:hover,
+.rd-acao:hover {
+  background: var(--table-row-hover);
+}
+.rd-partes [data-parte="quebras"] strong {
+  color: var(--faixa-critico);
+}
+.rd-nota {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.25rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.875rem;
+}
+.rd-nota button {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+}
+.rd-nota button:hover {
+  color: var(--text-primary);
+}
+.rd-regras {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.painel.rd-acoes {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.rd-acoes > p {
+  padding: 0.9rem 1.5rem;
+}
+.rd-acao {
+  display: grid;
+  flex: 1 1 18rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 1rem;
+  align-items: center;
+  padding: 0.85rem 1.5rem;
+  font: inherit;
+  color: var(--text-primary);
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+.rd-acao strong {
+  min-width: 2.6rem;
+  grid-row: span 2;
+  font-size: 2rem;
+  line-height: 1;
+}
+.rd-ver {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--fibra-azul);
+  text-decoration: underline;
+}
+.rd-total:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+.rd-valores button:focus-visible,
+.rd-partes button:focus-visible,
+.rd-nota button:focus-visible,
+.rd-acao:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}
+@media (max-width: 767px) {
+  .rd-dia {
+    flex-direction: column;
+  }
+  .rd-total {
+    flex: none;
+    flex-direction: row;
+    gap: 0.6rem;
+    align-items: baseline;
+    justify-content: flex-start;
+  }
+  .rd-partes {
+    flex: none;
+  }
+}
+@media (max-width: 575px) {
+  .painel.rd-bloco {
+    padding: 1rem;
+  }
+  .rd-acao {
+    padding: 0.85rem 1rem;
+  }
+  .rd-frase {
+    font-size: 1.1rem;
+  }
+  .rd-valores {
+    gap: 0.5rem 1.5rem;
+  }
+  .rd-valores strong {
+    font-size: 2.5rem;
+  }
+  /* no celular só cabem os nomes das faixas largas */
+  .rd-regua-nome.curta {
+    display: none;
+  }
+}

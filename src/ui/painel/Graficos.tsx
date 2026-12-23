@@ -40,52 +40,6 @@ const cortar = (s: string, n = 28) => (s.length > n ? s.slice(0, n - 1) + "…" 
 
 // ---------- configurações (as mesmas do Farol) ----------
 
-function cfgStatus(lista: Atividade[]): Config {
-  const m = QS.metricas(lista);
-  const itens = Object.entries(m.porStatus as Record<string, number>)
-    .map(([st, qtd]) => ({ info: QS.infoStatus(st), qtd }))
-    .sort((a, b) => b.qtd - a.qtd);
-  const pct = (v: number) => `${((v * 100) / (m.total || 1)).toFixed(1).replace(".", ",")}%`;
-  // Barras deitadas, uma por status, com a quantidade e o % escritos na ponta
-  const rotulosNaPonta = {
-    id: "rotulosNaPonta",
-    afterDatasetsDraw(chart: any) {
-      const { ctx } = chart;
-      const meta = chart.getDatasetMeta(0);
-      ctx.save();
-      ctx.font = `600 12px ${Chart.defaults.font.family}`;
-      ctx.fillStyle = Chart.defaults.color;
-      ctx.textBaseline = "middle";
-      meta.data.forEach((barra: any, i: number) => {
-        const v = itens[i].qtd;
-        ctx.fillText(`${fmtNum(v)} · ${pct(v)}`, barra.x + 6, barra.y);
-      });
-      ctx.restore();
-    },
-  };
-  const maior = Math.max(1, ...itens.map((i) => i.qtd));
-  return {
-    type: "bar",
-    data: {
-      labels: itens.map((i) => i.info.rotulo),
-      datasets: [{ data: itens.map((i) => i.qtd), backgroundColor: itens.map((i) => i.info.cor), borderRadius: 4 }],
-    },
-    options: {
-      indexAxis: "y",
-      responsive: true,
-      maintainAspectRatio: false,
-      layout: { padding: { right: 8 } },
-      // folga à direita para caber o texto na ponta da maior barra
-      scales: { x: { beginAtZero: true, suggestedMax: maior * 1.35, ticks: { precision: 0 } }, y: { grid: { display: false } } },
-      plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { label: (c: any) => ` ${fmtNum(c.raw)} atividade(s) · ${pct(c.raw)}` } },
-      },
-    },
-    plugins: [rotulosNaPonta],
-  };
-}
-
 function cfgJanelas(lista: Atividade[]): Config {
   const abertos = new Set(["pendente", "iniciado", "em rota"]);
   const grupos: Map<string, Atividade[]> = agruparPor(lista, (a: Atividade) => a.janela || "(sem janela)");
@@ -254,7 +208,7 @@ function cfgProducaoHora(lista: Atividade[]): Config | null {
 
 function Cartao({ icone, titulo, extra, children }: { icone: string; titulo: string; extra?: string; children: React.ReactNode }) {
   return (
-    <div className="col-md-6 col-xxl-3">
+    <div className="col-md-6 col-xl-4">
       <div className="card h-100">
         <div className="card-header">
           <h2 className="h6 mb-0">
@@ -281,7 +235,6 @@ const Vazio = ({ id, texto }: { id: string; texto: string }) => (
 );
 
 export function Graficos({ lista }: { lista: Atividade[] }) {
-  const status = useMemo(() => cfgStatus(lista), [lista]);
   const janelas = useMemo(() => cfgJanelas(lista), [lista]);
   const un = useMemo(() => cfgUn(lista), [lista]);
   const codigos = useMemo(() => cfgCodigos(lista), [lista]);
@@ -289,9 +242,6 @@ export function Graficos({ lista }: { lista: Atividade[] }) {
   return (
     <>
       <div className="row g-3 mb-4 graficos-painel">
-        <Cartao icone="fa-chart-bar" titulo="Status das atividades">
-          <Grafico id="chartStatus" rotulo="Atividades por status" config={status} />
-        </Cartao>
         <Cartao icone="fa-clock" titulo="Atividades por janela">
           <Grafico id="chartJanelas" rotulo="Atividades por janela de serviço, divididas por resultado" config={janelas} />
         </Cartao>

@@ -9,12 +9,12 @@ import { CONFIG, fmtNum, QuebraService as QS, ToaLeitor } from "./domain";
 import { Evolucao } from "./painel/Evolucao";
 import { Filtros, regionaisComDados } from "./painel/Filtros";
 import { Graficos } from "./painel/Graficos";
-import { KpiCards } from "./painel/KpiCards";
 import { Navbar, type Aba } from "./painel/Navbar";
 import { Avisos } from "./painel/Avisos";
 import { Lista, type ListaAberta } from "./painel/Lista";
 import { Ranking } from "./painel/Ranking";
 import { Regionais } from "./painel/Regionais";
+import { CabecalhoDia, ResumoDia } from "./painel/ResumoDia";
 import { VisaoPorOS } from "./painel/VisaoPorOS";
 import { Vitrine } from "./vitrine/Vitrine";
 import { aplicar, lerArquivo, processarRetrato } from "./pipeline";
@@ -358,8 +358,17 @@ export default function App() {
         </main>
       ) : (
         <main className="container-fluid mt-3 mb-4" id="conteudo">
-          <header className="dashboard-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
+          {retrato ? (
+            <CabecalhoDia
+              retrato={retrato}
+              regional={regional}
+              total={todas.length}
+              totalGeral={todasGerais.length}
+              regionais={regionaisComDados(todasGerais, "").length}
+              fonte={fonte}
+            />
+          ) : (
+            <header className="dashboard-header">
               <h1 className="h3 mb-1 titulo-compacto">
                 Painel de acompanhamento - TOA{" "}
                 <span className="fw-normal texto-suave" id="titulo-regiao">
@@ -367,14 +376,10 @@ export default function App() {
                 </span>
               </h1>
               <p className="mb-0 small texto-suave" id="subtitulo">
-                {!retrato
-                  ? "Arraste o arquivo de atividades exportado do TOA"
-                  : retrato.dataRef
-                    ? `Atividades de ${retrato.dataRef}`
-                    : `Arquivo do TOA de ${fmtDataHora(retrato.arquivo.modificadoEm)}`}
+                Arraste o arquivo de atividades exportado do TOA
               </p>
-            </div>
-          </header>
+            </header>
+          )}
 
           <div id="import-mensagem" className="mb-3" role="status" aria-live="polite">
             {erro ? <div className="alert alert-danger py-2 mb-0">{erro}</div> : null}
@@ -431,39 +436,13 @@ export default function App() {
           ) : null}
           {retrato ? (
             <section id="area-resultado">
-              <div className="status-arquivo mb-3" id="status-arquivo">
-                <div className="status-atualizacao" title="Quando os dados foram importados pela última vez">
-                  <i className="fas fa-clock-rotate-left" aria-hidden="true"></i>
-                  <span className="status-atualizacao-rotulo">Última atualização</span>
-                  <strong className="status-atualizacao-valor">{fmtDataHora(retrato.importadoEm)}</strong>
-                </div>
-                <div className="status-detalhe">
-                  <span>
-                    <strong>{fmtNum(todas.length)}</strong> atividades {regional}
-                  </span>
-                  <span>
-                    {fmtNum(todasGerais.length)} em {fmtNum(regionaisComDados(todasGerais, "").length)} regionais
-                  </span>
-                  <span title="Arquivo do TOA">
-                    <i className="fas fa-file-excel me-1"></i>
-                    {retrato.arquivo?.nome || "arquivo do TOA"}
-                  </span>
-                  <span>gerado no TOA {fmtDataHora(retrato.arquivo?.modificadoEm)}</span>
-                  <span>
-                    <i className="fas fa-laptop me-1"></i>
-                    {fonte}
-                  </span>
-                </div>
-              </div>
               {(retrato.avisos || []).map((a: string, i: number) => (
                 <div key={i} className="alert alert-warning py-2 small mb-3">
                   {a}
                 </div>
               ))}
 
-              <Avisos lista={filtrada} abrir={setLista} />
-
-              <div className="segmentos mb-2" role="tablist" aria-label="Segmento">
+              <div className="segmentos mb-3" role="tablist" aria-label="Segmento">
                 {segmentos.map((s) => {
                   const ativo = s.id === segmento;
                   return (
@@ -499,11 +478,6 @@ export default function App() {
                   <span className="segmento-qtd">{fmtNum(regionaisComDados(todasGerais, "").length)}</span>
                 </button>
               </div>
-              {regras ? (
-                <p className="small text-muted mb-3" id="segmento-regras">
-                  {regras}
-                </p>
-              ) : null}
               {segmento === "MIGRACAO" && visao !== "regionais" && <VisaoPorOS lista={filtrada} />}
 
               {visao === "regionais" ? (
@@ -525,14 +499,20 @@ export default function App() {
                     todasGerais={todasGerais}
                   />
 
-                  {/* Cartões (esquerda) + ranking (direita) */}
-                  <div className="row g-3 mb-4 topo-painel">
-                    <div className="col-xl-4">
-                      <KpiCards lista={filtrada} onAbrir={setLista} />
-                    </div>
-                    <div className="col-xl-8">
-                      <Ranking lista={filtrada} regionalPrincipal={regional === CONFIG.regiao} />
-                    </div>
+                  <ResumoDia
+                    lista={filtrada}
+                    temFiltro={filtrada.length !== base.length}
+                    retrato={retrato}
+                    historico={historico}
+                    segmento={segmento}
+                    regional={regional}
+                    regras={regras}
+                    abrir={setLista}
+                  />
+                  <Avisos lista={filtrada} abrir={setLista} />
+
+                  <div className="mb-4">
+                    <Ranking lista={filtrada} regionalPrincipal={regional === CONFIG.regiao} />
                   </div>
 
                   <Graficos lista={filtrada} />
