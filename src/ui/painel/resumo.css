@@ -80,7 +80,8 @@
 .rd-valores {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 3rem;
+  gap: 0.5rem 2.5rem;
+  align-items: flex-end;
   margin-bottom: 0.6rem;
 }
 .rd-valores button {
@@ -93,13 +94,26 @@
 }
 .rd-valores strong {
   display: block;
-  font-size: 3.4rem;
+  font-size: 4.25rem;
   font-weight: 700;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 .rd-valores span {
   font-size: 1.05rem;
+}
+/* a quebra manda; a % de conectadas é apoio: menor e sem cor */
+.rd-valores #pct-conectadas {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--border-color);
+}
+.rd-valores #pct-conectadas strong {
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.rd-valores #pct-conectadas span {
+  color: var(--text-secondary);
 }
 .rd-valores button:hover span {
   text-decoration: underline;
@@ -325,10 +339,16 @@
     font-size: 1.1rem;
   }
   .rd-valores {
-    gap: 0.5rem 1.5rem;
+    gap: 0.5rem 1rem;
   }
   .rd-valores strong {
-    font-size: 2.5rem;
+    font-size: 3.2rem;
+  }
+  .rd-valores #pct-conectadas {
+    padding-left: 1rem;
+  }
+  .rd-valores #pct-conectadas strong {
+    font-size: 1.35rem;
   }
   /* no celular só cabem os nomes das faixas largas */
   .rd-regua-nome.curta {

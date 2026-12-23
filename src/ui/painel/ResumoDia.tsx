@@ -185,7 +185,7 @@ export function ResumoDia({
                     <span>de quebra</span>
                   </button>
                   <button type="button" id="pct-conectadas" title="% conectadas = conectadas ÷ concluídas. Ver as conectadas" onClick={() => abrir({ titulo: "Conectadas", filtro: (a) => a.concl && !a.quebra })}>
-                    <strong className="rd-txt-ok">{fmtPct(((m.concl - m.quebras) * 100) / m.concl)}</strong>
+                    <strong>{fmtPct(((m.concl - m.quebras) * 100) / m.concl)}</strong>
                     <span>conectadas</span>
                   </button>
                 </div>
