@@ -34,6 +34,7 @@ const ARQUIVOS = {
   "js/utils.js": "utils.js",
   "js/enderecos-alarme.js": "enderecos-alarme.js",
   "js/codigos-tecnicos.js": "codigos-tecnicos.js",
+  "js/components/Textos.js": "Textos.js",
   "js/services/ToaLeitor.js": "ToaLeitor.js",
   "js/services/LeitorXlsx.js": "LeitorXlsx.js",
   "js/services/BaseParceiros.js": "BaseParceiros.js",
@@ -55,6 +56,8 @@ const ARQUIVOS = {
   "js/services/Antiquebra.js": "Antiquebra.js",
   "js/services/ArquivoBruto.js": "ArquivoBruto.js",
   "js/services/PastaToa.js": "PastaToa.js",
+  "js/services/Visitas.js": "Visitas.js",
+  "js/services/ResumoDia.js": "ResumoDia.js",
 };
 
 // Regras já convertidas para TypeScript: { "Historico": { farol, sha256, versao } }

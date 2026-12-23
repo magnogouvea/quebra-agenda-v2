@@ -12,6 +12,7 @@ import { Dashboard } from "./Dashboard.js";
 import { Historico } from "./Historico";
 import { Nuvem } from "./Nuvem.js";
 import { showToast } from "./utils";
+import { Visitas } from "./Visitas.js";
 /**
  * ToaStorage — onde o painel guarda os dados.
  *
