@@ -107,3 +107,51 @@ export function haQuanto(ms: number, agora = Date.now()): string | null {
   if (min < 60) return `há ${min} min`;
   return `há ${Math.floor(min / 60)} h${min % 60 ? ` ${String(min % 60).padStart(2, "0")}` : ""}`;
 }
+
+/** 48 -> "48 min"; 125 -> "2 h 05". */
+export const minutoTexto = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, "0")}` : ""}`);
+
+/** Cada janela com o prazo (na hora dos dados), as que nem começaram e a divisão por situação. */
+export function janelasDoDia(lista: Atividade[], minuto: number | null) {
+  const nomes: string[] = QS.ordenarJanelas([...new Set(lista.map((a) => a.janela || "Sem janela"))]);
+  const modelo = partesDoDia(lista);
+  return nomes.map((janela) => {
+    const itens = lista.filter((a) => (a.janela || "Sem janela") === janela);
+    const fim = fimDaJanela(janela);
+    return {
+      janela,
+      total: itens.length,
+      falta: fim === null || minuto === null || minuto < 0 ? null : fim - minuto,
+      paradas: itens.filter(porIniciar).length,
+      parada: porIniciar,
+      partes: modelo.map((p) => ({ ...p, n: itens.filter(p.filtro).length })),
+    };
+  });
+}
+
+/**
+ * Meta para o fim do dia: das atividades ainda abertas, quantas podem quebrar sem passar do
+ * limite (o da faixa logo abaixo da atual; no OK, o próprio OK). Não é previsão: supõe só que
+ * todas as abertas serão baixadas.
+ */
+export function metaDoDia(lista: Atividade[]) {
+  const m = QS.metricas(lista);
+  const abertas = lista.filter((a) => !a.concl && a.janela && ["pendente", "em rota", "iniciado"].includes(a.st)).length;
+  const d = distanciaDoLimite(m.quebras, m.concl);
+  if (!d || !abertas) return null;
+  const fim = m.concl + abertas;
+  // mesma conta da faixa (QB% com 2 casas), para não discordar dela na borda
+  const cabe = (q: number) => Math.round((q * 10000) / fim) / 100 <= d.limite;
+  let total = Math.floor((d.limite * fim) / 100);
+  while (cabe(total + 1)) total++;
+  return { limite: d.limite, abertas, podem: total - m.quebras };
+}
+
+export function textoDaMeta(lista: Atividade[]): string | null {
+  const x = metaDoDia(lista);
+  if (!x) return null;
+  if (x.podem < 0) return `Mesmo sem mais nenhuma quebra, o dia fecha acima de ${x.limite}%.`;
+  if (x.podem >= x.abertas) return `O dia já fecha em até ${x.limite}%, mesmo que as ${x.abertas.toLocaleString("pt-BR")} abertas quebrem.`;
+  if (!x.podem) return `Para fechar em até ${x.limite}%, nenhuma das ${x.abertas.toLocaleString("pt-BR")} abertas pode quebrar.`;
+  return `Para fechar o dia em até ${x.limite}%, ${x.podem === 1 ? "só pode quebrar 1" : `podem quebrar no máximo ${x.podem.toLocaleString("pt-BR")}`} das ${x.abertas.toLocaleString("pt-BR")} abertas.`;
+}

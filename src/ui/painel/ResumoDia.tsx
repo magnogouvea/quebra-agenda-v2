@@ -6,7 +6,7 @@ import { fmtDataHora, fmtHora } from "../../core/utils";
 import { CONFIG, fmtNum, fmtPct, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 import type { ListaAberta } from "./Lista";
-import { filtrosDeAcao, haQuanto, minutoDosDados, partesDoDia, textoDoLimite } from "./resumoDia.ts";
+import { filtrosDeAcao, haQuanto, minutoDosDados, partesDoDia, textoDaMeta, textoDoLimite } from "./resumoDia.ts";
 import "./resumo.css";
 
 type Abrir = (l: ListaAberta) => void;
@@ -32,6 +32,7 @@ export function CabecalhoDia({
   totalGeral,
   regionais,
   fonte,
+  onCopiar,
 }: {
   retrato: any;
   regional: string;
@@ -39,6 +40,7 @@ export function CabecalhoDia({
   totalGeral: number;
   regionais: number;
   fonte: string;
+  onCopiar?: () => void;
 }) {
   const agora = useAgora();
   const dia = Historico.diaIso(retrato.dataRef);
@@ -46,6 +48,12 @@ export function CabecalhoDia({
   const relativo = gerado ? haQuanto(gerado, agora) : null;
   return (
     <header className="dashboard-header rd-cabecalho">
+      {onCopiar ? (
+        <button type="button" className="btn btn-sm btn-outline-secondary rd-copiar" id="btn-resumo" onClick={onCopiar}>
+          <i className="fas fa-copy me-1" aria-hidden="true" />
+          Copiar resumo
+        </button>
+      ) : null}
       <h1 className="mb-0">
         {dia ? `${SEMANA[new Date(`${dia}T12:00:00`).getDay()]}, ${Historico.rotuloDia(dia)}` : "Painel"}{" "}
         <span className="fw-normal texto-suave" id="titulo-regiao">
@@ -160,6 +168,7 @@ export function ResumoDia({
   const m = QS.metricas(lista);
   const faixa = QS.faixa(m.qb);
   const limite = textoDoLimite(m.quebras, m.concl);
+  const meta = textoDaMeta(lista);
   const partes = partesDoDia(lista);
   const revertidas = lista.filter((a) => a.revertida).length;
   const gerado = Number(retrato.arquivo?.modificadoEm) || 0;
@@ -196,6 +205,7 @@ export function ResumoDia({
                   </span>
                 </p>
                 <ReguaQb qb={m.qb} />
+                {meta ? <p className="rd-meta">{meta}</p> : null}
               </>
             ) : (
               <p className="rd-frase">

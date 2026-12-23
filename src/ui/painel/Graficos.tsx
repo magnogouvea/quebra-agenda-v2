@@ -40,33 +40,6 @@ const cortar = (s: string, n = 28) => (s.length > n ? s.slice(0, n - 1) + "…" 
 
 // ---------- configurações (as mesmas do Farol) ----------
 
-function cfgJanelas(lista: Atividade[]): Config {
-  const abertos = new Set(["pendente", "iniciado", "em rota"]);
-  const grupos: Map<string, Atividade[]> = agruparPor(lista, (a: Atividade) => a.janela || "(sem janela)");
-  const nomes: string[] = QS.ordenarJanelas([...grupos.keys()]);
-  const serie = (fn: (a: Atividade) => boolean) => nomes.map((j) => grupos.get(j)!.filter(fn).length);
-  return {
-    type: "bar",
-    data: {
-      labels: nomes,
-      datasets: [
-        { label: "Conectados (concluídas sem quebra)", data: serie((a) => !!a.concl && !a.quebra), backgroundColor: "#1e8c45" },
-        { label: "Quebras", data: serie((a) => !!a.quebra), backgroundColor: "#c8281e" },
-        { label: "Pendentes", data: serie((a) => !a.concl && a.st === "pendente"), backgroundColor: "#e07800" },
-        { label: "Em rota", data: serie((a) => !a.concl && a.st === "em rota"), backgroundColor: "#7a3fb0" },
-        { label: "Iniciadas", data: serie((a) => !a.concl && a.st === "iniciado"), backgroundColor: "#1c5fb8" },
-        { label: "Outros (suspenso, cancelado…)", data: serie((a) => !a.concl && !abertos.has(a.st)), backgroundColor: "#9aa3a8" },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } },
-      plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } } },
-    },
-  };
-}
-
 function cfgUn(lista: Atividade[]): Config | null {
   const grupos = QS.agrupar(lista, "un", "qb", "(sem U.N)").filter((g: any) => g.concl > 0);
   if (!grupos.length) return null;
@@ -98,34 +71,6 @@ function cfgUn(lista: Atividade[]): Config | null {
               const g = top[c.dataIndex];
               return ` ${fmtPct(g.qb)} · ${g.quebras} quebra(s) em ${g.concl} concluída(s)`;
             },
-          },
-        },
-      },
-    },
-  };
-}
-
-function cfgCodigos(lista: Atividade[]): Config | null {
-  const quebras = lista.filter((a) => a.quebra);
-  const grupos = QS.agrupar(quebras, "cb", "total", "(sem código)").slice(0, 10);
-  if (!grupos.length) return null;
-  return {
-    type: "bar",
-    data: {
-      labels: grupos.map((g: any) => cortar(g.chave, 24)),
-      datasets: [{ label: "Quebras", data: grupos.map((g: any) => g.total), backgroundColor: "#c8281e", borderRadius: 4 }],
-    },
-    options: {
-      indexAxis: "y",
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            title: (c: any) => grupos[c[0].dataIndex].chave,
-            label: (c: any) => ` ${c.raw} quebra(s) · ${((c.raw * 100) / quebras.length).toFixed(1).replace(".", ",")}% das quebras`,
           },
         },
       },
@@ -233,26 +178,6 @@ const Vazio = ({ id, texto }: { id: string; texto: string }) => (
     {texto}
   </p>
 );
-
-/** Gráficos do dia, sempre à vista. */
-export function Graficos({ lista }: { lista: Atividade[] }) {
-  const janelas = useMemo(() => cfgJanelas(lista), [lista]);
-  const codigos = useMemo(() => cfgCodigos(lista), [lista]);
-  return (
-    <div className="row g-3 mb-4 graficos-painel">
-      <Cartao icone="fa-clock" titulo="Atividades por janela">
-        <Grafico id="chartJanelas" rotulo="Atividades por janela de serviço, divididas por resultado" config={janelas} />
-      </Cartao>
-      <Cartao icone="fa-barcode" titulo="Códigos de baixa das quebras">
-        {codigos ? (
-          <Grafico id="chartCodigos" rotulo="Códigos de baixa mais frequentes nas quebras" config={codigos} />
-        ) : (
-          <Vazio id="chartCodigos" texto="Nenhuma quebra" />
-        )}
-      </Cartao>
-    </div>
-  );
-}
 
 /** Gráficos de análise: ficam em "Mais gráficos". */
 export function GraficosAnalise({ lista }: { lista: Atividade[] }) {

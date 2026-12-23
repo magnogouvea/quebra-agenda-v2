@@ -8,9 +8,13 @@ import { PaginaNacional } from "./mapa/PaginaNacional";
 import { CONFIG, fmtNum, QuebraService as QS, ToaLeitor } from "./domain";
 import { Evolucao } from "./painel/Evolucao";
 import { Filtros, regionaisComDados } from "./painel/Filtros";
-import { Graficos, GraficosAnalise } from "./painel/Graficos";
+import { GraficosAnalise } from "./painel/Graficos";
 import { MaisGraficos } from "./painel/MaisGraficos";
 import { Navbar, type Aba } from "./painel/Navbar";
+import { copiarTexto, montarResumo } from "./painel/copiarResumo";
+import { CHAVE_MOTIVOS, registrarDia, validarDias, type DiasMotivos } from "./painel/diasMotivos";
+import { Janelas, Motivos } from "./painel/PorQueOnde";
+import { minutoDosDados } from "./painel/resumoDia";
 import { Avisos } from "./painel/Avisos";
 import { Lista, type ListaAberta } from "./painel/Lista";
 import { Ranking } from "./painel/Ranking";
@@ -106,6 +110,9 @@ export default function App() {
   // o histórico e o retrato também em ref: a importação de vários arquivos roda em sequência
   const historicoRef = useRef<HistoricoDados>(historico);
   const retratoRef = useRef<any>(null);
+  // códigos de quebra por dia ("era 27%"), só do v2
+  const [motivos, setMotivos] = useState<DiasMotivos>({});
+  const motivosRef = useRef<DiasMotivos>({});
   const importandoRef = useRef(false);
   const fila = useRef<Promise<unknown>>(Promise.resolve());
   const naFila = (tarefa: () => Promise<unknown>) => {
@@ -116,12 +123,15 @@ export default function App() {
   // Ao abrir: histórico + o último arquivo guardado neste navegador — igual ao iniciar() do Farol
   useEffect(() => {
     (async () => {
-      const [hist, ret] = await Promise.all([
+      const [hist, ret, mot] = await Promise.all([
         ToaStorage.ler("historico").catch((e: any) => console.warn("histórico não foi lido:", e)),
         ToaStorage.ler("retrato").catch((e: any) => console.warn("retrato não foi lido:", e)),
+        ToaStorage.ler(CHAVE_MOTIVOS).catch((e: any) => console.warn("motivos não foram lidos:", e)),
       ]);
       historicoRef.current = Historico.mesclar(historicoRef.current, Historico.validar(hist) || Historico.vazio());
       setHistorico(historicoRef.current);
+      motivosRef.current = { ...validarDias(mot), ...motivosRef.current };
+      setMotivos(motivosRef.current);
       const local = ToaLeitor.validarRetrato(ret);
       if (local && !retratoRef.current) aplicarRetrato(local, "navegador");
     })();
@@ -178,6 +188,17 @@ export default function App() {
     await ToaStorage.gravar("historico", novo);
   }
 
+  // Quantas quebras de cada código houve no dia, por segmento e regional
+  async function registrarMotivos(r: any, atividades: Atividade[]) {
+    const gerado = Number(r.arquivo?.modificadoEm) || 0;
+    const porSegmento = Object.fromEntries(segmentos.map((s) => [s.id, QS.aplicarSegmento(atividades, s) as Atividade[]]));
+    const novo = registrarDia(motivosRef.current, Historico.diaIso(r.dataRef, gerado), gerado, porSegmento);
+    if (novo === motivosRef.current) return;
+    motivosRef.current = novo;
+    setMotivos(novo);
+    await ToaStorage.gravar(CHAVE_MOTIVOS, novo);
+  }
+
   // Põe o retrato na tela e registra os resumos do dia (aplicarRetrato do Farol)
   function aplicarRetrato(r: any, de: "importado" | "navegador") {
     const atividades = processarRetrato(r, null);
@@ -188,6 +209,7 @@ export default function App() {
     setDataRef(r.dataRef);
     setUfsArquivo(r.ufs);
     naFila(() => registrarHistorico(r, atividades));
+    naFila(() => registrarMotivos(r, atividades));
     // Acumula por UF (aba Nacional, só do v2), pelo dia do arquivo — só o que foi importado agora
     if (de === "importado") {
       naFila(async () => {
@@ -301,6 +323,15 @@ export default function App() {
     setErro("");
   }
 
+  const dia = Historico.diaIso(dataRef);
+  const gerado = Number(retrato?.arquivo?.modificadoEm) || 0;
+  const temFiltro = filtrada.length !== base.length;
+  async function copiarResumo() {
+    const copiou = await copiarTexto(montarResumo({ lista: filtrada, dia, gerado, regional, segmento, temFiltro }));
+    if (copiou) showToast("É só colar no WhatsApp, no Teams ou no e-mail.", "success", "Resumo copiado");
+    else showToast("O navegador não deixou copiar o resumo.", "warning");
+  }
+
   const fonte = { importado: "importado agora", navegador: "guardado neste navegador", "": "" }[origem];
 
   const acoes =
@@ -367,6 +398,7 @@ export default function App() {
               totalGeral={todasGerais.length}
               regionais={regionaisComDados(todasGerais, "").length}
               fonte={fonte}
+              onCopiar={visao === "painel" && filtrada.length ? copiarResumo : undefined}
             />
           ) : (
             <header className="dashboard-header">
@@ -502,7 +534,7 @@ export default function App() {
 
                   <ResumoDia
                     lista={filtrada}
-                    temFiltro={filtrada.length !== base.length}
+                    temFiltro={temFiltro}
                     retrato={retrato}
                     historico={historico}
                     segmento={segmento}
@@ -516,7 +548,14 @@ export default function App() {
                     <Ranking lista={filtrada} regionalPrincipal={regional === CONFIG.regiao} />
                   </div>
 
-                  <Graficos lista={filtrada} />
+                  <div className="row g-3 mb-4">
+                    <div className="col-lg-6">
+                      <Motivos lista={filtrada} dias={motivos} dia={dia} segmento={segmento} regional={regional} temFiltro={temFiltro} abrir={setLista} />
+                    </div>
+                    <div className="col-lg-6">
+                      <Janelas lista={filtrada} minuto={minutoDosDados(dia, gerado)} gerado={gerado} abrir={setLista} />
+                    </div>
+                  </div>
 
                   <MaisGraficos>
                     <GraficosAnalise lista={filtrada} />

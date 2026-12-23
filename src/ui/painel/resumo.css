@@ -416,3 +416,108 @@
     grid-column: 1 / -1;
   }
 }
+
+.rd-copiar {
+  float: right;
+  margin-left: 1rem;
+}
+.rd-meta {
+  margin: 0.25rem 0 0;
+  font-size: 1rem;
+}
+
+/* Por que quebrou / Janelas do dia */
+.painel.pq {
+  display: block;
+  padding: 1.1rem 1.25rem;
+}
+.pq h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.pq > p {
+  margin: 0.15rem 0 0.6rem;
+  font-size: 0.875rem;
+}
+.pq > button {
+  display: grid;
+  gap: 0.2rem 0.75rem;
+  align-items: center;
+  width: calc(100% + 1rem);
+  margin: 0 -0.5rem;
+  padding: 0.5rem;
+  font: inherit;
+  color: var(--text-primary);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  font-variant-numeric: tabular-nums;
+}
+.pq > button:hover {
+  background: var(--table-row-hover);
+}
+.pq > button:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}
+.pq-motivo {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.pq > .pq-motivo {
+  grid-template-columns: minmax(0, 1fr) 8.5rem;
+}
+.pq-nome {
+  font-weight: 500;
+}
+.pq-n {
+  font-weight: 600;
+  text-align: right;
+}
+.pq-barra i {
+  display: block;
+  height: 10px;
+  background: var(--faixa-critico);
+}
+.pq-pct {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  text-align: right;
+}
+.pq-pct strong {
+  color: var(--text-primary);
+}
+.pq-acima {
+  font-weight: 600;
+  color: var(--faixa-critico);
+}
+.pq > .pq-janela {
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
+}
+.pq-total {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.pq-pilha {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 2px;
+  height: 12px;
+}
+.pq-pilha i {
+  flex: 0 1 0;
+  min-width: 3px;
+}
+.pq > .pq-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.8125rem;
+}
+.pq-legenda i {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.35rem;
+}
