@@ -1,5 +1,6 @@
 // Regras do topo do Painel (src/ui/painel/resumoDia.ts)
 import assert from "node:assert/strict";
+import { horaDoToa } from "../src/core/utils.ts";
 import { distanciaDoLimite, filtrosDeAcao, fimDaJanela, haQuanto, minutoDosDados, partesDoDia, textoDoLimite } from "../src/ui/painel/resumoDia.ts";
 
 let ok = 0;
@@ -56,6 +57,10 @@ teste("janela vencida e vencendo valem na hora do arquivo; iniciada e sem janela
 teste("hora dos dados: mesmo dia, dia seguinte (acabou) e véspera (não começou)", () => {
   const em = (d, h, m) => new Date(2026, 11, d, h, m).getTime();
   assert.deepEqual([minutoDosDados("2026-12-23", em(23, 13, 12)), minutoDosDados("2026-12-23", em(24, 7, 0)), minutoDosDados("2026-12-23", em(22, 20, 0)), minutoDosDados("", 1)], [792, 1440, -1, null]);
+});
+teste("hora do TOA: o relógio do .xlsx (UTC) lido como hora local volta para a hora certa", () => {
+  assert.equal(horaDoToa(new Date(2026, 11, 21, 17, 0).getTime()), Date.UTC(2026, 11, 21, 17, 0));
+  assert.deepEqual([horaDoToa(0), horaDoToa(undefined)], [0, 0]);
 });
 teste("há quanto tempo", () => {
   const t = (h, m) => new Date(2026, 11, 23, h, m).getTime();

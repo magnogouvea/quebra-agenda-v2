@@ -2,7 +2,7 @@
 // ainda dá para salvar. Substitui os cartões de números e o gráfico "Status das atividades".
 import { useEffect, useMemo, useState } from "react";
 import { Historico, type HistoricoDados } from "../../core/Historico";
-import { fmtDataHora, fmtHora } from "../../core/utils";
+import { fmtDataHora, fmtHora, horaDoToa } from "../../core/utils";
 import { CONFIG, fmtNum, fmtPct, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 import type { ListaAberta } from "./Lista";
@@ -46,7 +46,7 @@ export function CabecalhoDia({
 }) {
   const agora = useAgora();
   const dia = Historico.diaIso(retrato.dataRef);
-  const gerado = Number(retrato.arquivo?.modificadoEm) || 0;
+  const gerado = horaDoToa(retrato.arquivo?.modificadoEm);
   const relativo = gerado ? haQuanto(gerado, agora) : null;
   return (
     <header className="dashboard-header rd-cabecalho">
@@ -170,7 +170,7 @@ export function ResumoDia({
   const meta = textoDaMeta(lista);
   const partes = partesDoDia(lista);
   const revertidas = lista.filter((a) => a.revertida).length;
-  const gerado = Number(retrato.arquivo?.modificadoEm) || 0;
+  const gerado = horaDoToa(retrato.arquivo?.modificadoEm);
   const minuto = minutoDosDados(Historico.diaIso(retrato.dataRef), gerado);
   const acao = filtrosDeAcao(minuto);
   const conta = (f: (a: Atividade) => boolean) => lista.filter(f).length;

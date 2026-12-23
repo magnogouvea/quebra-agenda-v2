@@ -54,6 +54,9 @@ export async function lerArquivo(file: File, progresso: (f: number | null, texto
       console.warn("Leitor rápido falhou, usando o SheetJS:", e);
     }
   }
+  // sem a hora de dentro do .xlsx vale a data do arquivo, que já é a certa: guarda do mesmo
+  // jeito que a de dentro do .xlsx (veja horaDoToa em core/utils)
+  arquivo.modificadoEm += new Date(arquivo.modificadoEm).getTimezoneOffset() * 60000;
   progresso(0.2, "Lendo o arquivo (modo compatível, pode demorar)…");
   const XLSX = await garantirXLSX();
   await new Promise((r) => setTimeout(r, 30));

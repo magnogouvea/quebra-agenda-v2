@@ -92,6 +92,17 @@ export function fmtDataHora(ms: number | string | Date): string {
     : d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
+/**
+ * Hora em que o TOA GEROU o arquivo, para MOSTRAR e para contar prazos (igual ao Farol v6.84).
+ * O .xlsx guarda essa hora em UTC e o leitor a lê como hora local: no Brasil, 3 h a mais. Os
+ * valores guardados ficam como estão (todos têm o mesmo desvio, então "o mais novo vence"
+ * continua certo); só o que aparece na tela e os prazos passam por aqui.
+ */
+export function horaDoToa(ms: unknown): number {
+  const n = Number(ms) || 0;
+  return n ? n - new Date(n).getTimezoneOffset() * 60000 : 0;
+}
+
 export function fmtHora(ms: number | string | Date): string {
   const d = new Date(ms);
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });

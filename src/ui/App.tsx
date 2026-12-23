@@ -3,7 +3,7 @@ import { ArquivoAcumulado, diaDe } from "../core/AcumuladoUf";
 import { ArquivoBruto } from "../core/ArquivoBruto.js";
 import { Historico, type HistoricoDados } from "../core/Historico";
 import { ToaStorage } from "../core/ToaStorage.js";
-import { APP_VERSION, fmtDataHora, showToast } from "../core/utils";
+import { APP_VERSION, fmtDataHora, showToast, horaDoToa } from "../core/utils";
 import { PaginaNacional } from "./mapa/PaginaNacional";
 import { CONFIG, fmtNum, QuebraService as QS, ToaLeitor } from "./domain";
 import { Evolucao } from "./painel/Evolucao";
@@ -356,7 +356,7 @@ export default function App() {
   }
 
   const dia = Historico.diaIso(dataRef);
-  const gerado = Number(retrato?.arquivo?.modificadoEm) || 0;
+  const gerado = horaDoToa(retrato?.arquivo?.modificadoEm);
   const temFiltro = filtrada.length !== base.length;
   async function copiarResumo() {
     const copiou = await copiarTexto(montarResumo({ lista: filtrada, dia, gerado, regional, segmento, temFiltro }));
