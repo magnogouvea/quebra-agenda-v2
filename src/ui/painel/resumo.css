@@ -355,3 +355,64 @@
     display: none;
   }
 }
+
+/* Ranking: o motivo principal das quebras, embaixo do nome do grupo */
+.nivel-0 > .arv-resumo .arv-titulo .rank-motivo {
+  flex: 1 0 100%;
+  padding-left: 2.15rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-stretch: normal;
+  color: var(--text-secondary);
+}
+.rank-motivo b {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.ranking-ordem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  align-items: center;
+}
+.ranking-ordem .btn-group {
+  margin-left: 0 !important;
+}
+
+.painel.mg-botao {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  font: inherit;
+  color: var(--text-primary);
+  text-align: left;
+}
+.mg-botao:hover {
+  background: var(--table-row-hover);
+}
+.mg-botao:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* Ranking no celular: nome e motivo em cima, os cinco números embaixo (QUEBRA e QB% sempre à vista) */
+@media (max-width: 575px) {
+  .arvore.ranking-barras .arv-cabecalho,
+  .arvore.ranking-barras .arv-linha {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(4.6rem, 1.4fr);
+    min-width: 0;
+  }
+  .arvore.ranking-barras .arv-cabecalho > :first-child {
+    display: none;
+  }
+  .arvore.ranking-barras .arv-cabecalho {
+    font-size: 0.66rem;
+  }
+  .arvore.ranking-barras .arv-linha > .arv-titulo {
+    grid-column: 1 / -1;
+  }
+}

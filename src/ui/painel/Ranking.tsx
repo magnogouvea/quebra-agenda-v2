@@ -7,6 +7,7 @@ import { CONFIG, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 import { Arvore, type NoArvore } from "./Arvore";
 import { Cartoes } from "./Cartao";
+import { motivoPrincipal } from "./motivo.ts";
 
 // Atividades "em aberto" (coluna ABERTAS): ainda não foram baixadas no TOA
 export const ABERTAS = [
@@ -257,6 +258,7 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
       const cods = modo === "todos" ? QS.agrupar(g.itens.filter((a: Atividade) => a.cb), "cb", "total", "(sem código)") : null;
       const ofensor = cods && cods.length ? cods[0] : null;
       const ofensorQb = ofensor ? ofensor.itens.filter((a: Atividade) => a.quebra).length : 0;
+      const motivo = ofensor ? null : motivoPrincipal(g.itens); // no modo "todos" já aparece o maior ofensor
       const ab = abertasDe(g.porStatus || {});
       return {
         id: base,
@@ -268,6 +270,11 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
             {ofensor && (
               <span className="arv-ofensor" title="Código de baixa mais frequente do grupo (por total de baixas)">
                 Maior ofensor: <ChipCod cod={ofensor.chave} ok={!ofensorQb} /> <b>{fmtNum(ofensor.total)}</b>
+              </span>
+            )}
+            {motivo && (
+              <span className="rank-motivo" title={motivo.dica}>
+                {motivo.texto}: <b>{motivo.conta}</b>
               </span>
             )}
           </>

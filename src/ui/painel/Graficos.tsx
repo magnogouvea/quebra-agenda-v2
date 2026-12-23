@@ -206,9 +206,9 @@ function cfgProducaoHora(lista: Atividade[]): Config | null {
 
 // ---------- tela ----------
 
-function Cartao({ icone, titulo, extra, children }: { icone: string; titulo: string; extra?: string; children: React.ReactNode }) {
+function Cartao({ icone, titulo, extra, classe = "col-md-6", children }: { icone: string; titulo: string; extra?: string; classe?: string; children: React.ReactNode }) {
   return (
-    <div className="col-md-6 col-xl-4">
+    <div className={classe}>
       <div className="card h-100">
         <div className="card-header">
           <h2 className="h6 mb-0">
@@ -234,58 +234,51 @@ const Vazio = ({ id, texto }: { id: string; texto: string }) => (
   </p>
 );
 
+/** Gráficos do dia, sempre à vista. */
 export function Graficos({ lista }: { lista: Atividade[] }) {
   const janelas = useMemo(() => cfgJanelas(lista), [lista]);
-  const un = useMemo(() => cfgUn(lista), [lista]);
   const codigos = useMemo(() => cfgCodigos(lista), [lista]);
+  return (
+    <div className="row g-3 mb-4 graficos-painel">
+      <Cartao icone="fa-clock" titulo="Atividades por janela">
+        <Grafico id="chartJanelas" rotulo="Atividades por janela de serviço, divididas por resultado" config={janelas} />
+      </Cartao>
+      <Cartao icone="fa-barcode" titulo="Códigos de baixa das quebras">
+        {codigos ? (
+          <Grafico id="chartCodigos" rotulo="Códigos de baixa mais frequentes nas quebras" config={codigos} />
+        ) : (
+          <Vazio id="chartCodigos" texto="Nenhuma quebra" />
+        )}
+      </Cartao>
+    </div>
+  );
+}
+
+/** Gráficos de análise: ficam em "Mais gráficos". */
+export function GraficosAnalise({ lista }: { lista: Atividade[] }) {
+  const un = useMemo(() => cfgUn(lista), [lista]);
   const hora = useMemo(() => cfgProducaoHora(lista), [lista]);
   return (
-    <>
-      <div className="row g-3 mb-4 graficos-painel">
-        <Cartao icone="fa-clock" titulo="Atividades por janela">
-          <Grafico id="chartJanelas" rotulo="Atividades por janela de serviço, divididas por resultado" config={janelas} />
-        </Cartao>
-        <Cartao icone="fa-building" titulo="QB% por U.N" extra="(12 piores)">
-          {un ? (
-            <Grafico id="chartUn" rotulo="Percentual de quebra por unidade" config={un} />
-          ) : (
-            <Vazio id="chartUn" texto="Nenhuma atividade concluída" />
-          )}
-        </Cartao>
-        <Cartao icone="fa-barcode" titulo="Códigos de baixa das quebras">
-          {codigos ? (
-            <Grafico id="chartCodigos" rotulo="Códigos de baixa mais frequentes nas quebras" config={codigos} />
-          ) : (
-            <Vazio id="chartCodigos" texto="Nenhuma quebra" />
-          )}
-        </Cartao>
-      </div>
-
-      <div className="row g-3 mb-4">
-        <div className="col-12">
-          <div className="card">
-            <div className="card-header">
-              <h2 className="h6 mb-0">
-                <i className="fas fa-chart-line me-2" aria-hidden="true" />
-                Produção ao longo do dia{" "}
-                <small className="text-muted fw-normal">(conectados e quebras a cada 30 min, pela hora da baixa)</small>
-              </h2>
-            </div>
-            <div className="card-body">
-              {hora ? (
-                <Grafico
-                  id="chartProducaoHora"
-                  rotulo="Conectados e quebras ao longo do dia, em faixas de 30 minutos"
-                  config={hora}
-                  classe="chart-container-hora"
-                />
-              ) : (
-                <Vazio id="chartProducaoHora" texto="Nenhuma atividade concluída" />
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+    <div className="row g-3 mb-4 graficos-painel">
+      <Cartao icone="fa-chart-line" titulo="Produção ao longo do dia" extra="(conectados e quebras a cada 30 min, pela hora da baixa)" classe="col-xl-8">
+        {hora ? (
+          <Grafico
+            id="chartProducaoHora"
+            rotulo="Conectados e quebras ao longo do dia, em faixas de 30 minutos"
+            config={hora}
+            classe="chart-container-hora"
+          />
+        ) : (
+          <Vazio id="chartProducaoHora" texto="Nenhuma atividade concluída" />
+        )}
+      </Cartao>
+      <Cartao icone="fa-building" titulo="QB% por U.N" extra="(12 piores)" classe="col-xl-4">
+        {un ? (
+          <Grafico id="chartUn" rotulo="Percentual de quebra por unidade" config={un} />
+        ) : (
+          <Vazio id="chartUn" texto="Nenhuma atividade concluída" />
+        )}
+      </Cartao>
+    </div>
   );
 }

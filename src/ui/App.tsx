@@ -8,7 +8,8 @@ import { PaginaNacional } from "./mapa/PaginaNacional";
 import { CONFIG, fmtNum, QuebraService as QS, ToaLeitor } from "./domain";
 import { Evolucao } from "./painel/Evolucao";
 import { Filtros, regionaisComDados } from "./painel/Filtros";
-import { Graficos } from "./painel/Graficos";
+import { Graficos, GraficosAnalise } from "./painel/Graficos";
+import { MaisGraficos } from "./painel/MaisGraficos";
 import { Navbar, type Aba } from "./painel/Navbar";
 import { Avisos } from "./painel/Avisos";
 import { Lista, type ListaAberta } from "./painel/Lista";
@@ -517,7 +518,10 @@ export default function App() {
 
                   <Graficos lista={filtrada} />
 
-                  <Evolucao historico={historico} segmento={segmento} regional={regional} dataRef={dataRef} />
+                  <MaisGraficos>
+                    <GraficosAnalise lista={filtrada} />
+                    <Evolucao historico={historico} segmento={segmento} regional={regional} dataRef={dataRef} />
+                  </MaisGraficos>
 
                   {lista && <Lista lista={lista} filtrada={filtrada} dataRef={dataRef} onFechar={() => setLista(null)} />}
                 </div>
