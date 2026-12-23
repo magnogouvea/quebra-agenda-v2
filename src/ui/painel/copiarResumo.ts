@@ -17,7 +17,7 @@ export function montarResumo({ lista, dia, gerado, regional, segmento, temFiltro
   const limite = textoDoLimite(m.quebras, m.concl);
   if (limite) {
     linhas.push(`Quebra: ${fmtPct(m.qb)} (${fmtNum(m.quebras)} de ${fmtNum(m.concl)} concluídas)`);
-    linhas.push(`${limite.forte} ${limite.resto}.`);
+    linhas.push(`${limite.forte} ${limite.resto}`);
     const meta = textoDaMeta(lista);
     if (meta) linhas.push(meta);
   } else linhas.push("Nenhuma atividade concluída ainda.");

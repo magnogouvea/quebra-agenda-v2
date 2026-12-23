@@ -349,14 +349,6 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
         tituloColuna={dim.rotulo.toUpperCase()}
         vazio={soQb ? "Nenhum grupo com quebra nas atividades mostradas 🎉" : "Nenhuma atividade com os filtros atuais"}
       />
-      <p className="dica small text-muted mt-2 mb-0">
-        <i className="fas fa-lightbulb" /> Clique para abrir:{" "}
-        {modo === "horario"
-          ? "grupo → quebras na ordem em que foram baixadas no TOA → detalhes"
-          : modo === "codigo"
-            ? "grupo → código de quebra → contrato → detalhes"
-            : "grupo → código de baixa (todos) → contrato → detalhes"}
-      </p>
     </section>
   );
 }

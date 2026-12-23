@@ -185,7 +185,7 @@ export function GraficosAnalise({ lista }: { lista: Atividade[] }) {
   const hora = useMemo(() => cfgProducaoHora(lista), [lista]);
   return (
     <div className="row g-3 mb-4 graficos-painel">
-      <Cartao icone="fa-chart-line" titulo="Produção ao longo do dia" extra="(conectados e quebras a cada 30 min, pela hora da baixa)" classe="col-xl-8">
+      <Cartao icone="fa-chart-line" titulo="Produção ao longo do dia" classe="col-xl-8">
         {hora ? (
           <Grafico
             id="chartProducaoHora"

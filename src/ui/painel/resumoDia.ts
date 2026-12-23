@@ -150,8 +150,7 @@ export function metaDoDia(lista: Atividade[]) {
 export function textoDaMeta(lista: Atividade[]): string | null {
   const x = metaDoDia(lista);
   if (!x) return null;
-  if (x.podem < 0) return `Mesmo sem mais nenhuma quebra, o dia fecha acima de ${x.limite}%.`;
-  if (x.podem >= x.abertas) return `O dia já fecha em até ${x.limite}%, mesmo que as ${x.abertas.toLocaleString("pt-BR")} abertas quebrem.`;
-  if (!x.podem) return `Para fechar em até ${x.limite}%, nenhuma das ${x.abertas.toLocaleString("pt-BR")} abertas pode quebrar.`;
-  return `Para fechar o dia em até ${x.limite}%, ${x.podem === 1 ? "só pode quebrar 1" : `podem quebrar no máximo ${x.podem.toLocaleString("pt-BR")}`} das ${x.abertas.toLocaleString("pt-BR")} abertas.`;
+  if (x.podem < 0) return `Meta de ${x.limite}% fora de alcance`;
+  if (x.podem >= x.abertas) return `Meta de ${x.limite}% garantida`;
+  return `Meta de ${x.limite}%: até ${pl(x.podem, "quebra", "quebras")} nas ${x.abertas.toLocaleString("pt-BR")} abertas`;
 }

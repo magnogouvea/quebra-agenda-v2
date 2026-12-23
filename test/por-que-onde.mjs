@@ -31,8 +31,8 @@ teste("motivos: vale o arquivo gerado mais tarde e guarda 15 dias", () => {
 teste("meta do dia", () => {
   // 30 quebras em 100, 100 abertas, limite 27%: 54 no fim, então mais 24
   assert.deepEqual(metaDoDia([...q(A, 30), ...ok(70), ...ab("pendente", 100)]), { limite: 27, abertas: 100, podem: 24 });
-  assert.match(textoDaMeta([...q(A, 50), ...ok(50), ...ab("pendente", 2)]), /Mesmo sem mais nenhuma/);
-  assert.match(textoDaMeta([...q(A, 1), ...ok(99), ...ab("em rota", 2)]), /já fecha/);
+  assert.match(textoDaMeta([...q(A, 50), ...ok(50), ...ab("pendente", 2)]), /fora de alcance/);
+  assert.match(textoDaMeta([...q(A, 1), ...ok(99), ...ab("em rota", 2)]), /garantida/);
   assert.equal(textoDaMeta([...q(A, 1), ...ok(9)]), null); // nada aberto
   assert.equal(textoDaMeta(ab("pendente", 3)), null); // nada concluído
 });

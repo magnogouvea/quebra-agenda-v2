@@ -262,10 +262,6 @@
 .rd-nota button:hover {
   color: var(--text-primary);
 }
-.rd-regras {
-  margin: 0.35rem 0 0;
-  font-size: 0.8125rem;
-}
 
 .painel.rd-acoes {
   display: flex;
@@ -432,7 +428,7 @@
   padding: 1.1rem 1.25rem;
 }
 .pq h2 {
-  margin: 0;
+  margin: 0 0 0.5rem;
   font-size: 1.05rem;
   font-weight: 700;
 }

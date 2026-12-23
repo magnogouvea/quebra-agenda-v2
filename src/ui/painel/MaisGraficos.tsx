@@ -25,7 +25,6 @@ export function MaisGraficos({ children }: { children: ReactNode }) {
       <button type="button" className="painel mg-botao" aria-expanded={aberto} onClick={alternar}>
         <i className={`fas fa-chevron-${aberto ? "up" : "down"}`} aria-hidden="true" />
         <strong>{aberto ? "Menos gráficos" : "Mais gráficos"}</strong>
-        <span className="texto-suave">Produção ao longo do dia, QB% por U.N e evolução diária</span>
       </button>
       {aberto ? <div className="mt-3">{children}</div> : null}
     </section>

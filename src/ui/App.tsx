@@ -398,6 +398,7 @@ export default function App() {
               totalGeral={todasGerais.length}
               regionais={regionaisComDados(todasGerais, "").length}
               fonte={fonte}
+              regras={regras}
               onCopiar={visao === "painel" && filtrada.length ? copiarResumo : undefined}
             />
           ) : (
@@ -534,12 +535,10 @@ export default function App() {
 
                   <ResumoDia
                     lista={filtrada}
-                    temFiltro={temFiltro}
                     retrato={retrato}
                     historico={historico}
                     segmento={segmento}
                     regional={regional}
-                    regras={regras}
                     abrir={setLista}
                   />
                   <Avisos lista={filtrada} abrir={setLista} />

@@ -101,11 +101,6 @@ export function Evolucao({ historico, segmento, regional, dataRef }: { historico
               Evolução diária · {regional} · {seg.rotulo}
             </h2>
           </div>
-          <p className="small text-muted mb-1" id="evolucao-nota">
-            {serie.length < 2
-              ? "O histórico é montado a cada arquivo importado (um por dia). Importe também arquivos de dias anteriores para preencher a evolução."
-              : `Últimos ${serie.length} dia(s) com arquivo importado. Os filtros do quadro "Filtros" não se aplicam aqui.`}
-          </p>
           {config ? (
             <Grafico id="chartEvolucao" rotulo="QB% e concluídas dia a dia" config={config} />
           ) : (
@@ -147,9 +142,6 @@ export function Evolucao({ historico, segmento, regional, dataRef }: { historico
               </>
             )}
           </div>
-          <p className="dica mb-0 mt-2">
-            <i className="fas fa-lightbulb" /> ▲▼ verde = melhorou, vermelho = piorou
-          </p>
         </section>
       </div>
     </div>

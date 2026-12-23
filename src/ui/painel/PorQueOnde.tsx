@@ -19,14 +19,8 @@ export function Motivos({ lista, dias, dia, segmento, regional, temFiltro, abrir
   const resto = linhas.slice(MOSTRA);
   return (
     <section className="painel h-100 pq" id="motivos">
-      <h2>Por que quebrou</h2>
-      <p className="texto-suave">
-        {!total
-          ? "Nenhuma quebra nas atividades mostradas."
-          : nDias
-            ? `Parte de cada motivo nas ${fmtNum(total)} quebras, comparada ${nDias === 1 ? "ao dia anterior importado" : `aos ${nDias} dias anteriores importados`}.`
-            : `Parte de cada motivo nas ${fmtNum(total)} quebras. ${temFiltro ? "Com filtros, não há comparação com outros dias." : "A comparação aparece quando houver um dia anterior importado."}`}
-      </p>
+      <h2 title={nDias ? `Comparado a ${nDias} dia(s) anterior(es) importado(s)` : undefined}>Por que quebrou</h2>
+      {total ? null : <p className="texto-suave">Nenhuma quebra</p>}
       {linhas.slice(0, MOSTRA).map((l) => (
         <button key={l.cod} type="button" className="pq-motivo" title={`${l.cod || "Sem código de baixa"}. Ver a lista`} onClick={() => abrir({ titulo: `Quebras · ${l.cod || "sem código de baixa"}`, filtro: (a) => a.quebra && String(a.cb || "").trim() === l.cod })}>
           <span className="pq-nome">{codigoFrase(l.cod)}</span>
@@ -54,8 +48,7 @@ export function Janelas({ lista, minuto, gerado, abrir }: { lista: Atividade[]; 
   const noDia = minuto !== null && minuto >= 0 && minuto < 1440;
   return (
     <section className="painel h-100 pq" id="janelas">
-      <h2>Janelas do dia</h2>
-      <p className="texto-suave">{noDia ? `Prazos contados às ${fmtHora(gerado)}, hora dos dados.` : "Situação de cada janela nos dados do TOA."}</p>
+      <h2 title={noDia ? `Prazos às ${fmtHora(gerado)}, hora dos dados do TOA` : undefined}>Janelas do dia</h2>
       {janelas.map((j) => (
         <button key={j.janela} type="button" className="pq-janela" title={j.partes.map((p) => `${p.rotulo}: ${p.n}`).join("\n")} onClick={() => abrir(j.paradas ? { titulo: `Janela ${j.janela} · não iniciadas`, filtro: (a) => (a.janela || "Sem janela") === j.janela && j.parada(a) } : { titulo: `Janela ${j.janela}`, filtro: (a) => (a.janela || "Sem janela") === j.janela })}>
           <strong className="pq-hora">{j.janela}</strong>

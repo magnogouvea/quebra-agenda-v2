@@ -32,6 +32,7 @@ export function CabecalhoDia({
   totalGeral,
   regionais,
   fonte,
+  regras,
   onCopiar,
 }: {
   retrato: any;
@@ -40,6 +41,7 @@ export function CabecalhoDia({
   totalGeral: number;
   regionais: number;
   fonte: string;
+  regras: string;
   onCopiar?: () => void;
 }) {
   const agora = useAgora();
@@ -68,6 +70,7 @@ export function CabecalhoDia({
           <span>{retrato.arquivo?.nome || "Arquivo do TOA"}</span>
           <span>importado em {fmtDataHora(retrato.importadoEm)}</span>
           <span>{fonte}</span>
+          {regras ? <span id="segmento-regras">{regras}</span> : null}
           <span>
             {fmtNum(totalGeral)} atividades em {fmtNum(regionais)} regionais
           </span>
@@ -117,11 +120,11 @@ function UltimosDias({ historico, segmento, regional }: { historico: HistoricoDa
         .slice(-DIAS),
     [historico, segId, regional],
   );
-  if (serie.length < 2) return <p className="rd-dias-vazio texto-suave">A evolução aparece a partir do 2º dia importado.</p>;
+  if (serie.length < 2) return <p className="rd-dias-vazio texto-suave">Sem dias anteriores</p>;
   const max = Math.max(30, ...serie.map((x) => x.qb));
   return (
     <div className="rd-dias">
-      <span className="texto-suave">QB% nos últimos {serie.length} dias importados, sem filtros</span>
+      <span className="texto-suave" title="Dias importados neste navegador. Os filtros não se aplicam.">Últimos {serie.length} dias</span>
       <ol>
         {serie.map((x) => (
           <li key={x.dia} title={`${Historico.rotuloDia(x.dia)}: ${fmtPct(x.qb)}`}>
@@ -148,21 +151,17 @@ function Acao({ n, tom, texto, titulo, filtro, abrir }: { n: number; tom: string
 
 export function ResumoDia({
   lista,
-  temFiltro,
   retrato,
   historico,
   segmento,
   regional,
-  regras,
   abrir,
 }: {
   lista: Atividade[];
-  temFiltro: boolean;
   retrato: any;
   historico: HistoricoDados;
   segmento: string;
   regional: string;
-  regras: string;
   abrir: Abrir;
 }) {
   const m = QS.metricas(lista);
@@ -178,8 +177,6 @@ export function ResumoDia({
   const vencidas = conta(acao.vencidas);
   const vencendo = conta(acao.vencendo);
   const reincidentes = conta(acao.reincidentes);
-  // "às 13:12" só quando o arquivo é do próprio dia; depois dele, a janela venceu e pronto
-  const as = minuto !== null && minuto >= 0 && minuto < 1440 ? ` às ${fmtHora(gerado)}` : "";
 
   return (
     <>
@@ -201,7 +198,6 @@ export function ResumoDia({
                 <p className="rd-frase">
                   <span>
                     <strong>{limite.forte}</strong> {limite.resto}
-                    {temFiltro ? ", com os filtros" : ""}.
                   </span>
                 </p>
                 <ReguaQb qb={m.qb} />
@@ -209,7 +205,7 @@ export function ResumoDia({
               </>
             ) : (
               <p className="rd-frase">
-                <span>Nenhuma atividade concluída ainda. O QB% aparece com a primeira baixa.</span>
+                <span>Nenhuma concluída ainda</span>
               </p>
             )}
           </div>
@@ -233,7 +229,7 @@ export function ResumoDia({
         </div>
         <p className="rd-nota texto-suave">
           <button type="button" onClick={() => abrir({ titulo: "Concluídas", filtro: (a) => a.concl })}>
-            {fmtNum(m.concl)} concluídas (conectadas + quebras)
+            {fmtNum(m.concl)} concluídas
           </button>
           {revertidas ? (
             <button type="button" onClick={() => abrir({ titulo: "Reversões", filtro: (a) => !!a.revertida })}>
@@ -241,22 +237,17 @@ export function ResumoDia({
             </button>
           ) : null}
         </p>
-        {regras ? (
-          <p className="rd-regras texto-suave" id="segmento-regras">
-            {regras}
-          </p>
-        ) : null}
       </section>
 
       <section className="painel rd-acoes mb-3" aria-label="Precisa de ação" id="precisa-acao">
         {vencidas || vencendo || reincidentes ? (
           <>
-            <Acao n={vencidas} tom="critico" texto={`${vencidas === 1 ? "não iniciada" : "não iniciadas"} e com a janela já vencida${as}`} titulo="Não iniciadas com a janela vencida" filtro={acao.vencidas} abrir={abrir} />
-            <Acao n={vencendo} tom="alerta" texto={`${vencendo === 1 ? "não iniciada" : "não iniciadas"}, com a janela acabando em até 1 hora`} titulo="Janela acabando em até 1 hora" filtro={acao.vencendo} abrir={abrir} />
-            <Acao n={reincidentes} tom="alerta" texto={`${reincidentes === 1 ? "reincidente" : "reincidentes"} ainda em aberto`} titulo="Reincidentes ainda em aberto" filtro={acao.reincidentes} abrir={abrir} />
+            <Acao n={vencidas} tom="critico" texto="Janela vencida" titulo="Não iniciadas com a janela vencida" filtro={acao.vencidas} abrir={abrir} />
+            <Acao n={vencendo} tom="alerta" texto="Vencem em até 1 hora" titulo="Janela acabando em até 1 hora" filtro={acao.vencendo} abrir={abrir} />
+            <Acao n={reincidentes} tom="alerta" texto="Reincidentes em aberto" titulo="Reincidentes ainda em aberto" filtro={acao.reincidentes} abrir={abrir} />
           </>
         ) : (
-          <p className="mb-0">Nenhuma atividade parada com a janela vencida{as}.</p>
+          <p className="mb-0">Nenhuma janela vencida</p>
         )}
       </section>
     </>
