@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && tsc -p tsconfig.node.json && vite build",
     "preview": "vite preview --port 4173 --strictPort",
-    "test": "tsx test/parity.ts && tsx test/resumo-dia.ts && tsx test/motivo.ts && tsx test/por-que-onde.ts && tsx test/quem-quebra.ts",
+    "test": "tsx test/parity.ts && tsx test/resumo-dia.ts && tsx test/motivo.ts && tsx test/por-que-onde.ts && tsx test/quem-quebra.ts && tsx test/alertas.ts",
     "sincronizar": "tsx scripts/sincronizar-nucleo.ts ../quebra-agenda/quebra-agenda-deploy",
     "test:farol": "tsx test/paridade-farol.ts ../quebra-agenda/quebra-agenda-deploy",
     "typecheck": "tsc -b && tsc -p tsconfig.node.json"

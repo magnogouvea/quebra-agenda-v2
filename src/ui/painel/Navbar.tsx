@@ -33,11 +33,13 @@ export function Navbar({
   aba,
   setAba,
   acoes,
+  alertas,
   onBackup,
 }: {
   aba: Aba;
   setAba: (a: Aba) => void;
   acoes?: ReactNode;
+  alertas?: ReactNode;
   onBackup?: () => void;
 }) {
   const atual = PAGINAS.find((p) => p.aba === aba);
@@ -77,6 +79,7 @@ export function Navbar({
             ) : null}
           </div>
           <div className="d-flex align-items-center flex-wrap gap-2">
+            {alertas}
             <span id="acoes-slot" className="d-flex align-items-center">
               {acoes}
             </span>

@@ -12,6 +12,7 @@ import { baixarExcel, linhaExcel, nomeArquivoExcel } from "./excel";
 export interface ListaAberta {
   titulo: string;
   filtro: (a: Atividade) => boolean;
+  tudo?: boolean; // ignora o segmento e os filtros da tela (alertas)
 }
 
 type A = Atividade & Record<string, any>;

@@ -11,6 +11,8 @@ import { Filtros, regionaisComDados } from "./painel/Filtros";
 import { GraficosAnalise } from "./painel/Graficos";
 import { MaisGraficos } from "./painel/MaisGraficos";
 import { Navbar, type Aba } from "./painel/Navbar";
+import { Alertas } from "./painel/Alertas";
+import { guardarAlertas, lerAlertas, registrarAlertas, verAlertas, type EstadoAlertas } from "./painel/alertas.ts";
 import { copiarTexto, montarResumo } from "./painel/copiarResumo";
 import { CHAVE_MOTIVOS, registrarDia, validarDias, type DiasMotivos } from "./painel/diasMotivos";
 import { Janelas, Motivos } from "./painel/PorQueOnde";
@@ -117,6 +119,14 @@ export default function App() {
   const motivosRef = useRef<DiasMotivos>({});
   // contrato -> parceiro, canal e subgrupo (agenda D-0 e planilha geral)
   const parceirosRef = useRef<any>(null);
+  // sino: quebras que entraram desde o último arquivo visto
+  const [alertas, setAlertas] = useState<EstadoAlertas | null>(lerAlertas);
+  const mudarAlertas = (f: (e: EstadoAlertas | null) => EstadoAlertas | null) =>
+    setAlertas((e) => {
+      const novo = f(e);
+      if (novo !== e) guardarAlertas(novo);
+      return novo;
+    });
   const importandoRef = useRef(false);
   const fila = useRef<Promise<unknown>>(Promise.resolve());
   const naFila = (tarefa: () => Promise<unknown>) => {
@@ -211,6 +221,9 @@ export default function App() {
     retratoRef.current = r;
     setRetrato(r);
     setOrigem(de);
+    const geradoToa = horaDoToa(r.arquivo?.modificadoEm);
+    const diaToa = Historico.diaIso(r.dataRef, r.arquivo?.modificadoEm);
+    mudarAlertas((e) => registrarAlertas(e, atividades.filter((a) => a.quebra), diaToa, geradoToa, minutoDosDados(diaToa, geradoToa)));
     setTodasGerais(atividades);
     setDataRef(r.dataRef);
     setUfsArquivo(r.ufs);
@@ -358,6 +371,12 @@ export default function App() {
   const dia = Historico.diaIso(dataRef);
   const gerado = horaDoToa(retrato?.arquivo?.modificadoEm);
   const temFiltro = filtrada.length !== base.length;
+  const quebrasDaRegional = useMemo(() => todas.filter((a) => a.quebra), [todas]);
+  function abrirDoAlerta(l: ListaAberta) {
+    setAba("painel");
+    if (visao === "regionais") setVisao("painel");
+    setLista(l);
+  }
   async function copiarResumo() {
     const copiou = await copiarTexto(montarResumo({ lista: filtrada, dia, gerado, regional, segmento, temFiltro }));
     if (copiou) showToast("É só colar no WhatsApp, no Teams ou no e-mail.", "success", "Resumo copiado");
@@ -399,7 +418,21 @@ export default function App() {
 
   return (
     <>
-      <Navbar aba={aba} setAba={setAba} acoes={acoes} onBackup={() => setAbrirBackup((n) => n + 1)} />
+      <Navbar
+        aba={aba}
+        setAba={setAba}
+        alertas={
+          retrato ? (
+            <Alertas
+              quebras={quebrasDaRegional}
+              estado={alertas?.dia === dia ? alertas : null}
+              onVer={(chaves) => mudarAlertas((e) => verAlertas(e, chaves))}
+              abrirContrato={(ctr) => abrirDoAlerta({ titulo: `Contrato ${ctr}`, filtro: (a) => a.ctr === ctr, tudo: true })}
+              abrirTodas={() => abrirDoAlerta({ titulo: "Quebras", filtro: (a) => a.quebra, tudo: true })}
+            />
+          ) : null
+        }
+        acoes={acoes} onBackup={() => setAbrirBackup((n) => n + 1)} />
       <Backup abrir={abrirBackup} />
       <input
         ref={inputRef}
@@ -595,7 +628,7 @@ export default function App() {
                     <Evolucao historico={historico} segmento={segmento} regional={regional} dataRef={dataRef} />
                   </MaisGraficos>
 
-                  {lista && <Lista lista={lista} filtrada={filtrada} dataRef={dataRef} onFechar={() => setLista(null)} />}
+                  {lista && <Lista lista={lista} filtrada={lista.tudo ? todas : filtrada} dataRef={dataRef} onFechar={() => setLista(null)} />}
                 </div>
               )}
 
