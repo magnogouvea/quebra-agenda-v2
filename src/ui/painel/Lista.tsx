@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BaseReincidentes } from "../../core/BaseReincidentes";
 import { Historico } from "../../core/Historico";
 import { fmtNum, QuebraService as QS } from "../domain";
+import { buscaCombina } from "../../core/utils";
 import type { Atividade } from "../types";
 import { BadgeStatus } from "./Cartao";
 import { baixarExcel, linhaExcel, nomeArquivoExcel } from "./excel";
@@ -26,16 +27,18 @@ function codigosAnteriores(a: A): string {
   return [...cods].filter(Boolean).join(" ");
 }
 
+/** Tudo o que a busca olha numa atividade (lista e ranking). */
+export function textoDaAtividade(at: Atividade): string {
+  const a = at as A;
+  return `${a.ctr} ${a.os} ${a.login} ${a.cid} ${a.un} ${a.subcluster} ${a.endCompleto} ${a.node} ${a.janela} ${a.ativ} ${a.tos} ${QS.infoStatus(a.st).rotulo} ${a.st} ${a.stos} ${a.cb} ${a.parceiro} ${a.canal} ${a.subgrupo} ${a.reinc ? "reincidente" : ""} ${a.ipfixo ? `ip fixo ${a.ipfixo}` : ""} ${codigosAnteriores(a)} ${a.alarme ? `alarme ${a.alarme}` : ""} ${a.alarmeFora ? "fora da regra" : ""}`.replace(/\b(undefined|null)\b/g, "");
+}
+
 /** Itens da lista: filtro do cartão + busca, já ordenados (igual ao Farol). */
 export function itensDaLista(filtrada: Atividade[], filtro: (a: Atividade) => boolean, busca: string): Atividade[] {
-  const termo = busca.trim().toLowerCase();
+  const termo = busca.trim();
   let itens = filtrada.filter(filtro) as A[];
   if (termo)
-    itens = itens.filter((a) =>
-      `${a.ctr} ${a.login} ${a.cid} ${a.un} ${a.endCompleto} ${a.cb} ${a.os} ${a.parceiro} ${a.canal} ${a.subgrupo} ${a.reinc ? "reincidente" : ""} ${a.ipfixo ? `ip fixo ${a.ipfixo}` : ""} ${codigosAnteriores(a)} ${a.alarme ? `alarme ${a.alarme}` : ""} ${a.alarmeFora ? "fora da regra" : ""}`
-        .toLowerCase()
-        .includes(termo),
-    );
+    itens = itens.filter((a) => buscaCombina(textoDaAtividade(a), termo));
   const ordem = new Map<string, number>(QS.STATUS.map((s: any, i: number) => [s.id, i]));
   return [...itens].sort(
     (a, b) =>

@@ -6,7 +6,8 @@ import { buscaCombina, corFaixa, fmtNum, fmtPct } from "../../core/utils";
 import { CONFIG, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 import { Arvore, type Coluna, type NoArvore } from "./Arvore";
-import { Cartoes } from "./Cartao";
+import { BadgeStatus, Cartoes } from "./Cartao";
+import { textoDaAtividade, type ListaAberta } from "./Lista";
 import { motivoPrincipal } from "./motivo.ts";
 
 // O que ainda não foi baixado no TOA: uma coluna para cada situação, com a cor dela
@@ -17,6 +18,8 @@ const A_FAZER = [
   { st: "iniciado", coluna: "INICIADAS", curto: "INIC" },
 ] as const;
 const COLUNAS: Coluna[] = ["TOTAL", ...A_FAZER.map((x) => ({ nome: x.coluna, curto: x.curto })), "CONCL", "QUEBRA", "QB%"];
+
+const ACHADAS_MOSTRA = 20; // atividades mostradas na busca (as outras, em "Ver na lista")
 
 type Modo = "horario" | "codigo" | "todos";
 interface Dim {
@@ -211,7 +214,7 @@ function lerPref(): { dim: string; modo: Modo; soQb: boolean } {
   }
 }
 
-export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[]; regionalPrincipal?: boolean }) {
+export function Ranking({ lista, regionalPrincipal = true, abrir }: { lista: Atividade[]; regionalPrincipal?: boolean; abrir: (l: ListaAberta) => void }) {
   const [pref, setPref] = useState(lerPref);
   const [busca, setBusca] = useState("");
   useEffect(() => {
@@ -227,7 +230,6 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
   const dim = dims.find((d) => d.id === pref.dim) || dims[0];
   const temSub = Object.keys(CONFIG.subclusterPorCidade || {}).length > 0;
   const { modo, soQb } = pref;
-  const nomeDim = dim.rotulo === "U.N" ? "U.N" : dim.rotulo.toLowerCase();
 
   const nos = useMemo((): NoArvore[] => {
     const todos = QS.agrupar(lista, dim.id, "qb", dim.vazio);
@@ -275,6 +277,22 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
     });
   }, [lista, dim.id, dim.vazio, modo, soQb, busca]);
 
+  // busca: as atividades encontradas (por qualquer campo), embaixo dos grupos
+  const achadas = useMemo(() => (busca.trim() ? lista.filter((a) => buscaCombina(textoDaAtividade(a), busca)) : []), [lista, busca]);
+  const nosAchados = achadas.slice(0, ACHADAS_MOSTRA).map(
+    (a, i): NoArvore => ({
+      id: `achada:${a.id}|${i}`,
+      titulo: (
+        <>
+          <BadgeStatus st={a.st} />
+          <Ctr ctr={String(a.ctr || "")} />
+          <span className="ra-dados">{[a.cid, a.un, a.login, a.janela, a.cb].filter(Boolean).join(" · ")}</span>
+        </>
+      ),
+      conteudo: () => <Cartoes lista={[a]} />,
+    }),
+  );
+
   const set = (p: Partial<typeof pref>) => setPref((ant) => ({ ...ant, ...p }));
   const btnModo = (m: Modo, rot: string, icone: string, titulo: string) => (
     <button type="button" className={`btn ${modo === m ? "btn-primary" : "btn-outline-primary"}`} title={titulo} onClick={() => set({ modo: m })}>
@@ -286,15 +304,20 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
   return (
     <section className="painel h-100">
       <div className="painel-titulo d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <h2 className="mb-0">
-          Ranking <span id="ranking-nome">{dim.rotulo.toLowerCase()}</span>
-        </h2>
+        <h2 className="mb-0">RANKING</h2>
+        <input
+          type="search"
+          id="ranking-busca"
+          className="form-control form-control-sm ranking-busca"
+          autoComplete="off"
+          placeholder="Buscar contrato, cidade, U.N, técnico…"
+          aria-label="Buscar em todas as atividades"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+        />
         <div className="btn-group btn-group-sm" id="ranking-dim" role="group" aria-label="Agrupar ranking por">
           {dims.map((d) => (
-            <button key={d.id} type="button" className={`btn ${d.id === dim.id ? "btn-primary" : "btn-outline-primary"}`} data-dim={d.id} onClick={() => {
-              set({ dim: d.id });
-              setBusca(""); // os nomes são outros
-            }}>
+            <button key={d.id} type="button" className={`btn ${d.id === dim.id ? "btn-primary" : "btn-outline-primary"}`} data-dim={d.id} onClick={() => set({ dim: d.id })}>
               {d.rotulo}
             </button>
           ))}
@@ -305,42 +328,45 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
       )}
       <LegendaFaixas />
       <div className="ranking-ordem small mb-2">
-        <div className="ranking-botoes">
-          <span className="text-muted me-1">Ver por:</span>
-          <div className="btn-group btn-group-sm" role="group" aria-label="Como detalhar cada grupo">
-            {btnModo("horario", "Por horário", "fa-clock", "Só as quebras, na ordem em que foram baixadas no TOA")}
-            {btnModo("codigo", "Por código", "fa-tag", "Só os códigos de quebra (improdutivas)")}
-            {btnModo("todos", "Todos os códigos", "fa-layer-group", "Todos os códigos de baixa (produtivas e improdutivas)")}
-          </div>
-          <div className="btn-group btn-group-sm ms-2" role="group" aria-label="O que mostrar no ranking">
-            <button type="button" className={`btn ${soQb ? "btn-outline-danger" : "btn-primary"}`} onClick={() => set({ soQb: false })}>
-              Todos
-            </button>
-            <button type="button" className={`btn ${soQb ? "btn-danger" : "btn-outline-danger"}`} title="Mostra só os grupos que tiveram quebra" onClick={() => set({ soQb: true })}>
-              <i className="fas fa-circle-exclamation me-1" />
-              Só com quebra
-            </button>
-          </div>
+        <span className="text-muted me-1">Ver por:</span>
+        <div className="btn-group btn-group-sm" role="group" aria-label="Como detalhar cada grupo">
+          {btnModo("horario", "Por horário", "fa-clock", "Só as quebras, na ordem em que foram baixadas no TOA")}
+          {btnModo("codigo", "Por código", "fa-tag", "Só os códigos de quebra (improdutivas)")}
+          {btnModo("todos", "Todos os códigos", "fa-layer-group", "Todos os códigos de baixa (produtivas e improdutivas)")}
         </div>
-        <input
-          type="search"
-          id="ranking-busca"
-          className="form-control form-control-sm ranking-busca"
-          autoComplete="off"
-          placeholder={`Buscar ${nomeDim}…`}
-          aria-label={`Buscar ${nomeDim} no ranking`}
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-        />
+        <div className="btn-group btn-group-sm ms-2" role="group" aria-label="O que mostrar no ranking">
+          <button type="button" className={`btn ${soQb ? "btn-outline-danger" : "btn-primary"}`} onClick={() => set({ soQb: false })}>
+            Todos
+          </button>
+          <button type="button" className={`btn ${soQb ? "btn-danger" : "btn-outline-danger"}`} title="Mostra só os grupos que tiveram quebra" onClick={() => set({ soQb: true })}>
+            <i className="fas fa-circle-exclamation me-1" />
+            Só com quebra
+          </button>
+        </div>
       </div>
-      <Arvore
-        id="ranking"
-        className="ranking-barras"
-        nos={nos}
-        colunas={COLUNAS}
-        tituloColuna={dim.rotulo.toUpperCase()}
-        vazio={busca.trim() ? "Nada encontrado nessa busca" : soQb ? "Nenhum grupo com quebra nas atividades mostradas 🎉" : "Nenhuma atividade com os filtros atuais"}
-      />
+      {(nos.length > 0 || !achadas.length) && (
+        <Arvore
+          id="ranking"
+          className="ranking-barras"
+          nos={nos}
+          colunas={COLUNAS}
+          tituloColuna={dim.rotulo.toUpperCase()}
+          vazio={busca.trim() ? "Nada encontrado nesta aba, com os filtros atuais" : soQb ? "Nenhum grupo com quebra nas atividades mostradas 🎉" : "Nenhuma atividade com os filtros atuais"}
+        />
+      )}
+      {achadas.length > 0 && (
+        <div id="ranking-achadas">
+          <div className="ra-topo">
+            <h3>
+              {fmtNum(achadas.length)} {achadas.length === 1 ? "atividade encontrada" : "atividades encontradas"}
+            </h3>
+            <button type="button" className="ra-todas" onClick={() => abrir({ titulo: `Busca: ${busca.trim()}`, filtro: (a) => buscaCombina(textoDaAtividade(a), busca) })}>
+              Ver na lista
+            </button>
+          </div>
+          <Arvore nos={nosAchados} />
+        </div>
+      )}
     </section>
   );
 }

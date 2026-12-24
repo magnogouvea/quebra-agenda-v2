@@ -159,8 +159,8 @@ export const Carregando = (() => {
   return { mostrar, ocultar };
 })();
 
-/** O nome tem todas as palavras da busca? Sem acento, e "car speed" acha "CAR-SPEED_02". */
-export function buscaCombina(nome: string, busca: string): boolean {
+/** O texto tem todas as palavras da busca? Sem acento, e "car speed" acha "CAR-SPEED_02". */
+export function buscaCombina(texto: string, busca: string): boolean {
   const limpar = (s: string) =>
     String(s ?? "")
       .normalize("NFD")
@@ -168,8 +168,10 @@ export function buscaCombina(nome: string, busca: string): boolean {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, " ")
       .trim();
-  const n = limpar(nome);
-  return limpar(busca)
-    .split(" ")
-    .every((p) => n.includes(p));
+  const n = ` ${limpar(texto)}`;
+  // cada palavra digitada vale inteira ("sal-x" não vira "sal" e "x"); a curta só casa no começo de uma palavra
+  return String(busca ?? "")
+    .split(/\s+/)
+    .map(limpar)
+    .every((p) => n.includes(p.length <= 2 ? ` ${p}`.trimEnd() : p));
 }

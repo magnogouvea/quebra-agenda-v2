@@ -371,20 +371,43 @@
   gap: 0.4rem 0.5rem;
   align-items: center;
 }
-.ranking-botoes {
+#ranking-achadas {
+  margin-top: 0.75rem;
+}
+.ra-topo {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 0.5rem;
-  align-items: center;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+.ra-topo h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.ra-todas {
+  padding: 0.35rem 0;
+  font-size: 0.875rem;
+  color: var(--bs-link-color);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  background: none;
+  border: 0;
+}
+.ra-dados {
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 .ranking-busca {
-  width: 16rem;
-  max-width: 100%;
+  flex: 0 1 21rem;
+  width: auto;
   margin-left: auto;
 }
 @media (max-width: 767px) {
   .ranking-busca {
-    width: 100%;
+    flex-basis: 100%;
     margin-left: 0;
   }
 }
