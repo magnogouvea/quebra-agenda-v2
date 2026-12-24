@@ -371,6 +371,23 @@
   gap: 0.4rem 0.5rem;
   align-items: center;
 }
+.ranking-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  align-items: center;
+}
+.ranking-busca {
+  width: 16rem;
+  max-width: 100%;
+  margin-left: auto;
+}
+@media (max-width: 767px) {
+  .ranking-busca {
+    width: 100%;
+    margin-left: 0;
+  }
+}
 .ranking-ordem .btn-group {
   margin-left: 0 !important;
 }

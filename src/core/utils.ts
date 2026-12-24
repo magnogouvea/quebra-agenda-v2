@@ -158,3 +158,18 @@ export const Carregando = (() => {
   }
   return { mostrar, ocultar };
 })();
+
+/** O nome tem todas as palavras da busca? Sem acento, e "car speed" acha "CAR-SPEED_02". */
+export function buscaCombina(nome: string, busca: string): boolean {
+  const limpar = (s: string) =>
+    String(s ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  const n = limpar(nome);
+  return limpar(busca)
+    .split(" ")
+    .every((p) => n.includes(p));
+}

@@ -2,7 +2,7 @@
 // do Farol: colunas TOTAL · PENDENTES · EM ROTA · INICIADAS · CONCL · QUEBRA · QB%, "Ver por" (horário,
 // código, todos os códigos), "Só com quebra" e, ao abrir o grupo, as pendentes, em rota e iniciadas.
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { corFaixa, fmtNum, fmtPct } from "../../core/utils";
+import { buscaCombina, corFaixa, fmtNum, fmtPct } from "../../core/utils";
 import { CONFIG, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 import { Arvore, type Coluna, type NoArvore } from "./Arvore";
@@ -213,6 +213,7 @@ function lerPref(): { dim: string; modo: Modo; soQb: boolean } {
 
 export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[]; regionalPrincipal?: boolean }) {
   const [pref, setPref] = useState(lerPref);
+  const [busca, setBusca] = useState("");
   useEffect(() => {
     try {
       localStorage.setItem(CHAVE, JSON.stringify(pref));
@@ -226,11 +227,15 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
   const dim = dims.find((d) => d.id === pref.dim) || dims[0];
   const temSub = Object.keys(CONFIG.subclusterPorCidade || {}).length > 0;
   const { modo, soQb } = pref;
+  const nomeDim = dim.rotulo === "U.N" ? "U.N" : dim.rotulo.toLowerCase();
 
   const nos = useMemo((): NoArvore[] => {
     const todos = QS.agrupar(lista, dim.id, "qb", dim.vazio);
-    const grupos = soQb ? todos.filter((g: any) => g.quebras > 0) : todos;
-    return grupos.map((g: any, i: number): NoArvore => {
+    // a posição é a do ranking inteiro: buscar não muda o número de ninguém
+    const grupos = (soQb ? todos.filter((g: any) => g.quebras > 0) : todos)
+      .map((g: any, i: number) => ({ g, pos: i + 1 }))
+      .filter((x: any) => buscaCombina(x.g.chave, busca));
+    return grupos.map(({ g, pos }: { g: any; pos: number }): NoArvore => {
       const f = QS.faixa(g.qb);
       const base = `${dim.id}:${g.chave}`;
       // modo "todos": códigos de baixa por total (o 1º é o maior ofensor)
@@ -243,7 +248,7 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
         classe: f ? `faixa-${f.chave}` : "",
         titulo: (
           <>
-            <span className={`rank-pos ${f ? `faixa-${f.chave}` : "faixa-vazio"}`}>{i + 1}</span>
+            <span className={`rank-pos ${f ? `faixa-${f.chave}` : "faixa-vazio"}`}>{pos}</span>
             <strong>{g.chave}</strong>
             {ofensor && (
               <span className="arv-ofensor" title="Código de baixa mais frequente do grupo (por total de baixas)">
@@ -268,7 +273,7 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
         filhos: filhosDoGrupo(base, g, modo, cods),
       };
     });
-  }, [lista, dim.id, dim.vazio, modo, soQb]);
+  }, [lista, dim.id, dim.vazio, modo, soQb, busca]);
 
   const set = (p: Partial<typeof pref>) => setPref((ant) => ({ ...ant, ...p }));
   const btnModo = (m: Modo, rot: string, icone: string, titulo: string) => (
@@ -286,7 +291,10 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
         </h2>
         <div className="btn-group btn-group-sm" id="ranking-dim" role="group" aria-label="Agrupar ranking por">
           {dims.map((d) => (
-            <button key={d.id} type="button" className={`btn ${d.id === dim.id ? "btn-primary" : "btn-outline-primary"}`} data-dim={d.id} onClick={() => set({ dim: d.id })}>
+            <button key={d.id} type="button" className={`btn ${d.id === dim.id ? "btn-primary" : "btn-outline-primary"}`} data-dim={d.id} onClick={() => {
+              set({ dim: d.id });
+              setBusca(""); // os nomes são outros
+            }}>
               {d.rotulo}
             </button>
           ))}
@@ -297,21 +305,33 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
       )}
       <LegendaFaixas />
       <div className="ranking-ordem small mb-2">
-        <span className="text-muted me-1">Ver por:</span>
-        <div className="btn-group btn-group-sm" role="group" aria-label="Como detalhar cada grupo">
-          {btnModo("horario", "Por horário", "fa-clock", "Só as quebras, na ordem em que foram baixadas no TOA")}
-          {btnModo("codigo", "Por código", "fa-tag", "Só os códigos de quebra (improdutivas)")}
-          {btnModo("todos", "Todos os códigos", "fa-layer-group", "Todos os códigos de baixa (produtivas e improdutivas)")}
+        <div className="ranking-botoes">
+          <span className="text-muted me-1">Ver por:</span>
+          <div className="btn-group btn-group-sm" role="group" aria-label="Como detalhar cada grupo">
+            {btnModo("horario", "Por horário", "fa-clock", "Só as quebras, na ordem em que foram baixadas no TOA")}
+            {btnModo("codigo", "Por código", "fa-tag", "Só os códigos de quebra (improdutivas)")}
+            {btnModo("todos", "Todos os códigos", "fa-layer-group", "Todos os códigos de baixa (produtivas e improdutivas)")}
+          </div>
+          <div className="btn-group btn-group-sm ms-2" role="group" aria-label="O que mostrar no ranking">
+            <button type="button" className={`btn ${soQb ? "btn-outline-danger" : "btn-primary"}`} onClick={() => set({ soQb: false })}>
+              Todos
+            </button>
+            <button type="button" className={`btn ${soQb ? "btn-danger" : "btn-outline-danger"}`} title="Mostra só os grupos que tiveram quebra" onClick={() => set({ soQb: true })}>
+              <i className="fas fa-circle-exclamation me-1" />
+              Só com quebra
+            </button>
+          </div>
         </div>
-        <div className="btn-group btn-group-sm ms-2" role="group" aria-label="O que mostrar no ranking">
-          <button type="button" className={`btn ${soQb ? "btn-outline-danger" : "btn-primary"}`} onClick={() => set({ soQb: false })}>
-            Todos
-          </button>
-          <button type="button" className={`btn ${soQb ? "btn-danger" : "btn-outline-danger"}`} title="Mostra só os grupos que tiveram quebra" onClick={() => set({ soQb: true })}>
-            <i className="fas fa-circle-exclamation me-1" />
-            Só com quebra
-          </button>
-        </div>
+        <input
+          type="search"
+          id="ranking-busca"
+          className="form-control form-control-sm ranking-busca"
+          autoComplete="off"
+          placeholder={`Buscar ${nomeDim}…`}
+          aria-label={`Buscar ${nomeDim} no ranking`}
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+        />
       </div>
       <Arvore
         id="ranking"
@@ -319,7 +339,7 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
         nos={nos}
         colunas={COLUNAS}
         tituloColuna={dim.rotulo.toUpperCase()}
-        vazio={soQb ? "Nenhum grupo com quebra nas atividades mostradas 🎉" : "Nenhuma atividade com os filtros atuais"}
+        vazio={busca.trim() ? "Nada encontrado nessa busca" : soQb ? "Nenhum grupo com quebra nas atividades mostradas 🎉" : "Nenhuma atividade com os filtros atuais"}
       />
     </section>
   );
