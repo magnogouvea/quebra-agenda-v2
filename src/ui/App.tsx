@@ -371,7 +371,8 @@ export default function App() {
   const dia = Historico.diaIso(dataRef);
   const gerado = horaDoToa(retrato?.arquivo?.modificadoEm);
   const temFiltro = filtrada.length !== base.length;
-  const quebrasDaRegional = useMemo(() => todas.filter((a) => a.quebra), [todas]);
+  // do segmento da aba aberta, sem os outros filtros da tela
+  const quebrasDaAba = useMemo(() => base.filter((a) => a.quebra), [base]);
   function abrirDoAlerta(l: ListaAberta) {
     setAba("painel");
     if (visao === "regionais") setVisao("painel");
@@ -424,7 +425,8 @@ export default function App() {
         alertas={
           retrato ? (
             <Alertas
-              quebras={quebrasDaRegional}
+              quebras={quebrasDaAba}
+              segmento={QS.segmento(segmento).rotulo}
               estado={alertas?.dia === dia ? alertas : null}
               onVer={(chaves) => mudarAlertas((e) => verAlertas(e, chaves))}
               abrirContrato={(ctr) => abrirDoAlerta({ titulo: `Contrato ${ctr}`, filtro: (a) => a.ctr === ctr, tudo: true })}
@@ -628,7 +630,7 @@ export default function App() {
                     <Evolucao historico={historico} segmento={segmento} regional={regional} dataRef={dataRef} />
                   </MaisGraficos>
 
-                  {lista && <Lista lista={lista} filtrada={lista.tudo ? todas : filtrada} dataRef={dataRef} onFechar={() => setLista(null)} />}
+                  {lista && <Lista lista={lista} filtrada={lista.tudo ? base : filtrada} dataRef={dataRef} onFechar={() => setLista(null)} />}
                 </div>
               )}
 

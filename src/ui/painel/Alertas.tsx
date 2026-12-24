@@ -12,12 +12,14 @@ const cidade = (c: unknown) => String(c || "").toLowerCase().replace(/(^|[\s-])(
 
 export function Alertas({
   quebras,
+  segmento,
   estado,
   onVer,
   abrirContrato,
   abrirTodas,
 }: {
-  quebras: Atividade[]; // da regional escolhida, sem segmento nem filtros
+  quebras: Atividade[]; // da regional e do segmento da aba aberta, sem os outros filtros
+  segmento: string;
   estado: EstadoAlertas | null; // null quando é de outro dia
   onVer: (chaves: string[]) => void;
   abrirContrato: (ctr: string) => void;
@@ -81,7 +83,7 @@ export function Alertas({
       </span>
       {aberto ? (
         <div className="alertas-lista" id="alertas-lista" role="region" aria-label="Últimas quebras">
-          <h2>Últimas quebras</h2>
+          <h2>Últimas quebras · {segmento}</h2>
           {linhas.length ? (
             <>
               <ul>
