@@ -304,7 +304,9 @@ export function Ranking({ lista, regionalPrincipal = true, abrir }: { lista: Ati
   return (
     <section className="painel h-100">
       <div className="painel-titulo d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <h2 className="mb-0">RANKING</h2>
+        <h2 className="mb-0">
+          RANKING <span id="ranking-nome">{dim.rotulo.toUpperCase()}</span>
+        </h2>
         <input
           type="search"
           id="ranking-busca"
