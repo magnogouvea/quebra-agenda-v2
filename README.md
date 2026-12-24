@@ -7,7 +7,7 @@ paridade 1:1 com a aba **Painel** do sistema atual e, a partir daí, evoluir
 ## Estratégia
 
 - **Tudo em TypeScript, nada de JS**: app, núcleo, scripts e testes são `.ts`/`.tsx`
-  (`allowJs` desligado). Bootstrap e SheetJS vêm do npm, não de cópias em `public/`.
+  (`allowJs` desligado). Bootstrap vem do npm e o SheetJS do pacote oficial, não de cópias em `public/`.
 - **Núcleo de domínio reaproveitado** (`src/core/`): as regras de negócio vêm do
   sistema atual, já testadas em operação, convertidas para TypeScript. Nada da
   lógica foi reescrito do zero — os **testes de paridade** (a bateria do próprio
@@ -96,6 +96,5 @@ npm run test:farol   # bateria do Farol contra o núcleo (precisa do Farol ao la
 Os hashes de senha do `config.js` do sistema atual **não** foram trazidos para
 cá (evita re-expor segredo). A autenticação da v2 será corporativa (Entra ID).
 
-O SheetJS é o `xlsx@0.18.5` do npm, a mesma versão que o Farol usa. O `npm audit` aponta
-falhas nela ao **ler** arquivos montados para atacar; a versão corrigida só sai pelo site da
-SheetJS (cdn.sheetjs.com), não pelo npm. O v2 só lê com ela como reserva do leitor próprio.
+O SheetJS é o `xlsx@0.20.3`, instalado do pacote oficial (cdn.sheetjs.com: a SheetJS não
+publica mais no npm, onde a última é a 0.18.5, com falhas de segurança). É a mesma versão do Farol.

@@ -39,8 +39,8 @@
   },
   "ArquivoBruto": {
     "farol": "js/services/ArquivoBruto.js",
-    "sha256": "5a6e9e9bd063a8b5058ac85ffe06fb223956b3fed07975741a9b582cae416a1f",
-    "versao": "6.87"
+    "sha256": "3abb6656da4c8be30c1977be665c6bb7f0b5967944f2964b70ed54fe9e180be9",
+    "versao": "6.88"
   },
   "Auth": {
     "farol": "js/services/Auth.js",

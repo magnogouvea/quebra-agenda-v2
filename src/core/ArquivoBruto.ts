@@ -1,4 +1,4 @@
-// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/ArquivoBruto.js).
+// CONVERTIDO para TypeScript a partir do Farol v6.88 (js/services/ArquivoBruto.js).
 // Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
 // arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
 // mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
@@ -31,9 +31,16 @@ class ArquivoBruto {
   static get DB() { return "quebra-agenda-bruto"; }
   static get STORE() { return "toa-bruto"; }
 
-  /** Acima disso o arquivo não vai para a nuvem (teto de ~30 MB por requisição do SWA). */
+  /**
+   * Acima disso o arquivo não vai para a nuvem. Desde a v6.88 ele vai em PARTES (o teto de
+   * ~30 MB por requisição do SWA vale para cada parte), então o limite é do arquivo inteiro.
+   */
   static get MAX_UPLOAD_MB() {
-    return (typeof CONFIG !== "undefined" && CONFIG.bruto && CONFIG.bruto.maxUploadMB) || 28;
+    return (typeof CONFIG !== "undefined" && CONFIG.bruto && CONFIG.bruto.maxUploadMB) || 300;
+  }
+  /** Tamanho de cada parte no envio (bem abaixo do teto por requisição). */
+  static get PARTE_MB() {
+    return 8;
   }
 
   // ---------------------------------------------------------------- nuvem
@@ -127,7 +134,6 @@ class ArquivoBruto {
       }
     }
     const id = this._id(file);
-    const corpo = await file.arrayBuffer(); // bytes crus do .xlsx (já comprimido)
     const headers: Dicionario = {
       "Content-Type": "application/octet-stream",
       "x-nome": encodeURIComponent(file.name),
@@ -138,8 +144,7 @@ class ArquivoBruto {
     };
     if (linhas != null) headers["x-linhas"] = String(linhas);
     if (colunas != null) headers["x-colunas"] = String(colunas);
-    const r = await fetch(this._url(id), { method: "PUT", credentials: "include", headers, body: corpo });
-    if (!r.ok) throw new Error(`falha ao enviar o bruto à nuvem (${r.status})`);
+    await this._enviarEmPartes(file, id, headers);
     return {
       id,
       nome: file.name,
@@ -151,6 +156,43 @@ class ArquivoBruto {
       guardado: true,
       nuvem: true,
     };
+  }
+
+  /**
+   * Manda o arquivo em partes de PARTE_MB (bytes crus, fatiados do próprio File: não carrega o
+   * arquivo inteiro na memória). As do meio vão 2 por vez; a ÚLTIMA vai sozinha, no fim, porque é
+   * ela que faz o servidor juntar tudo. Cada parte tenta de novo se a rede falhar.
+   */
+  static async _enviarEmPartes(file: Dicionario, id: string, headers: Dicionario) {
+    const tam = this.PARTE_MB * 1024 * 1024;
+    const partes = Math.max(1, Math.ceil(file.size / tam));
+    const enviar = async (k: number) => {
+      const corpo = await file.slice(k * tam, Math.min(file.size, (k + 1) * tam)).arrayBuffer();
+      let ultimoErro: unknown = null;
+      for (let tentativa = 0; tentativa < 3; tentativa++) {
+        if (tentativa) await new Promise((ok) => setTimeout(ok, 1500 * tentativa));
+        try {
+          const r = await fetch(this._url(id), {
+            method: "PUT",
+            credentials: "include",
+            headers: { ...headers, "x-parte": String(k), "x-partes": String(partes) },
+            body: corpo,
+          });
+          if (r.ok) return;
+          ultimoErro = new Error(`falha ao enviar o bruto à nuvem (${r.status})`);
+          if (r.status < 500 && r.status !== 409 && r.status !== 429) break; // erro do pedido: não adianta repetir
+        } catch (e) {
+          ultimoErro = e;
+        }
+      }
+      throw ultimoErro;
+    };
+    const meio = Array.from({ length: partes - 1 }, (_, k) => k);
+    const trabalhadores = Array.from({ length: Math.min(2, meio.length) }, async () => {
+      while (meio.length) await enviar(meio.shift()!);
+    });
+    await Promise.all(trabalhadores);
+    await enviar(partes - 1);
   }
 
   // ---------------------------------------------------------------- consulta (nuvem x local)
@@ -174,9 +216,16 @@ class ArquivoBruto {
   /** Devolve o arquivo original como File (com nome), pronto para baixar. */
   static async obterArquivo(id: string) {
     if (await this._naNuvem()) {
-      const r = await fetch(this._url(id), { credentials: "include" });
-      if (!r.ok) return null;
-      const blob = await r.blob();
+      // aos pedaços: um arquivo acima de ~30 MB não passaria numa resposta só
+      const pedacos: Blob[] = [];
+      let partes = 1;
+      for (let k = 0; k < partes; k++) {
+        const r = await fetch(`${this._url(id)}?parte=${k}`, { credentials: "include" });
+        if (!r.ok) return null;
+        partes = Number(r.headers.get("x-partes")) || 1;
+        pedacos.push(await r.blob());
+      }
+      const blob = new Blob(pedacos, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       let nome = `${id}.xlsx`;
       try {
         const metas = await this.listar();
