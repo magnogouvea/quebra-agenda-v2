@@ -913,14 +913,33 @@ details.arv-no[open] > .arv-resumo {
 }
 
 /* ---------- Ranking em colunas com barra de QB% ---------- */
-/* O grupo (1º nível) fica em colunas alinhadas: TOTAL · ABERTAS · CONCL · QUEBRA · QB% (com barra).
+/* O grupo (1º nível) fica em colunas alinhadas: TOTAL · PENDENTES · EM ROTA · INICIADAS · CONCL · QUEBRA · QB% (com barra).
    Os filhos (horário/código/contrato) seguem inline, como antes. */
 .ranking-barras .arv-cabecalho,
 .ranking-barras .arv-linha {
-  grid-template-columns: minmax(9rem, 1fr) repeat(4, minmax(2.8rem, 4.2rem)) minmax(6.5rem, 8.5rem);
+  grid-template-columns: minmax(9rem, 1fr) repeat(6, minmax(2.6rem, 4.9rem)) minmax(6.5rem, 8.5rem);
 }
-.txt-pend {
-  color: #e07800;
+/* Pendentes, em rota e iniciadas: a cor de cada situação (QuebraService.STATUS) */
+.txt-situacao {
+  font-weight: 700;
+  color: var(--cor);
+}
+[data-bs-theme="dark"] .txt-situacao {
+  color: color-mix(in srgb, var(--cor) 60%, #fff);
+}
+.ranking-barras .arv-cabecalho {
+  white-space: nowrap;
+}
+.col-curto {
+  display: none;
+}
+@media (max-width: 991px) {
+  .col-nome {
+    display: none;
+  }
+  .col-curto {
+    display: inline;
+  }
 }
 /* mantém o triângulo (▸) na mesma linha das colunas, sem quebrar para cima */
 .ranking-barras > .arv-no > .arv-resumo {

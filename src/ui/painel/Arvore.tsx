@@ -15,9 +15,12 @@ export interface NoArvore {
   vazio?: string; // texto quando filhos() vem vazio
 }
 
+/** curto: nome da coluna em telas estreitas */
+export type Coluna = string | { nome: string; curto: string };
+
 interface Props {
   nos: NoArvore[];
-  colunas?: string[];
+  colunas?: Coluna[];
   tituloColuna?: string;
   vazio?: string;
   className?: string;
@@ -42,8 +45,17 @@ export function Arvore({ nos, colunas, tituloColuna = "", vazio = "Nada para mos
         <div className="arv-cabecalho" style={estilo}>
           <span>{tituloColuna}</span>
           {colunas.map((c) => (
-            <span className="num" key={c}>
-              {c}
+            <span className="num" key={typeof c === "string" ? c : c.nome}>
+              {typeof c === "string" ? (
+                c
+              ) : (
+                <>
+                  <span className="col-nome">{c.nome}</span>
+                  <span className="col-curto" aria-hidden="true">
+                    {c.curto}
+                  </span>
+                </>
+              )}
             </span>
           ))}
         </div>
@@ -60,12 +72,12 @@ export function Arvore({ nos, colunas, tituloColuna = "", vazio = "Nada para mos
 interface PropsNo {
   no: NoArvore;
   nivel: number;
-  colunas?: string[];
+  colunas?: Coluna[];
   abertos: Set<string>;
   alternar: (id: string, aberto: boolean) => void;
 }
 
-function Resumo({ no, colunas }: { no: NoArvore; colunas?: string[] }) {
+function Resumo({ no, colunas }: { no: NoArvore; colunas?: Coluna[] }) {
   if (colunas && no.celulas) {
     return (
       <span className="arv-linha" style={{ "--arv-cols": colunas.length } as React.CSSProperties}>

@@ -1,20 +1,22 @@
 // Ranking (subcluster / cidade / U.N / parceiro…) — versão React do js/painel/ranking.js
-// do Farol v6.77: colunas TOTAL · ABERTAS · CONCL · QUEBRA · QB%, "Ver por" (horário,
-// código, todos os códigos), "Só com quebra" e o item "Em aberto" ao abrir o grupo.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+// do Farol: colunas TOTAL · PENDENTES · EM ROTA · INICIADAS · CONCL · QUEBRA · QB%, "Ver por" (horário,
+// código, todos os códigos), "Só com quebra" e, ao abrir o grupo, as pendentes, em rota e iniciadas.
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { corFaixa, fmtNum, fmtPct } from "../../core/utils";
 import { CONFIG, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
-import { Arvore, type NoArvore } from "./Arvore";
+import { Arvore, type Coluna, type NoArvore } from "./Arvore";
 import { Cartoes } from "./Cartao";
 import { motivoPrincipal } from "./motivo.ts";
 
-// Atividades "em aberto" (coluna ABERTAS): ainda não foram baixadas no TOA
-export const ABERTAS = [
-  { st: "pendente", rotulo: "pendente", plural: "pendentes" },
-  { st: "em rota", rotulo: "em rota", plural: "em rota" },
-  { st: "iniciado", rotulo: "iniciada", plural: "iniciadas" },
+// O que ainda não foi baixado no TOA: uma coluna para cada situação, com a cor dela
+// (a mesma do "Como está o dia"). curto: nome da coluna em telas estreitas.
+const A_FAZER = [
+  { st: "pendente", coluna: "PENDENTES", curto: "PEND" },
+  { st: "em rota", coluna: "EM ROTA", curto: "ROTA" },
+  { st: "iniciado", coluna: "INICIADAS", curto: "INIC" },
 ] as const;
+const COLUNAS: Coluna[] = ["TOTAL", ...A_FAZER.map((x) => ({ nome: x.coluna, curto: x.curto })), "CONCL", "QUEBRA", "QB%"];
 
 type Modo = "horario" | "codigo" | "todos";
 interface Dim {
@@ -41,17 +43,14 @@ export function horaBaixa(a: Atividade): string {
 export function quebrasPorHorario(itens: Atividade[]): Atividade[] {
   return itens.filter((a) => a.quebra).sort((x, y) => (horaBaixa(x) || "99:99").localeCompare(horaBaixa(y) || "99:99"));
 }
-/** Em aberto do grupo: total e o detalhe ("1 pendente · 3 iniciadas"). */
-export function abertasDe(porStatus: Record<string, number>) {
-  const n = (st: string) => porStatus[st] || 0;
-  const total = ABERTAS.reduce((s, x) => s + n(x.st), 0);
-  const dica = ABERTAS.filter((x) => n(x.st))
-    .map((x) => `${fmtNum(n(x.st))} ${n(x.st) > 1 ? x.plural : x.rotulo}`)
-    .join(" · ");
-  return { total, dica };
-}
 
 // ---------- pedaços ----------
+// cor da situação (pendente, em rota, iniciada)
+const Situacao = ({ st, children }: { st: string; children: ReactNode }) => (
+  <b className="txt-situacao" style={{ "--cor": QS.infoStatus(st).cor } as CSSProperties}>
+    {children}
+  </b>
+);
 function PillQb({ qb }: { qb: number | null }) {
   const f = QS.faixa(qb);
   if (!f) return <span className="pill-qb faixa-vazio">—</span>;
@@ -99,67 +98,47 @@ const porContrato = (prefixo: string, itens: Atividade[], titulo?: (ct: any) => 
     }),
   );
 
-// "Em aberto": um nó a mais ao abrir o grupo, separado por status
-function noEmAberto(base: string, g: any): NoArvore[] {
-  const abertas: Atividade[] = g.itens.filter((a: Atividade) => ABERTAS.some((x) => x.st === a.st));
-  if (!abertas.length) return [];
-  return [
-    {
-      id: `${base}|aberto`,
-      classe: "arv-pendentes",
-      titulo: (
-        <span className="chip-pend">
-          <i className="fas fa-hourglass-half me-1" />
-          Em aberto
-        </span>
-      ),
-      direita: (
-        <span className="arv-num">
-          <b className="txt-pend">{fmtNum(abertas.length)}</b> atividade{abertas.length > 1 ? "s" : ""}
-        </span>
-      ),
-      filhos: () =>
-        ABERTAS.map((x) => ({ x, itens: abertas.filter((a) => a.st === x.st) }))
-          .filter((s) => s.itens.length)
-          .map(({ x, itens }): NoArvore => {
-            const info = QS.infoStatus(x.st);
-            return {
-              id: `${base}|aberto|${x.st}`,
-              titulo: (
-                <span style={{ color: info.cor, fontWeight: 600 }}>
-                  <i className={`fas ${info.icone} me-1`} />
-                  {info.rotulo}
-                </span>
-              ),
-              direita: (
-                <span className="arv-num">
-                  <b>{fmtNum(itens.length)}</b>
-                </span>
-              ),
-              filhos: () =>
-                QS.agrupar(itens, "ctr", "nome", "(sem contrato)")
-                  .sort((p: any, q: any) => String(p.itens[0].janela || "99").localeCompare(String(q.itens[0].janela || "99")) || p.chave.localeCompare(q.chave))
-                  .map(
-                    (ct: any): NoArvore => ({
-                      id: `${base}|aberto|${x.st}|ctr:${ct.chave}`,
-                      titulo: (
-                        <>
-                          {ct.itens[0].janela && (
-                            <span className="chip-hora" title="Janela de serviço">
-                              {ct.itens[0].janela}
-                            </span>
-                          )}
-                          <Ctr ctr={ct.chave} />
-                        </>
-                      ),
-                      direita: <NumOs n={ct.total} />,
-                      conteudo: () => <Cartoes lista={ct.itens} />,
-                    }),
-                  ),
-            };
-          }),
-    },
-  ];
+// Pendentes, em rota e iniciadas do grupo: um nó para cada, com os contratos e a janela
+function nosAFazer(base: string, g: any): NoArvore[] {
+  return A_FAZER.map((x) => ({ x, itens: g.itens.filter((a: Atividade) => a.st === x.st) as Atividade[] }))
+    .filter((s) => s.itens.length)
+    .map(({ x, itens }): NoArvore => {
+      const info = QS.infoStatus(x.st);
+      return {
+        id: `${base}|${x.st}`,
+        titulo: (
+          <Situacao st={x.st}>
+            <i className={`fas ${info.icone} me-1`} />
+            {info.rotulo}
+          </Situacao>
+        ),
+        direita: (
+          <span className="arv-num">
+            <Situacao st={x.st}>{fmtNum(itens.length)}</Situacao>
+          </span>
+        ),
+        filhos: () =>
+          QS.agrupar(itens, "ctr", "nome", "(sem contrato)")
+            .sort((p: any, q: any) => String(p.itens[0].janela || "99").localeCompare(String(q.itens[0].janela || "99")) || p.chave.localeCompare(q.chave))
+            .map(
+              (ct: any): NoArvore => ({
+                id: `${base}|${x.st}|ctr:${ct.chave}`,
+                titulo: (
+                  <>
+                    {ct.itens[0].janela && (
+                      <span className="chip-hora" title="Janela de serviço">
+                        {ct.itens[0].janela}
+                      </span>
+                    )}
+                    <Ctr ctr={ct.chave} />
+                  </>
+                ),
+                direita: <NumOs n={ct.total} />,
+                conteudo: () => <Cartoes lista={ct.itens} />,
+              }),
+            ),
+      };
+    });
 }
 
 function filhosDoGrupo(base: string, g: any, modo: Modo, cods: any[] | null): () => NoArvore[] {
@@ -218,7 +197,7 @@ function filhosDoGrupo(base: string, g: any, modo: Modo, cods: any[] | null): ()
       };
     });
   };
-  return () => [...principal(), ...noEmAberto(base, g)];
+  return () => [...principal(), ...nosAFazer(base, g)];
 }
 
 // preferências do ranking (por navegador)
@@ -259,7 +238,6 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
       const ofensor = cods && cods.length ? cods[0] : null;
       const ofensorQb = ofensor ? ofensor.itens.filter((a: Atividade) => a.quebra).length : 0;
       const motivo = ofensor ? null : motivoPrincipal(g.itens); // no modo "todos" já aparece o maior ofensor
-      const ab = abertasDe(g.porStatus || {});
       return {
         id: base,
         classe: f ? `faixa-${f.chave}` : "",
@@ -281,18 +259,12 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
         ),
         celulas: [
           fmtNum(g.total),
-          ab.total ? (
-            <b className="txt-pend" title={`Em aberto: ${ab.dica}`}>
-              {fmtNum(ab.total)}
-            </b>
-          ) : (
-            ""
-          ),
+          ...A_FAZER.map((x) => (g.porStatus?.[x.st] ? <Situacao st={x.st}>{fmtNum(g.porStatus[x.st])}</Situacao> : "")),
           g.concl ? <b className="txt-ok">{fmtNum(g.concl)}</b> : "",
           g.quebras ? <b className="txt-quebra">{fmtNum(g.quebras)}</b> : "",
           <CelulaQb qb={g.qb} />,
         ],
-        vazio: modo === "todos" ? "Sem baixas nem atividades em aberto" : "Sem quebras nem atividades em aberto",
+        vazio: modo === "todos" ? "Sem baixas, pendentes, em rota ou iniciadas" : "Sem quebras, pendentes, em rota ou iniciadas",
         filhos: filhosDoGrupo(base, g, modo, cods),
       };
     });
@@ -345,7 +317,7 @@ export function Ranking({ lista, regionalPrincipal = true }: { lista: Atividade[
         id="ranking"
         className="ranking-barras"
         nos={nos}
-        colunas={["TOTAL", "ABERTAS", "CONCL", "QUEBRA", "QB%"]}
+        colunas={COLUNAS}
         tituloColuna={dim.rotulo.toUpperCase()}
         vazio={soQb ? "Nenhum grupo com quebra nas atividades mostradas 🎉" : "Nenhuma atividade com os filtros atuais"}
       />
