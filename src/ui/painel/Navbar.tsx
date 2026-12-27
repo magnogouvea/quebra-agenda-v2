@@ -2,6 +2,16 @@ import { useEffect, useState, type ReactNode } from "react";
 import { vidroLigado } from "../tema";
 import { APP_NOME, APP_VERSION } from "../../core/utils";
 
+// Marca do Farol (v6.99): redesenho em vetor da referência do dono, inspirada no Farol da
+// Barra. Mesmo desenho do Farol (js/components/Navbar.js) e do public/favicon.svg. Texto fixo,
+// sem dado nenhum; "p" prefixa os ids dos degradês (a marca aparece 2 vezes).
+const LOGO_FAROL = (p: string): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" focusable="false"><defs><linearGradient id="${p}lf-e" x1="27" y1="0" x2="3" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f6b81c"/><stop offset="1" stop-color="#f6b81c" stop-opacity="0.15"/></linearGradient><linearGradient id="${p}lf-d" x1="37" y1="0" x2="61" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f6b81c"/><stop offset="1" stop-color="#f6b81c" stop-opacity="0.15"/></linearGradient><linearGradient id="${p}la-e" x1="27" y1="0" x2="9" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a9ad9"/><stop offset="1" stop-color="#3a9ad9" stop-opacity="0.2"/></linearGradient><linearGradient id="${p}la-d" x1="37" y1="0" x2="55" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a9ad9"/><stop offset="1" stop-color="#3a9ad9" stop-opacity="0.2"/></linearGradient></defs><g stroke-linecap="round"><path d="M27 13.2 L5 6.5 M27 14.5 L3.5 14.2 M27 15.8 L5.5 22" stroke="url(#${p}lf-e)" stroke-width="1.6"/><path d="M37 13.2 L59 6.5 M37 14.5 L60.5 14.2 M37 15.8 L58.5 22" stroke="url(#${p}lf-d)" stroke-width="1.6"/><path d="M27 12.2 L10 4 M27 16.8 L10 26" stroke="url(#${p}la-e)" stroke-width="1"/><path d="M37 12.2 L54 4 M37 16.8 L54 26" stroke="url(#${p}la-d)" stroke-width="1"/></g><circle cx="32" cy="14.5" r="5.5" fill="#ffd54a" opacity="0.45"/><path d="M14.2 43 A18 18 0 0 1 26.6 26" fill="none" stroke="#3a9ad9" stroke-width="1.2"/><path d="M37.4 26 A18 18 0 0 1 49.8 43" fill="none" stroke="#3a9ad9" stroke-width="1.2"/><path d="M17.8 43 A14.4 14.4 0 0 1 21.6 33" fill="none" stroke="#9fb4c8" stroke-width="0.9"/><path d="M44.6 30.4 L47 28.2" stroke="#3a9ad9" stroke-width="1"/><circle cx="47.6" cy="27.6" r="1.4" fill="#fff" stroke="#3a9ad9" stroke-width="1"/><path d="M18.6 31.2 l1.4 -.8 l1.4 .8 v1.6 l-1.4 .8 l-1.4 -.8 Z" fill="#fff" stroke="#3a9ad9" stroke-width="0.9"/><path d="M32 3.6 V6.4" stroke="#13294b" stroke-width="1"/><path d="M29.2 9 Q32 5.2 34.8 9 Z" fill="#13294b"/><rect x="28.8" y="9" width="6.4" height="6.6" fill="#13294b"/><rect x="30" y="10.2" width="1.6" height="4.2" fill="#fff6c8"/><rect x="32.4" y="10.2" width="1.6" height="4.2" fill="#fff6c8"/><rect x="27" y="15.6" width="10" height="2.2" rx="0.5" fill="#13294b"/><path d="M28 17.8 H36 L37.8 43 H26.2 Z" fill="#13294b"/><path d="M27.6 23.4 H36.4 L36.9 29.6 H27.1 Z M26.9 33 H37.1 L37.6 39.2 H26.4 Z" fill="#fff"/><path d="M31.2 25 h1.6 v2.6 h-1.6 Z M31.2 34.8 h1.6 v2.6 h-1.6 Z" fill="#13294b"/><path d="M37.6 38.5 L41 36 L44.4 38.5 V43 H37.6 Z" fill="#dfe5ec" stroke="#13294b" stroke-width="0.9"/><path d="M11 43 H53 L55.5 53 H8.5 Z" fill="#13294b"/><path d="M12 45.2 H52" stroke="#dfe5ec" stroke-width="0.9"/><path d="M9.6 43 V39.6 Q11.4 37.4 13.2 39.6 V43 Z M50.8 43 V39.6 Q52.6 37.4 54.4 39.6 V43 Z M22.4 43 V40.4 Q24 38.6 25.6 40.4 V43 Z" fill="#13294b"/><path d="M17.6 53 V49.4 Q19 47.6 20.4 49.4 V53 Z" fill="none" stroke="#dfe5ec" stroke-width="0.9"/><path d="M31 48 H35.5 L38.5 51 H42" fill="none" stroke="#3a9ad9" stroke-width="1"/><circle cx="31" cy="48" r="1.1" fill="#3a9ad9"/><path d="M10 54.5 Q21 51 32 54.5 T54 53.5 Q49 59.5 32 60 Q17 59.5 10 54.5 Z" fill="#2d8fd6"/><path d="M14 56.4 Q24 53.6 33 56.4 T52 55.4" fill="none" stroke="#fff" stroke-width="1.1" opacity="0.9"/></svg>`;
+
+function MarcaFarol({ classe = "", p }: { classe?: string; p: string }) {
+  return <i className={`marca-farol ${classe}`.trim()} aria-hidden="true" dangerouslySetInnerHTML={{ __html: LOGO_FAROL(p) }} />;
+}
+
 export type Aba = "painel" | "nacional" | "vitrine";
 
 // Páginas do menu lateral. As que têm "aba" já existem no v2; as outras são do Farol e
@@ -68,7 +78,7 @@ export function Navbar({
                 setAba("painel");
               }}
             >
-              <i className="fas fa-tower-broadcast me-2" aria-hidden="true"></i>
+              <MarcaFarol classe="me-2" p="nb-" />
               <span>{String(APP_NOME)}</span>
               <small className="versao ms-2">v{String(APP_VERSION)}</small>
             </a>
@@ -95,7 +105,7 @@ export function Navbar({
       >
         <div className="offcanvas-header">
           <h2 className="offcanvas-title menu-marca" id="menu-lateral-titulo">
-            <i className="fas fa-tower-broadcast" aria-hidden="true"></i>
+            <MarcaFarol p="ml-" />
             <span>{String(APP_NOME)}</span>
             <small className="versao">v{String(APP_VERSION)}</small>
           </h2>

@@ -1,4 +1,4 @@
-/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.98 (css/base.css). Não edite à mão. */
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.99 (css/base.css). Não edite à mão. */
 /* =========================================================
    base.css — aparência geral sobre o Bootstrap 5.3
    As cores vêm do tema.css. Aqui não há cor fixa: só var(--...).
@@ -188,6 +188,24 @@ h6,
   color: #fff;
   background: var(--marca);
   border-radius: var(--radius-sm);
+}
+/* marca desenhada (Farol da Barra, v6.99) no lugar do ícone da fonte */
+.navbar .navbar-brand > i.marca-farol,
+.menu-marca > i.marca-farol,
+html[data-vidro="on"] .navbar .navbar-brand > i.marca-farol,
+html[data-vidro="on"] .menu-marca > i.marca-farol {
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 1px;
+  border: 0;
+  overflow: hidden;
+  background: #f6f5f0;
+  box-shadow: 0 0 0 1px rgba(19, 41, 75, 0.14);
+}
+i.marca-farol > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .menu-marca .versao {
   font-size: 0.72rem;
