@@ -1,0 +1,626 @@
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.94 (css/vidro-paginas.css). Não edite à mão. */
+/* =========================================================
+   vidro-paginas.css — Liquid Glass (teste). Ver css/vidro.css.
+   Só vale com html[data-vidro="on"].
+
+   Peças PRÓPRIAS das páginas Backlog, Dashboard, Antiquebra, Agenda,
+   Capacidade, Técnicos, Revisitas e Contrato (a moldura comum fica no
+   vidro-moldura.css; o Painel no vidro-painel.css). Carregar por último.
+
+   Regras deste arquivo:
+   - desfoque (backdrop-filter) só nos QUADROS (dezenas por página); linhas,
+     células, selos e itens de lista nunca levam desfoque (o Backlog e as
+     tabelas do Dashboard/Técnicos têm centenas/milhares);
+   - quadro com muito texto (tabela, fila, detalhe) usa o fundo mais opaco;
+   - as cores de status/faixa e das séries não mudam: o vidro só dá brilho.
+   ========================================================= */
+
+/* ---------- Variáveis próprias das páginas ---------- */
+html[data-vidro="on"] {
+  /* quadro de leitura leve (gráficos, KPIs) e quadro de texto (tabelas, listas) */
+  --vidro-pg-quadro: rgba(255, 255, 255, 0.58);
+  --vidro-pg-quadro-texto: var(--vidro-fundo-forte);
+  /* filetes dentro do vidro: mais suaves que o cinza sólido */
+  --vidro-pg-linha: rgba(27, 34, 40, 0.09);
+  --vidro-pg-linha-forte: rgba(27, 34, 40, 0.18);
+  /* linha sob o mouse e linha selecionada (sem desfoque: só cor) */
+  --vidro-pg-hover: rgba(255, 255, 255, 0.62);
+  --vidro-pg-selecionado: color-mix(in srgb, var(--fibra-azul) 15%, rgba(255, 255, 255, 0.55));
+  /* cabeçalho fixo de tabela que rola: quase opaco para não misturar com as linhas */
+  --vidro-pg-cabecalho: rgba(248, 250, 251, 0.94);
+  /* trilho das réguas/barras e chips leves */
+  --vidro-pg-trilho: rgba(27, 34, 40, 0.08);
+  --vidro-pg-chip: rgba(255, 255, 255, 0.55);
+  /* brilho de "gota" nos selos coloridos (só sombra interna, barato) */
+  --vidro-pg-gota: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  --vidro-pg-gota-luz: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.06) 52%, rgba(0, 0, 0, 0.04) 100%);
+  /* bolha dos ícones dos KPIs */
+  --vidro-pg-bolha: rgba(255, 255, 255, 0.6);
+  --vidro-pg-transicao: 0.18s ease;
+}
+html[data-vidro="on"][data-bs-theme="dark"] {
+  --vidro-pg-quadro: rgba(30, 38, 45, 0.56);
+  --vidro-pg-linha: rgba(255, 255, 255, 0.07);
+  --vidro-pg-linha-forte: rgba(255, 255, 255, 0.15);
+  --vidro-pg-hover: rgba(255, 255, 255, 0.06);
+  --vidro-pg-selecionado: color-mix(in srgb, var(--fibra-azul) 22%, rgba(255, 255, 255, 0.04));
+  --vidro-pg-cabecalho: rgba(30, 38, 44, 0.96);
+  --vidro-pg-trilho: rgba(255, 255, 255, 0.08);
+  --vidro-pg-chip: rgba(255, 255, 255, 0.07);
+  --vidro-pg-gota: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  --vidro-pg-gota-luz: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 52%, rgba(0, 0, 0, 0.06) 100%);
+  --vidro-pg-bolha: rgba(255, 255, 255, 0.08);
+}
+/* "Salvar imagem" e acessibilidade: quadros sólidos como o resto do vidro */
+html[data-vidro="on"][data-vidro-print] {
+  --vidro-pg-quadro: var(--vidro-fundo);
+  --vidro-pg-cabecalho: var(--vidro-fundo-forte);
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-vidro="on"] {
+    --vidro-pg-quadro: var(--vidro-fundo);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-vidro="on"] {
+    --vidro-pg-quadro: var(--vidro-fundo);
+  }
+}
+
+/* =========================================================
+   1. QUADROS (o vidro de verdade: desfoque + borda de luz + reflexo)
+   ========================================================= */
+html[data-vidro="on"] .painel,
+html[data-vidro="on"] .db-kpis,
+html[data-vidro="on"] .vi-quadro,
+html[data-vidro="on"] .bk-lista,
+html[data-vidro="on"] .bk-detalhe,
+html[data-vidro="on"] .aq-vazio {
+  background-color: var(--vidro-pg-quadro);
+  background-image: var(--vidro-reflexo);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--vidro-raio);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra);
+}
+/* quadros de leitura (tabela, fila, detalhe, listas de revisita): mais opacos */
+html[data-vidro="on"] .painel:has(.table),
+html[data-vidro="on"] .painel:has(.db-cidades),
+html[data-vidro="on"] .vi-quadro:has(.vi-linha, .table),
+html[data-vidro="on"] .bk-lista,
+html[data-vidro="on"] .bk-detalhe {
+  background-color: var(--vidro-pg-quadro-texto);
+}
+html[data-vidro="on"] .painel {
+  padding-inline: 1.15rem;
+}
+/* título do quadro: filete de luz no lugar do cinza */
+html[data-vidro="on"] .painel-titulo {
+  border-bottom-color: var(--vidro-pg-linha);
+}
+/* quadro com menu aberto fica por cima dos vizinhos (o desfoque cria camada própria) */
+html[data-vidro="on"] :is(.painel, .vi-quadro, .bk-lista, .bk-detalhe, .db-kpis):has(.dropdown-menu.show, .dropdown-toggle.show) {
+  position: relative;
+  z-index: 30;
+}
+
+/* Menu aberto DENTRO de um quadro: o desfoque do quadro "isola" o desfoque do menu
+   (a parte do menu que sai do quadro ficaria sem desfoque e o texto de trás vazaria).
+   Por isso o menu dentro dos quadros é quase opaco. */
+html[data-vidro="on"] :is(.painel, .vi-quadro, .bk-lista, .bk-detalhe, .db-kpis) .dropdown-menu {
+  background-color: var(--vidro-pg-cabecalho);
+}
+
+/* Estado vazio (Antiquebra, Agenda, Capacidade sem arquivo): vidro com contorno tracejado */
+html[data-vidro="on"] .aq-vazio {
+  border: 1.5px dashed var(--vidro-pg-linha-forte);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra);
+}
+html[data-vidro="on"] .aq-vazio-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 2rem;
+  background: var(--vidro-pg-bolha);
+  border: 1px solid var(--vidro-borda);
+  border-radius: 50%;
+  box-shadow: var(--vidro-brilho), 0 6px 18px rgba(27, 34, 40, 0.08);
+}
+html[data-vidro="on"] .vi-nada,
+html[data-vidro="on"] .bk-vazio {
+  color: var(--text-secondary);
+}
+
+/* =========================================================
+   2. TABELAS dentro dos quadros: células sem fundo próprio (o vidro aparece),
+      filetes suaves, linha sob o mouse clareada. Sem desfoque em célula.
+   ========================================================= */
+html[data-vidro="on"] :is(.painel, .vi-quadro, .db-quadro) .table {
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--vidro-pg-linha);
+  --bs-table-hover-bg: var(--vidro-pg-hover);
+  --bs-table-striped-bg: var(--vidro-pg-hover);
+}
+html[data-vidro="on"] :is(.painel, .vi-quadro, .db-quadro) .table tbody :is(td, th),
+html[data-vidro="on"] :is(.painel, .vi-quadro, .db-quadro) .table tfoot :is(td, th) {
+  background-color: transparent;
+  border-bottom-color: var(--vidro-pg-linha);
+}
+html[data-vidro="on"] :is(.painel, .vi-quadro, .db-quadro) .table tbody tr:hover > :is(td, th) {
+  background-color: var(--vidro-pg-hover);
+}
+/* cabeçalho: transparente no quadro; quase opaco quando fica preso numa área que rola */
+html[data-vidro="on"] :is(.painel, .vi-quadro, .db-quadro) .table thead th {
+  background-color: transparent;
+  border-bottom-color: var(--vidro-pg-linha-forte);
+}
+html[data-vidro="on"] :is(.table-responsive, .tc-rolagem, .db-quadro-rolagem, .db-alarme-rolagem) .table thead th,
+html[data-vidro="on"] .tc-ranking thead th {
+  background-color: var(--vidro-pg-cabecalho);
+}
+/* áreas que rolam por dentro do quadro: cantos arredondados acompanham o vidro */
+html[data-vidro="on"] :is(.painel, .vi-quadro) :is(.table-responsive, .tc-rolagem, .db-quadro-rolagem, .db-alarme-rolagem) {
+  border-radius: var(--vidro-raio-md);
+}
+
+/* =========================================================
+   3. KPIs (Dashboard, Técnicos, Antiquebra, Agenda): um vidro só,
+      dividido por filetes de luz; cada cartão ganha um halo na cor do status.
+   ========================================================= */
+html[data-vidro="on"] .db-kpis {
+  overflow: hidden;
+}
+html[data-vidro="on"] .db-kpis > .kpi {
+  background: transparent;
+  border-top-color: var(--vidro-pg-linha);
+  border-left-color: var(--vidro-pg-linha);
+  transition: background-color var(--vidro-pg-transicao);
+}
+html[data-vidro="on"] .db-kpis > .kpi:hover {
+  background-color: var(--vidro-pg-hover);
+}
+/* KPI em destaque (% produtivo, % no prazo...): halo suave na cor da meta */
+html[data-vidro="on"] .db-kpis > .kpi.db-destaque {
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--cor, var(--fibra-azul)) 16%, transparent) 0%, transparent 70%);
+}
+html[data-vidro="on"] .db-kpis > .kpi:first-child .kpi-valor {
+  letter-spacing: -0.01em;
+}
+/* ícone do KPI: bolha de vidro com a cor do próprio ícone */
+html[data-vidro="on"] .kpi .kpi-icone {
+  background-color: var(--vidro-pg-bolha) !important;
+  border: 1px solid var(--vidro-borda);
+  border-radius: 50% !important;
+  box-shadow: var(--vidro-brilho), 0 2px 8px rgba(27, 34, 40, 0.08);
+}
+/* KPI solto (fora do quadro .db-kpis) vira vidro próprio */
+html[data-vidro="on"] .kpi:not(.db-kpis > .kpi) {
+  background-color: var(--vidro-pg-quadro);
+  background-image: var(--vidro-reflexo);
+  -webkit-backdrop-filter: var(--vidro-filtro-leve);
+  backdrop-filter: var(--vidro-filtro-leve);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--vidro-raio-md);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra);
+}
+/* amostra de cor do rótulo: bolinha brilhante */
+html[data-vidro="on"] .kpi-label::before {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cor, var(--fibra-ardosia)) 22%, transparent);
+}
+
+/* =========================================================
+   4. SELOS E BARRAS coloridos: mesma cor, com brilho de "gota".
+      Só sombra/gradiente (sem desfoque), pois aparecem às centenas.
+   ========================================================= */
+html[data-vidro="on"] :is(.pill-qb, .ag-nivel, .cp-media.cp-ok, .cp-media.cp-carregado, .bk-status-badge, .bk-volta, .db-alarme-fora) {
+  background-image: var(--vidro-pg-gota-luz);
+  box-shadow: var(--vidro-pg-gota);
+}
+html[data-vidro="on"] :is(.pill-qb, .bk-status-badge, .bk-volta, .db-alarme-fora) {
+  border-radius: 6px;
+}
+html[data-vidro="on"] .cp-media.cp-folga {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--faixa-atencao) 30%, transparent), var(--vidro-pg-gota);
+}
+/* trilhos das réguas e barras (Dashboard por cidade, Antiquebra) */
+html[data-vidro="on"] :is(.db-regua-trilho:not(.db-regua-faixas), .aq-barra-fundo) {
+  background: var(--vidro-pg-trilho);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+html[data-vidro="on"] :is(.db-regua-fill, .aq-barra-cheia) {
+  background-image: var(--vidro-pg-gota-luz);
+  box-shadow: var(--vidro-pg-gota);
+}
+html[data-vidro="on"] .db-regua-faixas > span:not(.db-regua-marca) {
+  background-image: var(--vidro-pg-gota-luz);
+}
+/* marcadores da régua: pino com halo claro para destacar sobre as faixas */
+html[data-vidro="on"] :is(.db-regua-marca, .db-regua-meta) {
+  box-shadow: 0 0 0 1.5px var(--vidro-borda), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* =========================================================
+   5. BACKLOG
+   ========================================================= */
+/* Régua do tempo em aberto: 4 placas de vidro com a cor da faixa no topo */
+html[data-vidro="on"] .bk-regua {
+  gap: 0.5rem;
+}
+html[data-vidro="on"] .bk-trecho {
+  position: relative;
+  padding: 0.95rem 0.95rem 0.7rem;
+  background-color: var(--vidro-pg-quadro);
+  background-image:
+    linear-gradient(var(--cor), var(--cor)),
+    radial-gradient(110% 120% at 50% -30%, color-mix(in srgb, var(--cor) 22%, transparent) 0%, transparent 65%),
+    var(--vidro-reflexo);
+  background-repeat: no-repeat;
+  background-size: 100% 6px, 100% 100%, 100% 100%;
+  -webkit-backdrop-filter: var(--vidro-filtro-leve);
+  backdrop-filter: var(--vidro-filtro-leve);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--vidro-raio-md);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra);
+  transition:
+    transform var(--vidro-pg-transicao),
+    box-shadow var(--vidro-pg-transicao),
+    background-color var(--vidro-pg-transicao);
+}
+html[data-vidro="on"] .bk-trecho strong {
+  font-size: 1.45rem;
+  color: color-mix(in srgb, var(--cor) 70%, var(--text-primary));
+}
+html[data-vidro="on"] .bk-trecho:hover {
+  background-color: var(--vidro-fundo-hover);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra-alta);
+  transform: translateY(-1px);
+}
+/* faixa escolhida: o vidro "acende" na cor da faixa */
+html[data-vidro="on"] .bk-trecho.ativo {
+  color: #fff;
+  background-color: color-mix(in srgb, var(--cor) 82%, #000);
+  background-image:
+    linear-gradient(var(--cor), var(--cor)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 60%);
+  border-color: color-mix(in srgb, var(--cor) 60%, #fff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px color-mix(in srgb, var(--cor) 35%, transparent);
+}
+html[data-vidro="on"] .bk-trecho.ativo strong {
+  color: #fff;
+}
+
+/* Equipes: controle segmentado em cápsula de vidro */
+html[data-vidro="on"] .bk-equipes,
+html[data-vidro="on"] .vi-prazos {
+  gap: 2px;
+  padding: 3px;
+  background-color: var(--vidro-fundo-leve);
+  background-image: var(--vidro-reflexo);
+  -webkit-backdrop-filter: var(--vidro-filtro-leve);
+  backdrop-filter: var(--vidro-filtro-leve);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--vidro-raio-md);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra);
+}
+html[data-vidro="on"] :is(.bk-equipe, .vi-prazos button) {
+  background: transparent;
+  border-radius: 9px;
+  transition:
+    background-color var(--vidro-pg-transicao),
+    box-shadow var(--vidro-pg-transicao);
+}
+html[data-vidro="on"] .bk-equipe::before {
+  border-radius: 50%;
+}
+html[data-vidro="on"] :is(.bk-equipe, .vi-prazos button):hover {
+  background: var(--vidro-pg-hover);
+}
+html[data-vidro="on"] :is(.bk-equipe.ativo, .vi-prazos button.ativo) {
+  color: var(--bg-card);
+  background-color: var(--primary);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+/* Fila: um vidro só; as linhas não têm desfoque (podem ser centenas) */
+html[data-vidro="on"] .bk-lista {
+  overflow: hidden;
+}
+html[data-vidro="on"] .bk-item {
+  border-bottom-color: var(--vidro-pg-linha);
+  transition: background-color var(--vidro-pg-transicao);
+}
+html[data-vidro="on"] .bk-item:hover {
+  background: var(--vidro-pg-hover);
+}
+html[data-vidro="on"] .bk-item.selecionado {
+  background: var(--vidro-pg-selecionado);
+  box-shadow: inset 4px 0 0 var(--fibra-azul);
+}
+html[data-vidro="on"] .bk-fila-topo h2 {
+  letter-spacing: -0.005em;
+}
+/* código de baixa: filete vermelho com pontas arredondadas */
+html[data-vidro="on"] .bk-cod {
+  border-radius: 0 6px 6px 0;
+}
+
+/* Quebra selecionada: vidro mais opaco (muito texto) e mais alto */
+html[data-vidro="on"] .bk-detalhe {
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra-alta);
+}
+html[data-vidro="on"] .bk-detalhe :is(.bk-status-op, .pilula-equipe) {
+  background-color: var(--vidro-pg-chip);
+  border-color: var(--vidro-pg-linha-forte);
+  border-radius: 10px;
+  box-shadow: var(--vidro-brilho);
+  transition:
+    background-color var(--vidro-pg-transicao),
+    border-color var(--vidro-pg-transicao);
+}
+html[data-vidro="on"] .bk-detalhe .bk-status-op:hover {
+  background-color: var(--vidro-fundo-hover);
+}
+html[data-vidro="on"] .bk-detalhe :is(.bk-status-op, .pilula-equipe):has(input:checked) {
+  background-color: var(--cor);
+  background-image: var(--vidro-pg-gota-luz);
+  border-color: color-mix(in srgb, var(--cor) 70%, #fff);
+  box-shadow: var(--vidro-pg-gota), 0 4px 14px color-mix(in srgb, var(--cor) 30%, transparent);
+}
+html[data-vidro="on"] .bk-detalhe .pilula-equipe::before {
+  border-radius: 50%;
+}
+html[data-vidro="on"] .bk-dados {
+  padding: 0.75rem 0.9rem;
+  background: var(--vidro-pg-chip);
+  border: 1px solid var(--vidro-pg-linha);
+  border-radius: var(--vidro-raio-md);
+}
+/* status nas linhas da fila (pílulas pequenas) */
+html[data-vidro="on"] .bk-item .pilula-equipe {
+  border-radius: 6px;
+}
+html[data-vidro="on"] .bk-status-grupo {
+  border-radius: 8px;
+}
+/* aviso de pedidos de troca de equipe (ADM) */
+html[data-vidro="on"] .bk-aviso-pedidos {
+  background-color: color-mix(in srgb, var(--fibra-violeta, #7a3fb0) 12%, var(--vidro-pg-quadro));
+  -webkit-backdrop-filter: var(--vidro-filtro-leve);
+  backdrop-filter: var(--vidro-filtro-leve);
+  border-radius: var(--vidro-raio-md);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra);
+}
+html[data-vidro="on"] .bk-tag-fora {
+  border-radius: 6px;
+}
+
+/* "Desfazer" flutuante: vidro escuro com brilho */
+html[data-vidro="on"] .bk-desfazer {
+  background-color: color-mix(in srgb, var(--primary) 86%, transparent);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 60%);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--vidro-raio-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), var(--vidro-sombra-alta);
+  padding-left: 1.25rem;
+}
+html[data-vidro="on"] .bk-desfazer .btn {
+  border-radius: var(--vidro-raio-sm);
+}
+
+/* Celular: a quebra aberta ocupa a tela; vidro quase opaco para ler bem */
+@media (max-width: 991px) {
+  html[data-vidro="on"] .bk-detalhe.aberto {
+    background-color: var(--vidro-pg-cabecalho);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  html[data-vidro="on"] .bk-trecho {
+    flex-basis: calc(50% - 0.25rem);
+  }
+  html[data-vidro="on"] .bk-equipes {
+    align-self: stretch;
+  }
+}
+
+/* =========================================================
+   6. DASHBOARD e TÉCNICOS
+   ========================================================= */
+/* barra de período: filete suave */
+html[data-vidro="on"] .db-barra {
+  border-bottom-color: var(--vidro-pg-linha-forte);
+}
+/* comparativo: variação ganha um fundinho na cor (verde bom / vermelho ruim) */
+html[data-vidro="on"] :is(.db-var-bom, .db-var-ruim) {
+  padding: 0.05rem 0.45rem;
+  border-radius: var(--vidro-raio-sm);
+}
+html[data-vidro="on"] .db-var-bom {
+  background: color-mix(in srgb, var(--fibra-verde) 12%, transparent);
+}
+html[data-vidro="on"] .db-var-ruim {
+  background: color-mix(in srgb, var(--faixa-critico) 11%, transparent);
+}
+/* gráficos: a área do desenho fica sobre o vidro, com margem de respiro */
+html[data-vidro="on"] :is(.db-graf, .chart-container) {
+  border-radius: var(--vidro-raio-md);
+}
+/* produtividade por cidade: linhas com filete de luz */
+html[data-vidro="on"] .db-cidade {
+  border-bottom-color: var(--vidro-pg-linha);
+  border-radius: 8px;
+}
+html[data-vidro="on"] .db-cidade:not(.db-cidade-cab):hover {
+  background: var(--vidro-pg-hover);
+}
+/* quem mais quebra (canais, parceiros) */
+html[data-vidro="on"] .qq-linha {
+  border-radius: 10px;
+  transition: background-color var(--vidro-pg-transicao);
+}
+html[data-vidro="on"] .qq-linha + .qq-linha {
+  border-top-color: var(--vidro-pg-linha);
+}
+html[data-vidro="on"] .qq-linha:hover {
+  background: var(--vidro-pg-hover);
+}
+html[data-vidro="on"] .qq-linha.marcado {
+  background: var(--vidro-pg-selecionado);
+  box-shadow: inset 3px 0 0 var(--fibra-azul);
+}
+/* quadro do dia (Técnicos): sub-quadro de vidro interno (sem desfoque, já está num vidro) */
+html[data-vidro="on"] .db-quadro {
+  background: var(--vidro-pg-chip);
+  border-color: var(--vidro-borda);
+  border-radius: var(--vidro-raio-md);
+  box-shadow: var(--vidro-brilho);
+}
+html[data-vidro="on"] .db-quadro-titulo {
+  background: var(--vidro-pg-hover);
+  border-bottom-color: var(--vidro-pg-linha-forte);
+}
+/* cabeçalho do mapa de calor de improdutivas: tom vermelho translúcido */
+html[data-vidro="on"] .db-tabela thead th {
+  background-color: color-mix(in srgb, var(--db-improdutivo, #c8281e) 10%, var(--vidro-pg-cabecalho));
+}
+html[data-vidro="on"] .db-cel-vazia {
+  background-color: transparent;
+}
+html[data-vidro="on"] .db-total td {
+  background-color: var(--vidro-pg-hover);
+}
+/* média do turno/técnico: continua "número + filete" (sem caixa cheia), só um véu leve da cor */
+html[data-vidro="on"] .db-media {
+  background: color-mix(in srgb, var(--cor, transparent) 9%, transparent);
+  border-radius: 6px 6px 2px 2px;
+}
+/* ranking de técnicos: linha aberta e perfil */
+html[data-vidro="on"] .tc-linha.tc-aberto > * {
+  background-color: var(--vidro-pg-selecionado) !important;
+}
+html[data-vidro="on"] .tc-ordenar:hover {
+  background-color: var(--vidro-pg-hover);
+}
+
+/* =========================================================
+   7. ANTIQUEBRA, AGENDA e CAPACIDADE
+   ========================================================= */
+html[data-vidro="on"] .aq-detalhe > td {
+  background: var(--vidro-pg-chip) !important;
+}
+html[data-vidro="on"] .aq-ranking tr.aq-un.aberta > td {
+  background-color: var(--vidro-pg-selecionado);
+}
+html[data-vidro="on"] .ag-nivel {
+  padding-inline: 0.65rem;
+}
+/* plano de capacidade: blocos por janela com filete forte suave */
+html[data-vidro="on"] .cp-plano tr.cp-bloco > * {
+  border-top-color: var(--vidro-pg-linha-forte);
+}
+html[data-vidro="on"] #cp-resumo tr.cp-atual > * {
+  background: var(--vidro-pg-selecionado) !important;
+}
+/* sugestão de remanejamento: vidro azulado */
+html[data-vidro="on"] .cp-sugestao {
+  background-color: color-mix(in srgb, var(--faixa-atencao) 11%, var(--vidro-pg-chip));
+  background-image: var(--vidro-reflexo);
+  border-color: color-mix(in srgb, var(--faixa-atencao) 30%, var(--vidro-borda));
+  border-radius: var(--vidro-raio-md);
+  box-shadow: var(--vidro-brilho);
+}
+/* técnicos por área: chips de vidro leve */
+html[data-vidro="on"] .cp-chip {
+  background: var(--vidro-pg-chip);
+  border-color: var(--vidro-pg-linha-forte);
+  box-shadow: var(--vidro-brilho);
+}
+html[data-vidro="on"] .cp-chip-mov {
+  border-color: #1c5fb8;
+}
+html[data-vidro="on"] .cp-chip-fora {
+  border-color: #e07800;
+}
+html[data-vidro="on"] .cp-chip-vaga {
+  border-color: var(--vidro-pg-linha-forte);
+}
+
+/* =========================================================
+   8. REVISITAS e CONTRATO
+   ========================================================= */
+html[data-vidro="on"] .vi-quadro {
+  overflow: hidden;
+}
+html[data-vidro="on"] .vi-linha {
+  border-top-color: var(--vidro-pg-linha);
+  transition: background-color var(--vidro-pg-transicao);
+}
+html[data-vidro="on"] :is(a.vi-achado, .vi-linha):hover {
+  background: var(--vidro-pg-hover);
+}
+html[data-vidro="on"] .vi-visita.ativa {
+  background: var(--vidro-pg-selecionado);
+  box-shadow: inset 4px 0 0 var(--fibra-azul);
+}
+html[data-vidro="on"] .vi-mais {
+  border-top-color: var(--vidro-pg-linha);
+}
+/* frase principal: número em destaque com leve brilho */
+html[data-vidro="on"] .vi-frase strong {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--faixa-alerta) 25%, transparent);
+}
+/* escala de retornos por dia: colunas com topo arredondado e brilho */
+html[data-vidro="on"] .vi-col-barra {
+  border-radius: 6px 6px 0 0;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.05) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+html[data-vidro="on"] .vi-col-regua {
+  border-radius: 999px;
+}
+/* linha do tempo do contrato */
+html[data-vidro="on"] .vi-trilho {
+  background: var(--vidro-pg-trilho);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+html[data-vidro="on"] .vi-trecho {
+  border-radius: 999px;
+  background-image: var(--vidro-pg-gota-luz);
+  box-shadow: var(--vidro-pg-gota);
+}
+html[data-vidro="on"] .vi-marca span {
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--vidro-borda), 0 2px 6px color-mix(in srgb, var(--cor) 35%, transparent);
+  transition: width var(--vidro-pg-transicao);
+}
+html[data-vidro="on"] .vi-legenda span::before {
+  border-radius: 999px;
+}
+
+/* =========================================================
+   9. Movimento: quem pede menos movimento não vê transições
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html[data-vidro="on"] :is(.bk-trecho, .bk-equipe, .vi-prazos button, .bk-item, .qq-linha, .vi-linha, .db-kpis > .kpi, .vi-marca span, .bk-status-op, .pilula-equipe) {
+    transition: none;
+  }
+  html[data-vidro="on"] .bk-trecho:hover {
+    transform: none;
+  }
+}
+
+/* Impressão (PDF): sem desfoque nem sombra, quadros brancos */
+@media print {
+  html[data-vidro="on"] :is(.painel, .db-kpis, .vi-quadro, .bk-lista, .bk-detalhe, .aq-vazio, .bk-trecho, .bk-equipes, .vi-prazos, .kpi) {
+    background-color: var(--bg-card) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+}

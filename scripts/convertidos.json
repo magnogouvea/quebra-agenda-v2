@@ -6,8 +6,8 @@
   },
   "utils": {
     "farol": "js/utils.js",
-    "sha256": "185e54c004cdce1edf64c5216b45d3bb4d4f6515c4c4bf42f1da17074bb9d626",
-    "versao": "6.87",
+    "sha256": "d2688c4430a8d252afdffe6897d1f5080e2bda1155d30525acfbaef2cbcdb25f",
+    "versao": "6.94",
     "ignorar": [
       "^const APP_VERSION = .*$"
     ]
@@ -119,8 +119,8 @@
   },
   "ToaStorage": {
     "farol": "js/services/ToaStorage.js",
-    "sha256": "d65858b1a641d49db911f62de9f6efb249195ec5d263572f209c4b5e1323b95c",
-    "versao": "6.87"
+    "sha256": "2ec5c4dfaf871b785ea4d344e865cef6066dc1ab0be39e4525abea9c1fbf5f5e",
+    "versao": "6.94"
   },
   "Visitas": {
     "farol": "js/services/Visitas.js",

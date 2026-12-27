@@ -9,6 +9,7 @@ declare global {
   interface Window {
     alternarTema?: () => void;
     toggleDarkMode?: () => void;
+    alternarVidro?: () => void;
   }
 }
 
@@ -55,8 +56,47 @@ window.alternarTema = () => {
 };
 window.toggleDarkMode = window.alternarTema;
 
+// ----- Visual "Liquid Glass" (Farol v6.94): html[data-vidro="on"], public/css/vidro*.css -----
+// Chave "quebra-agenda:vidro" (on|off), desligado por padrão; também pela URL: ?vidro=on / ?vidro=off.
+// Ao alternar, dispara document "vidroalterado" (detail: true | false).
+const CHAVE_VIDRO = "quebra-agenda:vidro";
+try {
+  const pedido = new URLSearchParams(location.search).get("vidro");
+  if (pedido === "on" || pedido === "off") localStorage.setItem(CHAVE_VIDRO, pedido);
+} catch {
+  /* sem localStorage */
+}
+
+export function vidroLigado(): boolean {
+  return document.documentElement.getAttribute("data-vidro") === "on";
+}
+
+function vidroSalvo(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_VIDRO) === "on";
+  } catch {
+    return false;
+  }
+}
+
+function aplicarVidro(ligado: boolean) {
+  if (ligado) document.documentElement.setAttribute("data-vidro", "on");
+  else document.documentElement.removeAttribute("data-vidro");
+}
+
+window.alternarVidro = () => {
+  const novo = !vidroLigado();
+  try {
+    localStorage.setItem(CHAVE_VIDRO, novo ? "on" : "off");
+  } catch {
+    /* sessão apenas */
+  }
+  aplicarVidro(novo);
+  document.dispatchEvent(new CustomEvent("vidroalterado", { detail: novo }));
+};
+aplicarVidro(vidroSalvo());
+
 // aplicar já (evita flash) e de novo quando a tela existir (para achar os ícones)
 aplicar(temaSalvo());
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => aplicar(temaSalvo()));
 
-export {};

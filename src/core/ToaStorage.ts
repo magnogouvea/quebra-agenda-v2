@@ -1,9 +1,10 @@
-// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/ToaStorage.js).
+// CONVERTIDO para TypeScript a partir do Farol v6.94 (js/services/ToaStorage.js).
 // Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
 // arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
 // mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
 // dele (npm run test:farol) conferem.
 import type { Dicionario } from "./tipos";
+import { Acesso } from "./Acesso";
 import { AgendaD1 } from "./AgendaD1";
 import { Antiquebra } from "./Antiquebra";
 import { BacklogService } from "./BacklogService";
@@ -122,6 +123,8 @@ class ToaStorage {
    */
   static avisarFalhaGravar(chave: any, erro: any) {
     if (typeof showToast !== "function") return;
+    // somente leitura: a pessoa não importou nada, então não há o que avisar
+    if (erro && erro.status === 403 && !Acesso.podeEditar()) return;
     this._falhas = this._falhas || new Map<any, any>();
     this._falhas.set(chave, (erro && erro.message) || "erro desconhecido");
     clearTimeout(this._timerFalhas);

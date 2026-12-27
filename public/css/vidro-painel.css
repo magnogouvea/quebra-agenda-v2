@@ -1,0 +1,654 @@
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.94 (css/vidro-painel.css). Não edite à mão. */
+/* =========================================================
+   vidro-painel.css — Liquid Glass (TESTE) no Painel (index.html).
+   Ver css/vidro.css (variáveis e fundo). Só vale com html[data-vidro="on"].
+   Carregado por último. A moldura comum (barra do topo, menus, janelas, botões,
+   campos, abas de segmento, .card genérico) fica em vidro-moldura.css.
+
+   Regras deste arquivo:
+   - backdrop-filter só em quadros e blocos (poucos por tela), nunca em linhas de
+     tabela, itens do ranking ou células;
+   - as cores de faixa (OK / atenção / alerta / crítico) não mudam: o vidro só
+     dá brilho, cantos e profundidade;
+   - "Salvar imagem" (html2canvas, sem desfoque): tudo usa as variáveis do vidro,
+     que viram quase sólidas com data-vidro-print. Os poucos tons fixos têm a
+     versão de print no fim do arquivo.
+   ========================================================= */
+
+html[data-vidro="on"] {
+  /* brilho de "gota" sobre cores sólidas (barras, selos, quadradinhos do ranking) */
+  --vidro-painel-gota: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.08) 48%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.06) 100%);
+  --vidro-painel-gota-sombra: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  /* filete interno entre seções de um quadro */
+  --vidro-painel-filete: linear-gradient(90deg, transparent, var(--border-color) 18%, var(--border-color) 82%, transparent);
+  /* passar o mouse numa linha (sem desfoque: são muitas) */
+  --vidro-painel-hover: rgba(255, 255, 255, 0.55);
+  /* trilho das barras (fundo vazio) */
+  --vidro-painel-trilho: rgba(27, 34, 40, 0.07);
+}
+html[data-vidro="on"][data-bs-theme="dark"] {
+  --vidro-painel-gota: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.12) 100%);
+  --vidro-painel-gota-sombra: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  --vidro-painel-hover: rgba(255, 255, 255, 0.07);
+  --vidro-painel-trilho: rgba(255, 255, 255, 0.08);
+}
+
+/* =========================================================
+   1. Cabeçalho do dia ("Sábado, 26/12 · RBS"), Copiar resumo, "Ver números de"
+   ========================================================= */
+html[data-vidro="on"] .dashboard-header.rd-cabecalho {
+  border-bottom: 0;
+  background-image: var(--vidro-painel-filete);
+  background-repeat: no-repeat;
+  background-position: bottom left;
+  background-size: 100% 1px;
+}
+html[data-vidro="on"] .rd-cabecalho h1 {
+  letter-spacing: -0.01em;
+}
+html[data-vidro="on"] .rd-cabecalho .rd-copiar {
+  border-radius: var(--vidro-raio-sm);
+}
+html[data-vidro="on"] .rd-cabecalho .kpis-dia-aviso,
+html[data-vidro="on"] #kpis-dia-aviso {
+  border-radius: var(--vidro-raio-md);
+}
+
+/* =========================================================
+   2. Quadros do Painel (.painel): vidro de verdade
+   Só dentro do index (#area-resultado), para não mexer nas outras páginas.
+   Muito texto/número => fundo forte; o quadro do dia usa o vidro normal
+   com reflexo, para "brilhar" mais.
+   ========================================================= */
+html[data-vidro="on"] #area-resultado .painel {
+  position: relative;
+  background-color: var(--vidro-fundo-forte);
+  background-image: var(--vidro-reflexo);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--vidro-raio);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra);
+}
+html[data-vidro="on"] #area-resultado .painel-titulo {
+  border-bottom: 0;
+  background-image: var(--vidro-painel-filete);
+  background-repeat: no-repeat;
+  background-position: bottom left;
+  background-size: 100% 1px;
+}
+
+/* --- quadro do dia (QB%) --- */
+html[data-vidro="on"] #area-resultado .painel.rd-bloco {
+  background-color: var(--vidro-fundo);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra-alta);
+}
+/* luz colorida conforme a faixa do dia, bem suave, atrás do número grande */
+html[data-vidro="on"] #area-resultado .painel.rd-bloco:has(.rd-valores .rd-num strong.rd-txt-critico) {
+  background-image:
+    radial-gradient(32rem 18rem at 10% 0%, color-mix(in srgb, var(--faixa-critico) 14%, transparent), transparent 70%),
+    var(--vidro-reflexo);
+}
+html[data-vidro="on"] #area-resultado .painel.rd-bloco:has(.rd-valores .rd-num strong.rd-txt-alerta) {
+  background-image:
+    radial-gradient(32rem 18rem at 10% 0%, color-mix(in srgb, var(--faixa-alerta) 14%, transparent), transparent 70%),
+    var(--vidro-reflexo);
+}
+html[data-vidro="on"] #area-resultado .painel.rd-bloco:has(.rd-valores .rd-num strong.rd-txt-atencao) {
+  background-image:
+    radial-gradient(32rem 18rem at 10% 0%, color-mix(in srgb, var(--faixa-atencao) 14%, transparent), transparent 70%),
+    var(--vidro-reflexo);
+}
+html[data-vidro="on"] #area-resultado .painel.rd-bloco:has(.rd-valores .rd-num strong.rd-txt-ok) {
+  background-image:
+    radial-gradient(32rem 18rem at 10% 0%, color-mix(in srgb, var(--faixa-ok) 14%, transparent), transparent 70%),
+    var(--vidro-reflexo);
+}
+
+/* QB% grande: número com leve relevo */
+html[data-vidro="on"] .rd-valores > .rd-num:first-child strong {
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 22px color-mix(in srgb, currentColor 22%, transparent);
+}
+html[data-vidro="on"][data-bs-theme="dark"] .rd-valores > .rd-num:first-child strong {
+  text-shadow: 0 6px 26px color-mix(in srgb, currentColor 30%, transparent);
+}
+/* "conectadas": o filete vira uma linha de luz */
+html[data-vidro="on"] .rd-valores .rd-conectadas {
+  border-left: 0;
+  background-image: linear-gradient(180deg, transparent, var(--border-color) 25%, var(--border-color) 75%, transparent);
+  background-repeat: no-repeat;
+  background-size: 1px 100%;
+}
+
+/* "Últimos 7 dias": colunas em gota de vidro, cantos arredondados */
+html[data-vidro="on"] .rd-dias ol {
+  gap: 6px;
+}
+html[data-vidro="on"] .rd-dias li i {
+  border-radius: 8px 8px 4px 4px;
+  background-image: var(--vidro-painel-gota);
+  box-shadow: var(--vidro-painel-gota-sombra);
+  opacity: 0.5;
+}
+html[data-vidro="on"] .rd-dias li.atual i {
+  opacity: 1;
+  box-shadow: var(--vidro-painel-gota-sombra), 0 6px 16px rgba(0, 0, 0, 0.14);
+}
+
+/* Régua das faixas: tubo de vidro com o marcador em "bolha" */
+html[data-vidro="on"] .rd-regua-faixas {
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--vidro-raio-sm);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+html[data-vidro="on"] .rd-regua-faixas > span {
+  background-image: var(--vidro-painel-gota);
+}
+html[data-vidro="on"] .rd-regua-marca {
+  top: 0.15rem;
+  width: 8px;
+  height: 2.1rem;
+  margin-left: -4px;
+  background: var(--text-primary);
+  border: 1.5px solid var(--vidro-borda);
+  border-radius: var(--vidro-raio-sm);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+html[data-vidro="on"][data-bs-theme="dark"] .rd-regua-marca {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+
+/* Coluna dos avisos (janela vencida, reincidente, alarme, IP fixo, qualificados):
+   cada aviso vira uma faixa de vidro leve (sem desfoque: o quadro já desfoca) */
+@media (min-width: 992px) {
+  html[data-vidro="on"] .rd-lado {
+    border-left: 0;
+    background-image: linear-gradient(180deg, transparent, var(--border-color) 15%, var(--border-color) 85%, transparent);
+    background-repeat: no-repeat;
+    background-size: 1px 100%;
+  }
+}
+html[data-vidro="on"] .rd-alertas {
+  gap: 0.45rem;
+}
+html[data-vidro="on"] .rd-alertas > .rd-acoes,
+html[data-vidro="on"] .rd-alertas > .aviso-reinc,
+html[data-vidro="on"] .rd-alertas > .aviso-ipfixo,
+html[data-vidro="on"] .rd-alertas > .aviso-qualif,
+html[data-vidro="on"] .rd-alertas > .aviso-alarme {
+  padding: 0.4rem 0.75rem;
+  background-color: var(--vidro-fundo-leve);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--vidro-raio-md);
+  box-shadow: var(--vidro-brilho);
+}
+html[data-vidro="on"][data-bs-theme="dark"] .rd-alertas > .rd-acoes,
+html[data-vidro="on"][data-bs-theme="dark"] .rd-alertas > .aviso-reinc,
+html[data-vidro="on"][data-bs-theme="dark"] .rd-alertas > .aviso-ipfixo,
+html[data-vidro="on"][data-bs-theme="dark"] .rd-alertas > .aviso-qualif,
+html[data-vidro="on"][data-bs-theme="dark"] .rd-alertas > .aviso-alarme {
+  border-color: var(--vidro-borda-fraca);
+}
+/* o aviso que pede ação (janela vencida) ganha um toque vermelho; "tudo certo" fica verde */
+html[data-vidro="on"] .rd-alertas > .rd-acoes:not(.rd-acoes-ok) {
+  background-color: color-mix(in srgb, var(--faixa-critico) 9%, var(--vidro-fundo-leve));
+  border-color: color-mix(in srgb, var(--faixa-critico) 30%, transparent);
+}
+html[data-vidro="on"] .rd-alertas > .rd-acoes.rd-acoes-ok {
+  background-color: color-mix(in srgb, var(--faixa-ok) 7%, var(--vidro-fundo-leve));
+}
+html[data-vidro="on"] .rd-alertas > .aviso-alarme .aviso-alarme-topo {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+/* endereços do alarme (lista que abre): cápsulas */
+html[data-vidro="on"] .rd-alertas .alarme-local {
+  border-radius: var(--vidro-raio-sm);
+}
+
+/* "Como está o dia": pastilhas de vidro com a cor do status no topo */
+html[data-vidro="on"] .rd-dia {
+  gap: 0.6rem;
+}
+html[data-vidro="on"] .rd-total {
+  border-radius: var(--vidro-raio-md);
+  background-image: var(--vidro-painel-gota);
+  box-shadow: var(--vidro-painel-gota-sombra), 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+html[data-vidro="on"] .rd-partes {
+  gap: 0.6rem;
+}
+html[data-vidro="on"] .rd-partes .rd-parte {
+  position: relative;
+  padding: 0.75rem 0.9rem 0.55rem;
+  /* faixa de cor do status: uma barra arredondada no topo da pastilha */
+  background-color: color-mix(in srgb, var(--cor) 9%, var(--vidro-fundo));
+  background-image:
+    linear-gradient(var(--cor), var(--cor)),
+    linear-gradient(180deg, color-mix(in srgb, var(--cor) 10%, transparent), transparent 70%);
+  background-repeat: no-repeat;
+  background-size: 100% 6px, 100% 100%;
+  background-position: top left;
+  -webkit-backdrop-filter: var(--vidro-filtro-leve);
+  backdrop-filter: var(--vidro-filtro-leve);
+  border: 1px solid var(--vidro-borda);
+  border-top: 0;
+  border-radius: var(--vidro-raio-md);
+  box-shadow: var(--vidro-brilho), 0 4px 14px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+html[data-vidro="on"][data-bs-theme="dark"] .rd-partes .rd-parte {
+  border-color: var(--vidro-borda-fraca);
+  box-shadow: var(--vidro-brilho), 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+html[data-vidro="on"] .rd-partes button.rd-parte:hover {
+  background-color: color-mix(in srgb, var(--cor) 14%, var(--vidro-fundo-hover));
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra);
+  transform: translateY(-1px);
+}
+html[data-vidro="on"] .rd-partes div.rd-parte:hover {
+  background-color: color-mix(in srgb, var(--cor) 9%, var(--vidro-fundo));
+}
+html[data-vidro="on"] .rd-partes .rd-parte:focus-visible {
+  outline-offset: 2px;
+}
+html[data-vidro="on"] .rd-nota .rd-link {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* =========================================================
+   3. Filtros (details) e seletor de regional — o .card em si é da moldura
+   ========================================================= */
+html[data-vidro="on"] #area-resultado .card-filtros > summary {
+  border-radius: inherit;
+}
+html[data-vidro="on"] #area-resultado .card-filtros[open] > summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+html[data-vidro="on"] .filtros-regional-resumo {
+  border-radius: var(--vidro-raio-sm);
+}
+
+/* =========================================================
+   4. Ranking (árvore com barras de QB)
+   Linhas às dezenas/centenas: SEM backdrop-filter, só transparência.
+   ========================================================= */
+html[data-vidro="on"] #area-resultado .arvore {
+  border-radius: var(--vidro-raio-md);
+}
+html[data-vidro="on"] #area-resultado .arv-cabecalho {
+  background: transparent;
+}
+html[data-vidro="on"] #area-resultado .arv-no {
+  background: transparent;
+  border-bottom-color: var(--vidro-borda-fraca);
+}
+html[data-vidro="on"] #area-resultado .arvore > .arv-no {
+  border-left-width: 0;
+  /* a cor da faixa vira um filete arredondado (desenhado por dentro) */
+  box-shadow: inset 4px 0 0 var(--border-color);
+}
+html[data-vidro="on"] #area-resultado .arvore > .arv-no.faixa-ok { box-shadow: inset 4px 0 0 var(--faixa-ok); }
+html[data-vidro="on"] #area-resultado .arvore > .arv-no.faixa-atencao { box-shadow: inset 4px 0 0 var(--faixa-atencao); }
+html[data-vidro="on"] #area-resultado .arvore > .arv-no.faixa-alerta { box-shadow: inset 4px 0 0 var(--faixa-alerta); }
+html[data-vidro="on"] #area-resultado .arvore > .arv-no.faixa-critico { box-shadow: inset 4px 0 0 var(--faixa-critico); }
+html[data-vidro="on"] #area-resultado .arvore > .arv-no:first-of-type {
+  border-top-left-radius: var(--vidro-raio-md);
+}
+html[data-vidro="on"] #area-resultado .arvore > .arv-no:last-child {
+  border-bottom: 0;
+  border-bottom-left-radius: var(--vidro-raio-md);
+}
+html[data-vidro="on"] #area-resultado .arv-resumo {
+  border-radius: 0 var(--vidro-raio-md) var(--vidro-raio-md) 0;
+}
+html[data-vidro="on"] #area-resultado .arv-resumo:hover {
+  background: var(--vidro-painel-hover);
+}
+html[data-vidro="on"] #area-resultado .arv-fixo .arv-resumo:hover {
+  background: transparent;
+}
+html[data-vidro="on"] #area-resultado .arv-corpo {
+  background: transparent;
+}
+/* posição no ranking e selo do QB%: gotas coloridas */
+html[data-vidro="on"] .rank-pos {
+  border-radius: 8px;
+  background-image: var(--vidro-painel-gota);
+  box-shadow: var(--vidro-painel-gota-sombra);
+}
+html[data-vidro="on"] #area-resultado .pill-qb {
+  border-radius: var(--vidro-raio-sm);
+  background-image: var(--vidro-painel-gota);
+  box-shadow: var(--vidro-painel-gota-sombra), 0 2px 6px rgba(0, 0, 0, 0.12);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+}
+html[data-vidro="on"] #area-resultado .qb-barra {
+  height: 5px;
+  background: var(--vidro-painel-trilho);
+  border-radius: var(--vidro-raio-sm);
+}
+html[data-vidro="on"] #area-resultado .qb-barra > span {
+  border-radius: var(--vidro-raio-sm);
+}
+html[data-vidro="on"] #area-resultado .legenda-faixas i {
+  border-radius: 50%;
+  box-shadow: var(--vidro-painel-gota-sombra);
+}
+html[data-vidro="on"] .ra-todas {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* =========================================================
+   5. Por que quebrou / Janelas do dia / Mais gráficos
+   ========================================================= */
+html[data-vidro="on"] .pq > button {
+  border-radius: var(--vidro-raio-md);
+}
+html[data-vidro="on"] .pq > button:hover {
+  background: var(--vidro-painel-hover);
+}
+html[data-vidro="on"] .pq-barra {
+  background: var(--vidro-painel-trilho);
+  border-radius: var(--vidro-raio-sm);
+}
+html[data-vidro="on"] .pq-barra i {
+  border-radius: var(--vidro-raio-sm);
+  background-image: var(--vidro-painel-gota);
+}
+html[data-vidro="on"] .pq-pilha {
+  gap: 3px;
+}
+html[data-vidro="on"] .pq-pilha i {
+  background-image: var(--vidro-painel-gota);
+}
+html[data-vidro="on"] .pq-pilha i:first-child {
+  border-radius: var(--vidro-raio-sm) 0 0 var(--vidro-raio-sm);
+}
+html[data-vidro="on"] .pq-pilha i:last-child {
+  border-radius: 0 var(--vidro-raio-sm) var(--vidro-raio-sm) 0;
+}
+html[data-vidro="on"] .pq-pilha i:only-child {
+  border-radius: var(--vidro-raio-sm);
+}
+html[data-vidro="on"] .pq-legenda i {
+  border-radius: 50%;
+}
+/* botão "Mais gráficos": quadro de vidro que reage ao mouse */
+html[data-vidro="on"] #area-resultado .painel.mg-botao {
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+html[data-vidro="on"] #area-resultado .painel.mg-botao:hover {
+  background-color: var(--vidro-fundo-hover);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra-alta);
+}
+/* gráficos (os .card são da moldura; aqui só o miolo) */
+html[data-vidro="on"] .graficos-painel .card-body,
+html[data-vidro="on"] #area-resultado .chart-container {
+  background: transparent;
+}
+html[data-vidro="on"] #comparativo-dia .table,
+html[data-vidro="on"] #comparativo-dia .tabela-comparativo {
+  --bs-table-bg: transparent;
+  background: transparent;
+}
+
+/* =========================================================
+   6. Lista de atividades (abre ao clicar num número) e tabelas do Painel
+   Linhas sem desfoque; o quadro já é forte.
+   ========================================================= */
+html[data-vidro="on"] #area-resultado .tabela-painel {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: var(--vidro-painel-hover);
+}
+html[data-vidro="on"] #area-resultado .tabela-rolagem,
+html[data-vidro="on"] #area-resultado .painel .table-responsive {
+  border-radius: var(--vidro-raio-md);
+}
+html[data-vidro="on"] #area-resultado .tabela-painel td {
+  border-color: var(--vidro-borda-fraca);
+}
+
+/* =========================================================
+   7. Aba Regionais: cartões de vidro com a cor da faixa como luz lateral
+   ========================================================= */
+html[data-vidro="on"] .reg-grade {
+  gap: 0.75rem;
+}
+html[data-vidro="on"] .reg-card {
+  position: relative;
+  padding: 0.85rem 1rem 0.85rem 1.15rem;
+  background-color: var(--vidro-fundo);
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--cor) 16%, transparent), transparent 45%),
+    var(--vidro-reflexo);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+  border: 1px solid var(--vidro-borda);
+  border-left: 1px solid var(--vidro-borda);
+  border-radius: var(--vidro-raio);
+  box-shadow: inset 5px 0 0 var(--cor), var(--vidro-brilho), var(--vidro-sombra);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+html[data-vidro="on"] .reg-card:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 5px 0 0 var(--cor), var(--vidro-brilho), var(--vidro-sombra-alta);
+}
+html[data-vidro="on"] .reg-card.reg-principal {
+  border-color: color-mix(in srgb, var(--text-primary) 45%, transparent);
+  box-shadow: inset 5px 0 0 var(--cor), 0 0 0 1px color-mix(in srgb, var(--text-primary) 25%, transparent), var(--vidro-brilho), var(--vidro-sombra-alta);
+}
+html[data-vidro="on"] .reg-sua {
+  border-radius: var(--vidro-raio-sm);
+  padding: 0.02rem 0.45rem;
+}
+html[data-vidro="on"] .reg-card .pill-qb {
+  border-radius: var(--vidro-raio-sm);
+  background-image: var(--vidro-painel-gota);
+  box-shadow: var(--vidro-painel-gota-sombra), 0 2px 6px rgba(0, 0, 0, 0.12);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+}
+html[data-vidro="on"] .tabela-regionais tr.reg-linha-principal td,
+html[data-vidro="on"] .tabela-regionais tr.reg-linha-principal th {
+  background: var(--vidro-painel-hover);
+}
+
+/* =========================================================
+   8. Área de importação (sem arquivo ainda)
+   ========================================================= */
+html[data-vidro="on"] #area-importacao .dropzone {
+  background-color: var(--vidro-fundo);
+  background-image: var(--vidro-reflexo);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+  border: 2px dashed color-mix(in srgb, var(--fibra-azul) 45%, var(--vidro-borda));
+  border-radius: var(--vidro-raio);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra);
+}
+html[data-vidro="on"] #area-importacao .dropzone:hover,
+html[data-vidro="on"] #area-importacao .dropzone:focus-visible {
+  background-color: var(--vidro-fundo-hover);
+}
+html[data-vidro="on"] #area-importacao .progress {
+  border-radius: var(--vidro-raio-sm);
+  background: var(--vidro-painel-trilho);
+}
+
+/* =========================================================
+   9. Sino de alertas (alertas.css): botão em cápsula e lista em vidro forte
+   ========================================================= */
+html[data-vidro="on"] .btn-alertas {
+  border-radius: var(--vidro-raio-sm);
+}
+html[data-vidro="on"] .btn-alertas:hover {
+  background: var(--vidro-fundo-hover);
+  border-color: var(--vidro-borda);
+}
+html[data-vidro="on"] .btn-alertas.piscando,
+html[data-vidro="on"] .btn-alertas.piscando:hover {
+  background-image: var(--vidro-painel-gota);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: var(--vidro-painel-gota-sombra), 0 4px 14px rgba(200, 40, 30, 0.35);
+}
+html[data-vidro="on"] .alertas-lista {
+  background-color: var(--vidro-fundo-forte);
+  background-image: var(--vidro-reflexo);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--vidro-raio);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra-alta);
+}
+html[data-vidro="on"] .al-item {
+  border-top-color: var(--vidro-borda-fraca);
+}
+html[data-vidro="on"] .al-item:hover {
+  background: var(--vidro-painel-hover);
+}
+html[data-vidro="on"] .al-item.nova {
+  box-shadow: inset 4px 0 0 #c8281e;
+  background-image: linear-gradient(90deg, rgba(200, 40, 30, 0.08), transparent 40%);
+}
+html[data-vidro="on"] .al-todas {
+  border-top-color: var(--vidro-borda-fraca);
+  border-radius: 0 0 var(--vidro-raio) var(--vidro-raio);
+}
+html[data-vidro="on"] .al-todas:hover {
+  background: var(--vidro-painel-hover);
+}
+
+/* =========================================================
+   10. Modo TV (telão): sempre escuro, então o vidro aqui tem tons próprios
+   (não usa as variáveis do tema, que podem estar no claro).
+   ========================================================= */
+html[data-vidro="on"] .modo-tv {
+  --vidro-painel-tv-fundo: rgba(22, 30, 40, 0.55);
+  --vidro-painel-tv-borda: rgba(255, 255, 255, 0.12);
+  --vidro-painel-tv-brilho: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  --vidro-painel-tv-sombra: 0 14px 40px rgba(0, 0, 0, 0.45);
+  background:
+    radial-gradient(60rem 40rem at 6% -10%, rgba(91, 147, 224, 0.22), transparent 70%),
+    radial-gradient(50rem 36rem at 100% 0%, rgba(167, 122, 216, 0.18), transparent 70%),
+    radial-gradient(56rem 40rem at 80% 110%, rgba(60, 188, 193, 0.16), transparent 70%),
+    radial-gradient(120% 120% at 50% 0%, #10161f 0%, #0a0e14 60%);
+}
+html[data-vidro="on"] .modo-tv .tv-qb-main,
+html[data-vidro="on"] .modo-tv .tv-cel,
+html[data-vidro="on"] .modo-tv .tv-alerta,
+html[data-vidro="on"] .modo-tv .tv-rank,
+html[data-vidro="on"] .modo-tv .tv-pareto,
+html[data-vidro="on"] .modo-tv .tv-evo {
+  background-color: var(--vidro-painel-tv-fundo);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 45%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border-top: 1px solid var(--vidro-painel-tv-borda);
+  border-right: 1px solid var(--vidro-painel-tv-borda);
+  border-bottom: 1px solid var(--vidro-painel-tv-borda);
+  box-shadow: var(--vidro-painel-tv-brilho), var(--vidro-painel-tv-sombra);
+}
+html[data-vidro="on"] .modo-tv .tv-qb-main {
+  border-radius: 28px;
+  border: 2px solid var(--cor, var(--vidro-painel-tv-borda));
+  box-shadow: var(--vidro-painel-tv-brilho), var(--vidro-painel-tv-sombra), 0 0 60px color-mix(in srgb, var(--cor, transparent) 28%, transparent);
+}
+html[data-vidro="on"] .modo-tv .tv-cel,
+html[data-vidro="on"] .modo-tv .tv-alerta {
+  border-radius: 20px;
+}
+html[data-vidro="on"] .modo-tv .tv-rank,
+html[data-vidro="on"] .modo-tv .tv-pareto,
+html[data-vidro="on"] .modo-tv .tv-evo {
+  padding: 1rem 1.25rem;
+  border-left: 1px solid var(--vidro-painel-tv-borda);
+  border-radius: 24px;
+}
+html[data-vidro="on"] .modo-tv .tv-qb-faixa,
+html[data-vidro="on"] .modo-tv .tv-rank-pos,
+html[data-vidro="on"] .modo-tv .tv-rank-qb {
+  background-image: var(--vidro-painel-gota);
+  box-shadow: var(--vidro-painel-gota-sombra);
+}
+html[data-vidro="on"] .modo-tv .tv-rank-pos {
+  border-radius: 10px;
+}
+html[data-vidro="on"] .modo-tv .tv-rank-qb {
+  border-radius: 999px;
+}
+html[data-vidro="on"] .modo-tv .tv-rank-barra,
+html[data-vidro="on"] .modo-tv .tv-pareto-barra {
+  background: rgba(255, 255, 255, 0.08);
+}
+html[data-vidro="on"] .modo-tv .tv-rank-barra > span,
+html[data-vidro="on"] .modo-tv .tv-pareto-barra > span {
+  border-radius: 999px;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 55%);
+}
+html[data-vidro="on"] .modo-tv .tv-btn {
+  background: rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-color: var(--vidro-painel-tv-borda);
+  border-radius: 999px;
+  box-shadow: var(--vidro-painel-tv-brilho);
+}
+html[data-vidro="on"] .modo-tv .tv-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* =========================================================
+   11. Celular: menos sombra e cantos um pouco menores
+   ========================================================= */
+@media (max-width: 575px) {
+  html[data-vidro="on"] #area-resultado .painel {
+    border-radius: 16px;
+  }
+  html[data-vidro="on"] .rd-partes .rd-parte {
+    flex-basis: calc(50% - 0.3rem);
+  }
+  html[data-vidro="on"] .alertas-lista {
+    border-radius: var(--vidro-raio-md);
+  }
+}
+
+/* =========================================================
+   12. Movimento reduzido: sem "levantar" e sem transições
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html[data-vidro="on"] .rd-partes .rd-parte,
+  html[data-vidro="on"] .reg-card,
+  html[data-vidro="on"] #area-resultado .painel.mg-botao {
+    transition: none;
+  }
+  html[data-vidro="on"] .rd-partes button.rd-parte:hover,
+  html[data-vidro="on"] .reg-card:hover {
+    transform: none;
+  }
+}
+
+/* =========================================================
+   13. "Salvar imagem" (data-vidro-print, html2canvas): sem desfoque e sem os
+   tons fixos translúcidos; texto com relevo atrapalha o html2canvas.
+   ========================================================= */
+html[data-vidro="on"][data-vidro-print] {
+  --vidro-painel-hover: transparent;
+}
+html[data-vidro="on"][data-vidro-print] .rd-valores > .rd-num:first-child strong,
+html[data-vidro="on"][data-vidro-print] #area-resultado .pill-qb,
+html[data-vidro="on"][data-vidro-print] .reg-card .pill-qb {
+  text-shadow: none;
+}
+html[data-vidro="on"][data-vidro-print] .rd-partes .rd-parte {
+  /* a pastilha precisa ficar sólida: o fundo do quadro vira 90% opaco */
+  background-color: color-mix(in srgb, var(--cor) 9%, var(--vidro-fundo-forte));
+}
+html[data-vidro="on"][data-vidro-print] .rd-partes .rd-parte,
+html[data-vidro="on"][data-vidro-print] .reg-card {
+  transform: none;
+}

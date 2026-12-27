@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { vidroLigado } from "../tema";
 import { APP_NOME, APP_VERSION } from "../../core/utils";
 
 export type Aba = "painel" | "nacional" | "vitrine";
@@ -149,8 +150,36 @@ export function Navbar({
             <i data-icone-tema className="fas fa-moon" aria-hidden="true"></i>
             <span>Tema claro / escuro</span>
           </button>
+          <ChaveVidro />
         </div>
       </div>
     </>
+  );
+}
+
+/** Chave do visual "Liquid Glass" (Farol v6.94): liga/desliga html[data-vidro="on"] (src/ui/tema.ts). */
+function ChaveVidro() {
+  const [ligado, setLigado] = useState(vidroLigado);
+  useEffect(() => {
+    const ouvir = (e: Event) => setLigado(Boolean((e as CustomEvent<boolean>).detail));
+    document.addEventListener("vidroalterado", ouvir);
+    return () => document.removeEventListener("vidroalterado", ouvir);
+  }, []);
+  return (
+    <button
+      type="button"
+      className={`menu-item menu-vidro${ligado ? " ligado" : ""}`}
+      role="switch"
+      aria-checked={ligado}
+      data-interruptor-vidro
+      title="Visual em vidro translúcido (em teste)"
+      onClick={() => window.alternarVidro?.()}
+    >
+      <i className="fas fa-droplet" aria-hidden="true"></i>
+      <span>
+        Liquid Glass <small className="menu-teste">teste</small>
+      </span>
+      <span className="menu-chave" aria-hidden="true"></span>
+    </button>
   );
 }

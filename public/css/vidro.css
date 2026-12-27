@@ -1,0 +1,167 @@
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.94 (css/vidro.css). Não edite à mão. */
+/* =========================================================
+   vidro.css — visual "Liquid Glass" (TESTE, v6.94).
+   Só vale com html[data-vidro="on"] (interruptor no menu ☰, js/theme.js).
+   Desligado, o Farol fica exatamente como antes.
+
+   Este arquivo tem a BASE: as variáveis do vidro e o fundo. Os pedaços da tela
+   usam as variáveis nos arquivos:
+     - vidro-moldura.css  barra do topo, menu lateral, menus, janelas, avisos,
+                          botões, campos, abas (vale para todas as páginas);
+     - vidro-painel.css   Painel (index.html);
+     - vidro-paginas.css  Backlog, Dashboard, Antiquebra, Agenda, Capacidade,
+                          Técnicos, Revisitas e Contrato.
+
+   Como usar num elemento:
+     background: var(--vidro-fundo);
+     backdrop-filter: var(--vidro-filtro);
+     -webkit-backdrop-filter: var(--vidro-filtro);
+     border: 1px solid var(--vidro-borda);
+     box-shadow: var(--vidro-brilho), var(--vidro-sombra);
+     border-radius: var(--vidro-raio);
+   (ou a classe .vidro / .vidro-forte, prontas aqui embaixo)
+
+   "Salvar imagem" (html2canvas não desenha backdrop-filter): na cópia usada para a
+   imagem, o html ganha data-vidro-print e o vidro vira cor sólida parecida.
+   Carregar DEPOIS de todos os outros CSS da página.
+   ========================================================= */
+
+html[data-vidro="on"] {
+  /* camada de vidro: fundo translúcido + desfoque do que está atrás */
+  --vidro-fundo: rgba(255, 255, 255, 0.52);
+  --vidro-fundo-forte: rgba(255, 255, 255, 0.74); /* menus, janelas: precisam ler bem */
+  --vidro-fundo-leve: rgba(255, 255, 255, 0.3); /* chips, botões secundários */
+  --vidro-fundo-hover: rgba(255, 255, 255, 0.7);
+  --vidro-filtro: blur(22px) saturate(180%);
+  --vidro-filtro-leve: blur(12px) saturate(160%);
+  --vidro-borda: rgba(255, 255, 255, 0.65);
+  --vidro-borda-fraca: rgba(27, 34, 40, 0.08);
+  /* brilho: luz em cima (borda clara) e reflexo embaixo */
+  --vidro-brilho: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+  --vidro-sombra: 0 8px 30px rgba(27, 34, 40, 0.1), 0 1px 3px rgba(27, 34, 40, 0.06);
+  --vidro-sombra-alta: 0 18px 50px rgba(27, 34, 40, 0.18), 0 2px 8px rgba(27, 34, 40, 0.08);
+  /* reflexo diagonal sobre o vidro (vai como background-image por cima do fundo) */
+  --vidro-reflexo: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0) 60%);
+  --vidro-raio: 18px; /* quadros */
+  --vidro-raio-md: 12px; /* menus, campos */
+  --vidro-raio-sm: 999px; /* botões e chips em cápsula */
+  --vidro-texto-sobre: var(--text-primary);
+
+  /* fundo da página: manchas suaves nas cores da fibra, para o vidro ter o que mostrar */
+  --vidro-pagina:
+    radial-gradient(48rem 34rem at 8% -6%, rgba(28, 95, 184, 0.22), transparent 70%),
+    radial-gradient(42rem 30rem at 96% 4%, rgba(122, 63, 176, 0.16), transparent 70%),
+    radial-gradient(46rem 36rem at 78% 96%, rgba(21, 143, 148, 0.16), transparent 70%),
+    radial-gradient(38rem 28rem at 4% 92%, rgba(224, 120, 0, 0.12), transparent 70%),
+    linear-gradient(180deg, #eef1f4 0%, #e6eaee 100%);
+  --vidro-pagina-cor: #e9edf0;
+}
+
+html[data-vidro="on"][data-bs-theme="dark"] {
+  --vidro-fundo: rgba(30, 38, 45, 0.5);
+  --vidro-fundo-forte: rgba(26, 33, 39, 0.78);
+  --vidro-fundo-leve: rgba(255, 255, 255, 0.06);
+  --vidro-fundo-hover: rgba(255, 255, 255, 0.12);
+  --vidro-borda: rgba(255, 255, 255, 0.13);
+  --vidro-borda-fraca: rgba(255, 255, 255, 0.07);
+  --vidro-brilho: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --vidro-sombra: 0 10px 34px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+  --vidro-sombra-alta: 0 20px 56px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --vidro-reflexo: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(255, 255, 255, 0) 60%);
+  --vidro-pagina:
+    radial-gradient(48rem 34rem at 8% -6%, rgba(91, 147, 224, 0.2), transparent 70%),
+    radial-gradient(42rem 30rem at 96% 4%, rgba(167, 122, 216, 0.16), transparent 70%),
+    radial-gradient(46rem 36rem at 78% 96%, rgba(60, 188, 193, 0.13), transparent 70%),
+    radial-gradient(38rem 28rem at 4% 92%, rgba(242, 150, 58, 0.09), transparent 70%),
+    linear-gradient(180deg, #0f1418 0%, #12181d 100%);
+  --vidro-pagina-cor: #111619;
+}
+
+/* fundo da página (fixo: o vidro "desliza" sobre as manchas ao rolar) */
+html[data-vidro="on"] body {
+  background: var(--vidro-pagina);
+  background-color: var(--vidro-pagina-cor);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* classes prontas */
+html[data-vidro="on"] .vidro,
+html[data-vidro="on"] .vidro-forte {
+  background-color: var(--vidro-fundo);
+  background-image: var(--vidro-reflexo);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+  border: 1px solid var(--vidro-borda);
+  box-shadow: var(--vidro-brilho), var(--vidro-sombra);
+  border-radius: var(--vidro-raio);
+}
+html[data-vidro="on"] .vidro-forte {
+  background-color: var(--vidro-fundo-forte);
+}
+
+/* ---------- "Salvar imagem": sem backdrop-filter, o vidro vira sólido ---------- */
+html[data-vidro="on"][data-vidro-print] {
+  --vidro-fundo: rgba(255, 255, 255, 0.9);
+  --vidro-fundo-forte: rgba(255, 255, 255, 0.96);
+  --vidro-fundo-leve: rgba(255, 255, 255, 0.7);
+  --vidro-filtro: none;
+  --vidro-filtro-leve: none;
+}
+html[data-vidro="on"][data-vidro-print][data-bs-theme="dark"] {
+  --vidro-fundo: rgba(31, 39, 44, 0.94);
+  --vidro-fundo-forte: rgba(31, 39, 44, 0.98);
+  --vidro-fundo-leve: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Acessibilidade e navegador sem desfoque: vidro mais opaco ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-vidro="on"] {
+    --vidro-fundo: rgba(255, 255, 255, 0.93);
+    --vidro-fundo-forte: rgba(255, 255, 255, 0.97);
+    --vidro-fundo-leve: rgba(255, 255, 255, 0.8);
+  }
+  html[data-vidro="on"][data-bs-theme="dark"] {
+    --vidro-fundo: rgba(31, 39, 44, 0.95);
+    --vidro-fundo-forte: rgba(31, 39, 44, 0.98);
+    --vidro-fundo-leve: rgba(255, 255, 255, 0.1);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-vidro="on"] {
+    --vidro-fundo: rgba(255, 255, 255, 0.9);
+    --vidro-fundo-forte: rgba(255, 255, 255, 0.96);
+  }
+  html[data-vidro="on"][data-bs-theme="dark"] {
+    --vidro-fundo: rgba(31, 39, 44, 0.94);
+    --vidro-fundo-forte: rgba(31, 39, 44, 0.98);
+  }
+}
+
+/* ---------- Chave do menu ☰ quando o vidro está DESLIGADO (para dar para ligar) ---------- */
+.menu-vidro .menu-chave {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.1rem;
+  height: 1.2rem;
+  margin-left: auto;
+  border-radius: 999px;
+  background: var(--check-borda, #8d979d);
+  opacity: 0.55;
+}
+.menu-vidro .menu-chave::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.2rem - 4px);
+  height: calc(1.2rem - 4px);
+  border-radius: 50%;
+  background: #fff;
+}
+.menu-vidro .menu-teste {
+  font-size: 0.7em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
