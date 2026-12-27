@@ -1,4 +1,4 @@
-/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.95 (css/vidro-paginas.css). Não edite à mão. */
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.96 (css/vidro-paginas.css). Não edite à mão. */
 /* =========================================================
    vidro-paginas.css — Liquid Glass (teste). Ver css/vidro.css.
    Só vale com html[data-vidro="on"].
@@ -220,7 +220,7 @@ html[data-vidro="on"] :is(.pill-qb, .ag-nivel, .cp-media.cp-ok, .cp-media.cp-car
   box-shadow: var(--vidro-pg-gota);
 }
 html[data-vidro="on"] :is(.pill-qb, .bk-status-badge, .bk-volta, .db-alarme-fora) {
-  border-radius: 6px;
+  border-radius: 4px;
 }
 html[data-vidro="on"] .cp-media.cp-folga {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--faixa-atencao) 30%, transparent), var(--vidro-pg-gota);
@@ -307,7 +307,7 @@ html[data-vidro="on"] .vi-prazos {
 }
 html[data-vidro="on"] :is(.bk-equipe, .vi-prazos button) {
   background: transparent;
-  border-radius: 9px;
+  border-radius: 4px;
   transition:
     background-color var(--vidro-pg-transicao),
     box-shadow var(--vidro-pg-transicao);
@@ -345,7 +345,7 @@ html[data-vidro="on"] .bk-fila-topo h2 {
 }
 /* código de baixa: filete vermelho com pontas arredondadas */
 html[data-vidro="on"] .bk-cod {
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 4px 4px 0;
 }
 
 /* Quebra selecionada: vidro mais opaco (muito texto) e mais alto */
@@ -355,7 +355,7 @@ html[data-vidro="on"] .bk-detalhe {
 html[data-vidro="on"] .bk-detalhe :is(.bk-status-op, .pilula-equipe) {
   background-color: var(--vidro-pg-chip);
   border-color: var(--vidro-pg-linha-forte);
-  border-radius: 10px;
+  border-radius: 4px;
   box-shadow: var(--vidro-brilho);
   transition:
     background-color var(--vidro-pg-transicao),
@@ -381,10 +381,10 @@ html[data-vidro="on"] .bk-dados {
 }
 /* status nas linhas da fila (pílulas pequenas) */
 html[data-vidro="on"] .bk-item .pilula-equipe {
-  border-radius: 6px;
+  border-radius: 4px;
 }
 html[data-vidro="on"] .bk-status-grupo {
-  border-radius: 8px;
+  border-radius: 4px;
 }
 /* aviso de pedidos de troca de equipe (ADM) */
 html[data-vidro="on"] .bk-aviso-pedidos {
@@ -395,7 +395,7 @@ html[data-vidro="on"] .bk-aviso-pedidos {
   box-shadow: var(--vidro-brilho), var(--vidro-sombra);
 }
 html[data-vidro="on"] .bk-tag-fora {
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 /* "Desfazer" flutuante: vidro escuro com brilho */
@@ -453,14 +453,14 @@ html[data-vidro="on"] :is(.db-graf, .chart-container) {
 /* produtividade por cidade: linhas com filete de luz */
 html[data-vidro="on"] .db-cidade {
   border-bottom-color: var(--vidro-pg-linha);
-  border-radius: 8px;
+  border-radius: 4px;
 }
 html[data-vidro="on"] .db-cidade:not(.db-cidade-cab):hover {
   background: var(--vidro-pg-hover);
 }
 /* quem mais quebra (canais, parceiros) */
 html[data-vidro="on"] .qq-linha {
-  border-radius: 10px;
+  border-radius: 4px;
   transition: background-color var(--vidro-pg-transicao);
 }
 html[data-vidro="on"] .qq-linha + .qq-linha {
@@ -497,7 +497,7 @@ html[data-vidro="on"] .db-total td {
 /* média do turno/técnico: continua "número + filete" (sem caixa cheia), só um véu leve da cor */
 html[data-vidro="on"] .db-media {
   background: color-mix(in srgb, var(--cor, transparent) 9%, transparent);
-  border-radius: 6px 6px 2px 2px;
+  border-radius: 4px 4px 2px 2px;
 }
 /* ranking de técnicos: linha aberta e perfil */
 html[data-vidro="on"] .tc-linha.tc-aberto > * {
@@ -576,31 +576,31 @@ html[data-vidro="on"] .vi-frase strong {
 }
 /* escala de retornos por dia: colunas com topo arredondado e brilho */
 html[data-vidro="on"] .vi-col-barra {
-  border-radius: 6px 6px 0 0;
+  border-radius: 4px 4px 0 0;
   background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.05) 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 html[data-vidro="on"] .vi-col-regua {
-  border-radius: 999px;
+  border-radius: 4px;
 }
 /* linha do tempo do contrato */
 html[data-vidro="on"] .vi-trilho {
   background: var(--vidro-pg-trilho);
-  border-radius: 999px;
+  border-radius: 4px;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 html[data-vidro="on"] .vi-trecho {
-  border-radius: 999px;
+  border-radius: 4px;
   background-image: var(--vidro-pg-gota-luz);
   box-shadow: var(--vidro-pg-gota);
 }
 html[data-vidro="on"] .vi-marca span {
-  border-radius: 999px;
+  border-radius: 4px;
   box-shadow: 0 0 0 2px var(--vidro-borda), 0 2px 6px color-mix(in srgb, var(--cor) 35%, transparent);
   transition: width var(--vidro-pg-transicao);
 }
 html[data-vidro="on"] .vi-legenda span::before {
-  border-radius: 999px;
+  border-radius: 4px;
 }
 
 /* =========================================================

@@ -1,4 +1,4 @@
-/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.95 (css/vidro-moldura.css). Não edite à mão. */
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.96 (css/vidro-moldura.css). Não edite à mão. */
 /* =========================================================
    vidro-moldura.css — Liquid Glass (teste): a "moldura" comum a todas as páginas.
    Ver css/vidro.css (variáveis e fundo). Só vale com html[data-vidro="on"].
@@ -127,7 +127,7 @@ html[data-vidro="on"][data-bs-theme="dark"] .navbar::before {
 /* logo com um brilho de "gota" */
 html[data-vidro="on"] .navbar .navbar-brand > i,
 html[data-vidro="on"] .menu-marca > i {
-  border-radius: 9px;
+  border-radius: 4px;
   background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 55%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
@@ -214,7 +214,7 @@ html[data-vidro="on"] .offcanvas.offcanvas-end {
     left: 0.6rem;
     height: auto;
     border: 1px solid var(--vidro-borda);
-    border-radius: 22px;
+    border-radius: 4px;
     overflow: hidden;
   }
 }
@@ -283,7 +283,7 @@ html[data-vidro="on"] .menu-vidro .menu-chave {
   height: 1.6rem;
   margin-left: auto;
   background: rgba(120, 128, 134, 0.32);
-  border-radius: var(--vidro-raio-sm);
+  border-radius: 999px; /* chave: sempre pílula, mesmo no vidro reto */
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
   transition: background-color var(--vidro-transicao);
 }
@@ -374,7 +374,7 @@ html[data-vidro="on"] .modal-content {
   -webkit-backdrop-filter: var(--vidro-filtro);
   backdrop-filter: var(--vidro-filtro);
   border: 1px solid var(--vidro-borda);
-  border-radius: 24px;
+  border-radius: 4px;
   box-shadow: var(--vidro-brilho), var(--vidro-sombra-alta);
   overflow: hidden;
 }
@@ -583,7 +583,7 @@ html[data-vidro="on"] .segmentos {
   -webkit-backdrop-filter: var(--vidro-filtro);
   backdrop-filter: var(--vidro-filtro);
   border: 1px solid var(--vidro-borda);
-  border-radius: 22px;
+  border-radius: 4px;
   box-shadow: var(--vidro-brilho), var(--vidro-sombra);
 }
 html[data-vidro="on"] .segmento,
@@ -693,7 +693,7 @@ html[data-vidro="on"] .input-group-text {
   border-color: var(--vidro-botao-borda);
 }
 html[data-vidro="on"] .form-check-input[type="checkbox"] {
-  border-radius: 6px;
+  border-radius: 4px;
 }
 html[data-vidro="on"] .form-check-input {
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
@@ -712,7 +712,7 @@ html[data-vidro="on"] .form-switch .form-check-input {
   margin-top: 0.05em;
   background-color: rgba(120, 128, 134, 0.32);
   border: 0;
-  border-radius: 2em;
+  border-radius: 999px; /* chave: sempre pílula, mesmo no vidro reto */
   --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3.3' fill='%23fff'/%3e%3c/svg%3e");
 }
 html[data-vidro="on"] .form-switch .form-check-input:focus {
@@ -913,7 +913,7 @@ html[data-vidro="on"] ::-webkit-scrollbar-thumb {
   background: rgba(27, 34, 40, 0.22);
   background-clip: padding-box;
   border: 2px solid transparent;
-  border-radius: 999px;
+  border-radius: 4px;
 }
 html[data-vidro="on"] ::-webkit-scrollbar-thumb:hover {
   background: rgba(27, 34, 40, 0.4);
@@ -940,7 +940,7 @@ html[data-vidro="on"][data-bs-theme="dark"] ::-webkit-scrollbar-thumb:hover {
 @media (max-width: 575.98px) {
   html[data-vidro="on"] .segmentos {
     display: flex;
-    border-radius: 20px;
+    border-radius: 4px;
   }
   html[data-vidro="on"] .segmento {
     padding: 0.32rem 0.62rem;
@@ -950,7 +950,7 @@ html[data-vidro="on"][data-bs-theme="dark"] ::-webkit-scrollbar-thumb:hover {
     padding: 0.18rem 0.55rem;
   }
   html[data-vidro="on"] .modal-content {
-    border-radius: 20px;
+    border-radius: 4px;
   }
   html[data-vidro="on"] .footer-info {
     width: auto;

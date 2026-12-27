@@ -1,4 +1,4 @@
-/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.95 (css/vidro.css). Não edite à mão. */
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.96 (css/vidro.css). Não edite à mão. */
 /* =========================================================
    vidro.css — visual "Liquid Glass" (TESTE, v6.94).
    Só vale com html[data-vidro="on"] (interruptor no menu ☰, js/theme.js).
@@ -42,9 +42,9 @@ html[data-vidro="on"] {
   --vidro-sombra-alta: 0 18px 50px rgba(27, 34, 40, 0.18), 0 2px 8px rgba(27, 34, 40, 0.08);
   /* reflexo diagonal sobre o vidro (vai como background-image por cima do fundo) */
   --vidro-reflexo: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0) 60%);
-  --vidro-raio: 18px; /* quadros */
-  --vidro-raio-md: 12px; /* menus, campos */
-  --vidro-raio-sm: 999px; /* botões e chips em cápsula */
+  --vidro-raio: 4px; /* quadros (v6.96: vidro reto; era 18px) */
+  --vidro-raio-md: 4px; /* menus, campos (era 12px) */
+  --vidro-raio-sm: 3px; /* botões e chips (era 999px, cápsula) */
   --vidro-texto-sobre: var(--text-primary);
 
   /* fundo da página: manchas suaves nas cores da fibra, para o vidro ter o que mostrar */

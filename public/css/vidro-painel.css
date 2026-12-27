@@ -1,4 +1,4 @@
-/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.95 (css/vidro-painel.css). Não edite à mão. */
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.96 (css/vidro-painel.css). Não edite à mão. */
 /* =========================================================
    vidro-painel.css — Liquid Glass (TESTE) no Painel (index.html).
    Ver css/vidro.css (variáveis e fundo). Só vale com html[data-vidro="on"].
@@ -126,7 +126,7 @@ html[data-vidro="on"] .rd-dias ol {
   gap: 6px;
 }
 html[data-vidro="on"] .rd-dias li i {
-  border-radius: 8px 8px 4px 4px;
+  border-radius: 4px 4px 2px 2px;
   background-image: var(--vidro-painel-gota);
   box-shadow: var(--vidro-painel-gota-sombra);
   opacity: 0.5;
@@ -319,7 +319,7 @@ html[data-vidro="on"] #area-resultado .arv-corpo {
 }
 /* posição no ranking e selo do QB%: gotas coloridas */
 html[data-vidro="on"] .rank-pos {
-  border-radius: 8px;
+  border-radius: 4px;
   background-image: var(--vidro-painel-gota);
   box-shadow: var(--vidro-painel-gota-sombra);
 }
@@ -554,20 +554,20 @@ html[data-vidro="on"] .modo-tv .tv-evo {
   box-shadow: var(--vidro-painel-tv-brilho), var(--vidro-painel-tv-sombra);
 }
 html[data-vidro="on"] .modo-tv .tv-qb-main {
-  border-radius: 28px;
+  border-radius: 4px;
   border: 2px solid var(--cor, var(--vidro-painel-tv-borda));
   box-shadow: var(--vidro-painel-tv-brilho), var(--vidro-painel-tv-sombra), 0 0 60px color-mix(in srgb, var(--cor, transparent) 28%, transparent);
 }
 html[data-vidro="on"] .modo-tv .tv-cel,
 html[data-vidro="on"] .modo-tv .tv-alerta {
-  border-radius: 20px;
+  border-radius: 4px;
 }
 html[data-vidro="on"] .modo-tv .tv-rank,
 html[data-vidro="on"] .modo-tv .tv-pareto,
 html[data-vidro="on"] .modo-tv .tv-evo {
   padding: 1rem 1.25rem;
   border-left: 1px solid var(--vidro-painel-tv-borda);
-  border-radius: 24px;
+  border-radius: 4px;
 }
 html[data-vidro="on"] .modo-tv .tv-qb-faixa,
 html[data-vidro="on"] .modo-tv .tv-rank-pos,
@@ -576,10 +576,10 @@ html[data-vidro="on"] .modo-tv .tv-rank-qb {
   box-shadow: var(--vidro-painel-gota-sombra);
 }
 html[data-vidro="on"] .modo-tv .tv-rank-pos {
-  border-radius: 10px;
+  border-radius: 4px;
 }
 html[data-vidro="on"] .modo-tv .tv-rank-qb {
-  border-radius: 999px;
+  border-radius: 4px;
 }
 html[data-vidro="on"] .modo-tv .tv-rank-barra,
 html[data-vidro="on"] .modo-tv .tv-pareto-barra {
@@ -587,7 +587,7 @@ html[data-vidro="on"] .modo-tv .tv-pareto-barra {
 }
 html[data-vidro="on"] .modo-tv .tv-rank-barra > span,
 html[data-vidro="on"] .modo-tv .tv-pareto-barra > span {
-  border-radius: 999px;
+  border-radius: 4px;
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 55%);
 }
 html[data-vidro="on"] .modo-tv .tv-btn {
@@ -595,7 +595,7 @@ html[data-vidro="on"] .modo-tv .tv-btn {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-color: var(--vidro-painel-tv-borda);
-  border-radius: 999px;
+  border-radius: 4px;
   box-shadow: var(--vidro-painel-tv-brilho);
 }
 html[data-vidro="on"] .modo-tv .tv-btn:hover {
@@ -607,7 +607,7 @@ html[data-vidro="on"] .modo-tv .tv-btn:hover {
    ========================================================= */
 @media (max-width: 575px) {
   html[data-vidro="on"] #area-resultado .painel {
-    border-radius: 16px;
+    border-radius: 4px;
   }
   html[data-vidro="on"] .rd-partes .rd-parte {
     flex-basis: calc(50% - 0.3rem);
