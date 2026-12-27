@@ -146,6 +146,11 @@
   color: var(--text-secondary);
   white-space: nowrap;
 }
+/* faixa estreita (Alerta): o nome fica em cima da régua, centrado na faixa (Farol v6.95) */
+.rd-regua-nome.acima {
+  top: -0.85rem;
+  transform: translateX(-50%);
+}
 
 .rd-dias {
   flex: 1 1 18rem;

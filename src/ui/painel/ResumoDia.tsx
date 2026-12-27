@@ -1,6 +1,6 @@
 // Topo do Painel: QB% com a distância do limite, os últimos dias, a régua do dia e o que
 // ainda dá para salvar. Substitui os cartões de números e o gráfico "Status das atividades".
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Historico, type HistoricoDados } from "../../core/Historico";
 import { fmtDataHora, fmtHora, horaDoToa } from "../../core/utils";
 import { CONFIG, fmtNum, fmtPct, QuebraService as QS } from "../domain";
@@ -94,19 +94,47 @@ function ReguaQb({ qb }: { qb: number }) {
         ))}
       </div>
       <span className="rd-regua-marca" style={{ left: `${pos(qb)}%` }} />
-      {faixas.map((f, i) => {
-        const de = limites[i - 1] ?? 0;
-        // faixa estreita (Alerta, 25 a 27%) não tem espaço para o nome: ele fica na dica
-        const largura = pos((limites[i] ?? max) - de);
-        if (largura < 10) return null;
-        return (
-          <span key={f.chave} className={`rd-regua-nome${largura < 25 ? " curta" : ""}`} style={{ left: `${pos(de)}%` }}>
-            {f.legenda.replace(/\s*[\d≤>].*$/, "")} {i ? `> ${de}%` : `≤ ${limites[0]}%`}
-          </span>
-        );
-      })}
+      {rotulosRegua(faixas, limites, max, pos)}
     </div>
   );
+}
+
+/**
+ * Nomes das faixas na régua (Farol v6.95). Faixa estreita (menos de 10% da régua, ex.: Alerta 25–27%,
+ * ou Atenção 20–25% quando o QB% alto estica a régua) vai em cima; estreitas VIZINHAS dividem um
+ * rótulo só, centrado sobre elas ("Atenção 20–25% · Alerta 25–27%"), para não se sobreporem.
+ */
+function rotulosRegua(faixas: any[], limites: number[], max: number, pos: (v: number) => number) {
+  const nome = (f: any) => String(f.legenda).replace(/\s*[\d≤>].*$/, "");
+  const de = (i: number) => limites[i - 1] ?? 0;
+  const ate = (i: number) => limites[i] ?? max;
+  const larg = (i: number) => pos(ate(i) - de(i));
+  const saida: ReactNode[] = [];
+  let grupo: number[] = [];
+  const fecharGrupo = () => {
+    if (!grupo.length) return;
+    const meio = (de(grupo[0]) + ate(grupo[grupo.length - 1])) / 2;
+    saida.push(
+      <span key={`acima-${grupo[0]}`} className="rd-regua-nome acima" style={{ left: `${pos(meio)}%` }}>
+        {grupo.map((i) => `${nome(faixas[i])} ${de(i)}–${ate(i)}%`).join(" · ")}
+      </span>,
+    );
+    grupo = [];
+  };
+  faixas.forEach((f, i) => {
+    if (larg(i) < 10) {
+      grupo.push(i);
+      return;
+    }
+    fecharGrupo();
+    saida.push(
+      <span key={f.chave} className={`rd-regua-nome${larg(i) < 25 ? " curta" : ""}`} style={{ left: `${pos(de(i))}%` }}>
+        {nome(f)} {i ? `> ${de(i)}%` : `≤ ${limites[0]}%`}
+      </span>,
+    );
+  });
+  fecharGrupo();
+  return saida;
 }
 
 function UltimosDias({ historico, segmento, regional }: { historico: HistoricoDados; segmento: string; regional: string }) {
