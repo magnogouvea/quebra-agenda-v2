@@ -1,0 +1,141 @@
+// Versão TypeScript do js/vidro-liquido.js do Farol v6.97 (feita à mão: é tela, não regra).
+// Importado em main.tsx. O CSS (public/css/vidro-liquido.css) vem pela sincronização.
+/**
+ * vidro-liquido — a parte "líquida" do Liquid Glass (v6.97). Só age com html[data-vidro="on"].
+ * Estilos em css/vidro-liquido.css. Ver o cabeçalho de lá.
+ *  - gota: no clique numa aba (.segmentos / .btn-group), anima o ::before da nova escolhida
+ *    saindo da posição da antiga (Web Animations com pseudoElement);
+ *  - lente: backdrop-filter com um filtro SVG (feDisplacementMap) cujo mapa é desenhado num
+ *    canvas do tamanho do elemento. Só Chrome/Edge aplicam filtro SVG no backdrop-filter.
+ */
+const raiz = document.documentElement;
+const ligado = () => raiz.getAttribute("data-vidro") === "on";
+const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// mola amortecida como função linear() do CSS (passa um pouco do ponto e volta)
+function mola(z = 0.5, oscil = 1.6): string {
+  const w = 2 * Math.PI * oscil, wd = w * Math.sqrt(1 - z * z), p: string[] = [];
+  for (let i = 0; i <= 40; i++) {
+    const t = i / 40;
+    p.push((1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + ((z * w) / wd) * Math.sin(wd * t))).toFixed(3));
+  }
+  p[40] = "1";
+  return `linear(${p.join(", ")})`;
+}
+const MOLA = mola();
+try { CSS.supports("transition-timing-function", MOLA) && raiz.style.setProperty("--lq-mola", MOLA); } catch {}
+
+// ----- 1. gota que escorre -----
+const GRUPO = ".segmentos, .btn-group";
+const ATIVO = ".segmento.ativo, .btn.active, .btn-check:checked + .btn";
+const ativoDe = (g: Element | null | undefined): HTMLElement | undefined | null => g && [...g.querySelectorAll<HTMLElement>(ATIVO)].find((el) => el.closest(GRUPO) === g);
+let antes: { r: DOMRect; x: number; y: number } | null = null;
+document.addEventListener("pointerdown", (e) => {
+  const alvo = e.target as Element | null;
+  const g = alvo && alvo.closest ? alvo.closest(GRUPO) : null;
+  const a = ativoDe(g);
+  antes = a ? { r: a.getBoundingClientRect(), x: e.clientX, y: e.clientY } : null;
+}, true);
+document.addEventListener("click", () => {
+  if (!antes || !ligado() || parado) return;
+  const v = antes; antes = null;
+  // a aba pode demorar a trocar (o painel recalcula): espera até ~1,2 s pela nova escolhida
+  let quadros = 0;
+  const esperar = (): void => {
+    const el = document.elementFromPoint(v.x, v.y);
+    const g = el && el.closest(GRUPO);
+    const a = ativoDe(g);
+    const r = a && a.getBoundingClientRect();
+    const mudou = r && (Math.abs(r.left - v.r.left) > 2 || Math.abs(r.top - v.r.top) > 2);
+    if (!mudou) {
+      if (++quadros < 72) requestAnimationFrame(esperar);
+      return;
+    }
+    escorrer(a!, v.r, r!);
+  };
+  requestAnimationFrame(esperar);
+}, true);
+
+function escorrer(a: HTMLElement, de: DOMRect, r: DOMRect) {
+  const oL = de.left - r.left, oR = de.right - r.left, nW = r.width;
+  const dir = r.left > de.left ? 1 : -1;
+  // no meio do caminho a gota estica: a borda da frente corre mais que a de trás
+  const mL = dir > 0 ? oL + 0.25 * (0 - oL) : oL + 0.8 * (0 - oL);
+  const mR = dir > 0 ? oR + 0.8 * (nW - oR) : oR + 0.25 * (nW - oR);
+  const dy = de.top - r.top;
+  const caixa = (l: number, rr: number, y = 0, sy = 1) => `translate(${l}px, ${y}px) scale(${(rr - l) / nW}, ${sy})`;
+  a.animate(
+    [
+      { transform: caixa(oL, oR, dy), offset: 0, easing: "cubic-bezier(.5,0,.6,1)" },
+      { transform: caixa(mL, mR, dy * 0.4, 0.86), offset: 0.38, easing: MOLA },
+      { transform: caixa(0, nW), offset: 1 },
+    ],
+    { duration: 720, pseudoElement: "::before" },
+  );
+  // o texto da nova aba só fica claro quando a gota chega embaixo dele
+  const irma = [...(a.parentElement?.children || [])].find((x) => x !== a && (x as HTMLElement).offsetParent);
+  const cor = irma ? getComputedStyle(irma).color : "";
+  if (cor) a.animate([{ color: cor }, { color: cor, offset: 0.3 }, {}], { duration: 520, easing: "ease-out" });
+}
+
+// ----- 4. efeito lente: o fundo se curva nas bordas (Chrome/Edge: backdrop-filter com filtro SVG) -----
+const suporta = /Chrome\//.test(navigator.userAgent) && !/Edg\/|OPR\//.test(navigator.userAgent) || /Edg\//.test(navigator.userAgent);
+let svg: SVGSVGElement | undefined, n = 0;
+function mapa(w: number, h: number, borda: number): string {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d")!, img = ctx.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    // borda convexa: perto da borda, mostra (comprimido) o que está um pouco para FORA da placa
+    const dx = x < borda ? -(1 - x / borda) : x > w - borda ? 1 - (w - x) / borda : 0;
+    const dy = y < borda ? -(1 - y / borda) : y > h - borda ? 1 - (h - y) / borda : 0;
+    const k = (x0: number) => Math.sign(x0) * (1 - Math.sqrt(1 - x0 * x0)); // perfil circular, como a borda de uma lente
+    const i = (y * w + x) * 4;
+    img.data[i] = 128 + 127 * k(dx); img.data[i + 1] = 128 + 127 * k(dy); img.data[i + 2] = 128; img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c.toDataURL();
+}
+function lente(el: HTMLElement, forca = 38, borda = 26, desfoque = 14) {
+  if (!suporta || !ligado() || !el.offsetWidth) return;
+  const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+  if (el.dataset.lq === `${w}x${h}`) return;
+  if (!svg) {
+    svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("style", "position:absolute;width:0;height:0");
+    document.body.appendChild(svg);
+  }
+  const id = `lq-lente-${++n}`;
+  svg.insertAdjacentHTML("beforeend",
+    `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
+    `<feGaussianBlur in="SourceGraphic" stdDeviation="${desfoque / 3}" result="b"/>` +
+    `<feImage href="${mapa(w, h, borda)}" x="0" y="0" width="${w}" height="${h}" result="m"/>` +
+    `<feDisplacementMap in="b" in2="m" scale="${forca}" xChannelSelector="R" yChannelSelector="G" result="d"/>` +
+    `<feColorMatrix in="d" type="saturate" values="1.7"/></filter>`);
+  el.dataset.lq = `${w}x${h}`;
+  el.classList.add("lq-lente");
+  el.style.setProperty("backdrop-filter", `url(#${id})`);
+  el.style.setProperty("-webkit-backdrop-filter", `url(#${id})`);
+}
+(window as unknown as { lqLente: typeof lente }).lqLente = lente;
+// ao desligar a chave do vidro, a lente sai dos menus (o estilo é colocado direto no elemento)
+document.addEventListener("vidroalterado", (e) => {
+  if ((e as CustomEvent<boolean>).detail) return;
+  document.querySelectorAll<HTMLElement>(".lq-lente").forEach((el) => {
+    el.classList.remove("lq-lente", "lq-lente-fosca");
+    el.style.removeProperty("backdrop-filter");
+    el.style.removeProperty("-webkit-backdrop-filter");
+    delete el.dataset.lq;
+  });
+});
+document.addEventListener("shown.bs.dropdown", (e) => {
+  const pai = (e.target as HTMLElement | null)?.parentElement;
+  const m = pai && pai.querySelector<HTMLElement>(".dropdown-menu.show");
+  if (m) setTimeout(() => lente(m), 20);
+});
+document.addEventListener("shown.bs.offcanvas", (e) => {
+  const o = e.target as HTMLElement;
+  lente(o, 46, 34, 42);
+  o.classList.add("lq-lente-fosca");
+});
+
+export {};

@@ -1,0 +1,86 @@
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.97 (css/vidro-liquido.css). Não edite à mão. */
+/* =========================================================
+   vidro-liquido.css — a parte "líquida" do Liquid Glass (v6.97).
+   Só vale com html[data-vidro="on"]. O movimento vem de js/vidro-liquido.js:
+     1. a aba escolhida (segmentos e seletores) é uma "gota" (::before) que escorre até a nova;
+     2. menus brotam do botão, com mola;
+     3. botões com mola (hover e clique);
+     4. efeito lente nas bordas do menu Ações e do menu lateral (só Chrome/Edge).
+   A mola (--lq-mola) é calculada no JS como linear(); sem suporte, fica o cubic-bezier.
+   Com "reduzir movimento" no sistema, nada se mexe.
+   ========================================================= */
+html[data-vidro="on"] {
+  --lq-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lq-tempo: 0.55s;
+}
+/* 1. aba escolhida: o fundo vira uma "gota" (::before) que escorre de uma aba para outra */
+html[data-vidro="on"] .segmento.ativo,
+html[data-vidro="on"] .btn-group > .btn.active,
+html[data-vidro="on"] .btn-group > .btn-check:checked + .btn {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-vidro="on"] .segmento.ativo::before,
+html[data-vidro="on"] .btn-group > .btn.active::before,
+html[data-vidro="on"] .btn-group > .btn-check:checked + .btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--vidro-raio-sm);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 55%), var(--segmento-ativo-bg, var(--primary));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 14px rgba(27, 34, 40, 0.28);
+  transform-origin: 0 50%;
+}
+html[data-vidro="on"] .segmento.ativo,
+html[data-vidro="on"] .btn-group > .btn.active,
+html[data-vidro="on"] .btn-group > .btn-check:checked + .btn {
+  transition: color 0.25s ease 0.12s;
+}
+/* 2. menus que brotam do botão */
+@keyframes lq-brotar {
+  0% { opacity: 0; transform: scale(0.55, 0.35); filter: blur(6px); }
+  55% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+html[data-vidro="on"] .dropdown-menu.show {
+  transform-origin: top right;
+  animation: lq-brotar var(--lq-tempo) var(--lq-mola) both;
+}
+html[data-vidro="on"] .offcanvas {
+  transition: transform 0.6s var(--lq-mola) !important;
+}
+html[data-vidro="on"] .modal.fade .modal-dialog {
+  transition: transform 0.55s var(--lq-mola) !important;
+  transform: scale(0.85);
+}
+html[data-vidro="on"] .modal.show .modal-dialog { transform: none; }
+/* 3. botões com mola */
+html[data-vidro="on"] :is(.btn, .segmento, .menu-item, .kpi-tile, .resumo-bloco) {
+  transition: transform 0.45s var(--lq-mola), background-color 0.2s, box-shadow 0.2s, color 0.25s ease 0.1s;
+}
+html[data-vidro="on"] :is(.btn, .segmento):hover { transform: translateY(-1px) scale(1.035); }
+html[data-vidro="on"] :is(.btn, .segmento, .menu-item):active { transform: scale(0.94); transition-duration: 0.12s; }
+html[data-vidro="on"] .menu-item:hover { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-vidro="on"] * { animation: none !important; transition: none !important; }
+}
+/* com a lente, o vidro fica mais claro para ver o fundo se curvando nas bordas */
+html[data-vidro="on"] .lq-lente {
+  background-color: rgba(255, 255, 255, 0.34) !important;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%) !important;
+}
+html[data-vidro="on"][data-bs-theme="dark"] .lq-lente {
+  background-color: rgba(24, 30, 36, 0.42) !important;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 45%) !important;
+}
+/* menu lateral: lente nas bordas, mas fosco no meio (tem muito texto) */
+html[data-vidro="on"] .lq-lente.lq-lente-fosca {
+  background-color: rgba(255, 255, 255, 0.7) !important;
+}
+html[data-vidro="on"][data-bs-theme="dark"] .lq-lente.lq-lente-fosca {
+  background-color: rgba(24, 30, 36, 0.74) !important;
+}
