@@ -1,0 +1,67 @@
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v7.00 (css/vidro-desempenho.css). Não edite à mão. */
+/* =========================================================
+   vidro-desempenho.css (v7.00) — correções de desempenho do Liquid Glass.
+   Carregado POR ÚLTIMO (depois de todos os vidro*.css). Medido com CPU lenta: a rolagem do
+   Backlog ia de 86 fps (sem vidro) para 21 fps (com vidro); com isto volta a ~66 fps.
+   O custo era o backdrop-filter em quadros grandes parados na página (a lista do Backlog tinha
+   ~18 mil px de altura desfocados), o fundo com background-attachment: fixed, o véu desfocado
+   de tela cheia atrás do menu/janelas e blur dentro de animações. Visual praticamente igual.
+   ========================================================= */
+
+/* 1. Fundo colorido: numa camada fixa própria, em vez de background-attachment: fixed
+      (o fixed obriga a repintar o fundo inteiro a cada quadro de rolagem). Visual idêntico. */
+html[data-vidro="on"] { background-color: var(--vidro-pagina-cor); }
+html[data-vidro="on"] body { background: transparent; }
+html[data-vidro="on"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--vidro-pagina);
+}
+
+/* 2. Quadros que ficam no fluxo da página (não flutuam sobre nada além do fundo de gradiente):
+      sem backdrop-filter. O desfoque de um gradiente suave é praticamente igual ao próprio gradiente;
+      o que muda é só o "saturate(180%)", compensado por um pouco mais de cor no fundo do quadro. */
+html[data-vidro="on"] :is(
+  .card, .painel, .footer-info, .dropzone, .segmentos, .rd-parte, .alert, .btn-group,
+  .db-kpis, .kpi, .vi-quadro, .bk-lista, .bk-detalhe, .aq-vazio, .bk-trecho, .bk-equipes, .vi-prazos, .reg-card
+) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* (o desfoque continua em: barra do topo, menu ☰, menus suspensos, janelas, sino, dicas, toasts, "Desfazer") */
+
+/* 3. Véu atrás do menu ☰ e das janelas: só cor, sem desfoque de tela cheia */
+html[data-vidro="on"] :is(.offcanvas-backdrop, .modal-backdrop) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 4. Menus brotam sem filter: blur() na animação (blur animado = repintura a cada quadro) */
+@keyframes lq-brotar { 0% { opacity: 0; scale: 0.55 0.35; } 55% { opacity: 1; } 100% { opacity: 1; scale: 1; } }
+@keyframes lqm-brotar { 0% { opacity: 0; scale: 0.6 0.4; } 45% { opacity: 1; } 100% { opacity: 1; scale: 1 1; } }
+
+/* 5. Menu ☰ enquanto desliza: leitoso, sem desfoque (o desfoque volta assim que para) */
+html[data-vidro="on"] .offcanvas:is(.showing, .hiding) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: var(--vidro-fundo-forte) !important;
+}
+
+/* 6. Barra do topo: não é grudada (rola junto), então atrás dela só existe o fundo de gradiente.
+      Sem desfoque fica igual; o hover nos botões da barra deixa de refazer o desfoque. */
+html[data-vidro="on"] .navbar::before {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 7. Modo leve (máquina fraca; html[data-vidro-leve] posto por js/vidro-protecao.js; forçar com
+      ?vidroleve=on|off): desfoque menor e sem "saturate" nas peças que flutuam; sem mola nem brotar.
+      As animações em JS e a lente também param (Liquido.parado). */
+html[data-vidro="on"][data-vidro-leve] {
+  --vidro-filtro: blur(8px);
+  --vidro-filtro-leve: blur(6px);
+  --lq-tempo: 0.2s;
+}
+html[data-vidro="on"][data-vidro-leve] .dropdown-menu.show { animation: none !important; }
+html[data-vidro="on"][data-vidro-leve] :is(.btn, .segmento, .menu-item) { transition-duration: 0.12s !important; }
+html[data-vidro="on"][data-vidro-leve] :is(.btn, .segmento):hover { transform: none; }
+html[data-vidro="on"][data-vidro-leve] details:not(.rd-detalhes)::details-content { transition: none !important; }

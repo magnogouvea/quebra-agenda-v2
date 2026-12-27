@@ -1,4 +1,4 @@
-// Versão TypeScript do js/vidro-liquido.js do Farol v6.98 (feita à mão: é tela, não regra).
+// Versão TypeScript do js/vidro-liquido.js do Farol v7.00 (feita à mão: é tela, não regra).
 // Importado em main.tsx. O CSS (public/css/vidro-liquido*.css) vem pela sincronização.
 /**
  * vidro-liquido — a parte "líquida" do Liquid Glass (v6.97). Só age com html[data-vidro="on"].
@@ -10,7 +10,9 @@
  */
 const raiz = document.documentElement;
 const ligado = () => raiz.getAttribute("data-vidro") === "on";
-const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// modo leve (máquina fraca, ./vidroProtecao.ts): sem animações em JS nem lente (Farol v7.00)
+const leve = () => raiz.hasAttribute("data-vidro-leve");
 
 // mola amortecida como função linear() do CSS (passa um pouco do ponto e volta)
 function mola(z = 0.5, oscil = 1.6): string {
@@ -41,19 +43,20 @@ const grupoDe = (alvo: Element | null): { c: Element; d: Grupo } | null => {
   return melhor;
 };
 const ativoDe = (gd: { c: Element; d: Grupo } | null): HTMLElement | null | undefined => gd && [...gd.c.querySelectorAll<HTMLElement>(gd.d.a)].find((el) => el.closest(gd!.d.g) === gd!.c);
-let antes: { r: DOMRect; x: number; y: number } | null = null;
+let antes: { r: DOMRect; x: number; y: number; gd: { c: Element; d: Grupo } | null } | null = null;
 document.addEventListener("pointerdown", (e) => {
   const gd = grupoDe(e.target as Element | null);
   const a = ativoDe(gd);
-  antes = a ? { r: a.getBoundingClientRect(), x: e.clientX, y: e.clientY } : null;
+  antes = a ? { r: a.getBoundingClientRect(), x: e.clientX, y: e.clientY, gd } : null;
 }, true);
 document.addEventListener("click", () => {
-  if (!antes || !ligado() || parado) return;
+  if (!antes || !ligado() || reduz || leve()) return;
   const v = antes; antes = null;
   // a aba pode demorar a trocar (o painel recalcula): espera até ~1,2 s pela nova escolhida
   let quadros = 0;
   const esperar = (): void => {
-    const a = ativoDe(grupoDe(document.elementFromPoint(v.x, v.y)));
+    // o contêiner do toque, se continua na página (elementFromPoint a cada quadro força layout)
+    const a = ativoDe(v.gd && v.gd.c.isConnected ? v.gd : grupoDe(document.elementFromPoint(v.x, v.y)));
     const r = a && a.getBoundingClientRect();
     const mudou = r && (Math.abs(r.left - v.r.left) > 2 || Math.abs(r.top - v.r.top) > 2);
     if (!mudou) {
@@ -90,22 +93,28 @@ function escorrer(a: HTMLElement, de: DOMRect, r: DOMRect) {
 // ----- 4. efeito lente: o fundo se curva nas bordas (Chrome/Edge: backdrop-filter com filtro SVG) -----
 const suporta = /Chrome\//.test(navigator.userAgent) && !/Edg\/|OPR\//.test(navigator.userAgent) || /Edg\//.test(navigator.userAgent);
 let svg: SVGSVGElement | undefined, n = 0;
+// o mapa e o <filter> dependem só do tamanho e dos parâmetros: guarda e reaproveita
+const filtros = new Map<string, string>();
 function mapa(w: number, h: number, borda: number): string {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const ctx = c.getContext("2d")!, img = ctx.createImageData(w, h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    // borda convexa: perto da borda, mostra (comprimido) o que está um pouco para FORA da placa
-    const dx = x < borda ? -(1 - x / borda) : x > w - borda ? 1 - (w - x) / borda : 0;
-    const dy = y < borda ? -(1 - y / borda) : y > h - borda ? 1 - (h - y) / borda : 0;
-    const k = (x0: number) => Math.sign(x0) * (1 - Math.sqrt(1 - x0 * x0)); // perfil circular, como a borda de uma lente
-    const i = (y * w + x) * 4;
-    img.data[i] = 128 + 127 * k(dx); img.data[i + 1] = 128 + 127 * k(dy); img.data[i + 2] = 128; img.data[i + 3] = 255;
+  // borda convexa: perto da borda, mostra (comprimido) o que está um pouco para FORA da placa
+  const k = (x0: number) => Math.sign(x0) * (1 - Math.sqrt(1 - x0 * x0)); // perfil circular, como a borda de uma lente
+  const d = (x: number, t: number) => (x < borda ? -(1 - x / borda) : x > t - borda ? 1 - (t - x) / borda : 0);
+  // R só depende da coluna e G só da linha: calcula uma vez por coluna/linha (mesmos valores)
+  const R = new Uint8ClampedArray(w), G = new Uint8ClampedArray(h);
+  for (let x = 0; x < w; x++) R[x] = 128 + 127 * k(d(x, w));
+  for (let y = 0; y < h; y++) G[y] = 128 + 127 * k(d(y, h));
+  const px = img.data;
+  for (let y = 0, i = 0; y < h; y++) {
+    const g = G[y];
+    for (let x = 0; x < w; x++, i += 4) { px[i] = R[x]; px[i + 1] = g; px[i + 2] = 128; px[i + 3] = 255; }
   }
   ctx.putImageData(img, 0, 0);
   return c.toDataURL();
 }
 function lente(el: HTMLElement, forca = 38, borda = 26, desfoque = 14) {
-  if (!suporta || !ligado() || !el.offsetWidth) return;
+  if (!suporta || !ligado() || leve() || !el.offsetWidth) return;
   const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
   if (el.dataset.lq === `${w}x${h}`) return;
   if (!svg) {
@@ -113,13 +122,18 @@ function lente(el: HTMLElement, forca = 38, borda = 26, desfoque = 14) {
     svg.setAttribute("style", "position:absolute;width:0;height:0");
     document.body.appendChild(svg);
   }
-  const id = `lq-lente-${++n}`;
-  svg.insertAdjacentHTML("beforeend",
+  const chave = `${w}x${h}|${forca}|${borda}|${desfoque}`;
+  let id = filtros.get(chave);
+  if (!id) {
+    id = `lq-lente-${++n}`;
+    filtros.set(chave, id);
+    svg.insertAdjacentHTML("beforeend",
     `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
     `<feGaussianBlur in="SourceGraphic" stdDeviation="${desfoque / 3}" result="b"/>` +
     `<feImage href="${mapa(w, h, borda)}" x="0" y="0" width="${w}" height="${h}" result="m"/>` +
     `<feDisplacementMap in="b" in2="m" scale="${forca}" xChannelSelector="R" yChannelSelector="G" result="d"/>` +
     `<feColorMatrix in="d" type="saturate" values="1.7"/></filter>`);
+  }
   el.dataset.lq = `${w}x${h}`;
   el.classList.add("lq-lente");
   el.style.setProperty("backdrop-filter", `url(#${id})`);
@@ -140,7 +154,7 @@ function lente(el: HTMLElement, forca = 38, borda = 26, desfoque = 14) {
   lente,
   mola: MOLA,
   ligado,
-  parado,
+  get parado() { return reduz || leve(); },
 };
 // ao desligar a chave do vidro, a lente sai dos menus (o estilo é colocado direto no elemento)
 document.addEventListener("vidroalterado", (e) => {

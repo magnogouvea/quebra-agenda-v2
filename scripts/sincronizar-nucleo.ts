@@ -150,7 +150,7 @@ fs.writeFileSync(
 
 // CSS do Farol (mesma identidade visual): public/css/
 // vidro*.css: visual "Liquid Glass" (Farol v6.94), só vale com html[data-vidro="on"] (src/ui/tema.ts)
-const CSS = ["tema.css", "base.css", "quebra.css", "backlog.css", "vidro.css", "vidro-moldura.css", "vidro-painel.css", "vidro-paginas.css", "vidro-liquido.css", "vidro-liquido-moldura.css", "vidro-liquido-painel.css"];
+const CSS = ["tema.css", "base.css", "quebra.css", "backlog.css", "vidro.css", "vidro-moldura.css", "vidro-painel.css", "vidro-paginas.css", "vidro-liquido.css", "vidro-liquido-moldura.css", "vidro-liquido-painel.css", "vidro-desempenho.css"];
 const destCss = path.join(raiz, "public", "css");
 fs.mkdirSync(destCss, { recursive: true });
 for (const c of CSS)
