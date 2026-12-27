@@ -1,0 +1,109 @@
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.98 (css/vidro-liquido-painel.css). Não edite à mão. */
+/* vidro-liquido-painel.css — Liquid Glass "líquido" (v6.98). Só vale com html[data-vidro="on"]. Ver css/vidro-liquido.css. */
+/* O movimento vem de js/vidro-liquido-painel.js (Web Animations). Aqui: a "gota" dos seletores
+   próprios do Painel, a seta da árvore e o hover com mola. Desligada a chave, nada muda. */
+
+/* 1. gota nos seletores do Painel: Subcluster/Cidade..., Por horário/Por código/Todos os códigos,
+      Todos/Só com quebra (vermelho) e a regional dos Filtros. O fundo do escolhido vira o ::before
+      (a cor é a do próprio botão: --bs-btn-bg), que o motor faz escorrer da antiga para a nova. */
+html[data-vidro="on"] #ranking-dim > .btn-primary,
+html[data-vidro="on"] #ranking-ordem .btn-group > .btn-primary,
+html[data-vidro="on"] #ranking-ordem .btn-group > .btn-danger,
+html[data-vidro="on"] #filtro-regional > .btn-primary {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transition: color 0.25s ease 0.12s, transform 0.45s var(--lq-mola);
+}
+html[data-vidro="on"] #ranking-dim > .btn-primary::before,
+html[data-vidro="on"] #ranking-ordem .btn-group > .btn-primary::before,
+html[data-vidro="on"] #ranking-ordem .btn-group > .btn-danger::before,
+html[data-vidro="on"] #filtro-regional > .btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: var(--vidro-raio-sm);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%), var(--bs-btn-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px color-mix(in srgb, var(--bs-btn-bg) 30%, transparent);
+  transform-origin: 0 50%;
+}
+
+/* 2. ranking: a seta do grupo gira com mola; as barras crescem da esquerda */
+html[data-vidro="on"] details.arv-no > .arv-resumo::before {
+  transition: transform 0.45s var(--lq-mola);
+}
+html[data-vidro="on"] .qb-barra > span,
+html[data-vidro="on"] .pq-barra i,
+html[data-vidro="on"] .pq-pilha {
+  transform-origin: 0 50%;
+}
+
+/* 3. hover com mola (cartões, blocos e linhas clicáveis do Painel) */
+html[data-vidro="on"] .rd-partes .rd-parte,
+html[data-vidro="on"] .rd-total,
+html[data-vidro="on"] .reg-card {
+  transition: transform 0.5s var(--lq-mola), box-shadow 0.2s ease, background-color 0.2s ease;
+}
+html[data-vidro="on"] .rd-partes button.rd-parte:hover,
+html[data-vidro="on"] button.rd-total:hover {
+  transform: translateY(-2px) scale(1.015);
+}
+html[data-vidro="on"] .rd-partes button.rd-parte:active,
+html[data-vidro="on"] button.rd-total:active {
+  transform: scale(0.97);
+  transition-duration: 0.12s;
+}
+html[data-vidro="on"] .reg-card:hover {
+  transform: translateY(-3px) scale(1.012);
+}
+html[data-vidro="on"] .pq-motivo,
+html[data-vidro="on"] .pq-janela,
+html[data-vidro="on"] .al-item,
+html[data-vidro="on"] .rd-alertas > * {
+  transition: transform 0.45s var(--lq-mola), background-color 0.2s ease;
+}
+html[data-vidro="on"] .pq-motivo:hover,
+html[data-vidro="on"] .pq-janela:hover,
+html[data-vidro="on"] .al-item:hover {
+  transform: translateX(3px);
+}
+html[data-vidro="on"] .rd-alertas > :hover {
+  transform: translateX(-2px);
+}
+
+/* 4. modo TV: o ponto da tela atual é uma gota que escorre de um ponto para o outro */
+html[data-vidro="on"] .modo-tv .tv-dot {
+  transition: transform 0.45s var(--lq-mola);
+}
+html[data-vidro="on"] .modo-tv .tv-dot:hover {
+  transform: scale(1.3);
+}
+html[data-vidro="on"] .modo-tv .tv-dot.ativo {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+html[data-vidro="on"] .modo-tv .tv-dot.ativo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--primary);
+  transform-origin: 0 50%;
+}
+
+/* 5. "Salvar imagem": a cópia não anima nada (e o hover não fica "levantado") */
+html[data-vidro="on"][data-vidro-print] .rd-partes .rd-parte,
+html[data-vidro="on"][data-vidro-print] .rd-total,
+html[data-vidro="on"][data-vidro-print] .reg-card,
+html[data-vidro="on"][data-vidro-print] .pq-motivo,
+html[data-vidro="on"][data-vidro-print] .pq-janela,
+html[data-vidro="on"][data-vidro-print] .rd-alertas > * {
+  transition: none;
+  transform: none;
+}

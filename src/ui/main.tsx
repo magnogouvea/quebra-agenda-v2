@@ -1,6 +1,7 @@
 import "./tema"; // primeiro: o tema salvo vale antes de pintar
 import "./bootstrap";
-import "./vidroLiquido"; // Liquid Glass "líquido" (Farol v6.97): gota, mola e lente
+import "./vidroLiquido"; // Liquid Glass "líquido" (Farol v6.98): gota, mola e lente
+import "./vidroLiquidoMoldura"; // menus, janelas, avisos, áreas que abrem e campos (Farol v6.98)
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";

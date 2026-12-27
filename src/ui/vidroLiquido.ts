@@ -1,10 +1,10 @@
-// Versão TypeScript do js/vidro-liquido.js do Farol v6.97 (feita à mão: é tela, não regra).
-// Importado em main.tsx. O CSS (public/css/vidro-liquido.css) vem pela sincronização.
+// Versão TypeScript do js/vidro-liquido.js do Farol v6.98 (feita à mão: é tela, não regra).
+// Importado em main.tsx. O CSS (public/css/vidro-liquido*.css) vem pela sincronização.
 /**
  * vidro-liquido — a parte "líquida" do Liquid Glass (v6.97). Só age com html[data-vidro="on"].
  * Estilos em css/vidro-liquido.css. Ver o cabeçalho de lá.
- *  - gota: no clique numa aba (.segmentos / .btn-group), anima o ::before da nova escolhida
- *    saindo da posição da antiga (Web Animations com pseudoElement);
+ *  - gota: no clique numa aba (.segmentos / .btn-group e os grupos cadastrados com Liquido.grupo),
+ *    anima o ::before da nova escolhida saindo da posição da antiga (Web Animations, pseudoElement);
  *  - lente: backdrop-filter com um filtro SVG (feDisplacementMap) cujo mapa é desenhado num
  *    canvas do tamanho do elemento. Só Chrome/Edge aplicam filtro SVG no backdrop-filter.
  */
@@ -26,14 +26,25 @@ const MOLA = mola();
 try { CSS.supports("transition-timing-function", MOLA) && raiz.style.setProperty("--lq-mola", MOLA); } catch {}
 
 // ----- 1. gota que escorre -----
-const GRUPO = ".segmentos, .btn-group";
-const ATIVO = ".segmento.ativo, .btn.active, .btn-check:checked + .btn";
-const ativoDe = (g: Element | null | undefined): HTMLElement | undefined | null => g && [...g.querySelectorAll<HTMLElement>(ATIVO)].find((el) => el.closest(GRUPO) === g);
+// Grupos de "uma escolha só" (abas, seletores). Cada um: o contêiner e o item escolhido dentro
+// dele. Outros arquivos cadastram os seus com Liquido.grupo(contêiner, escolhido); o CSS do
+// escolhido precisa desenhar o fundo no ::before (ver css/vidro-liquido.css).
+type Grupo = { g: string; a: string };
+const grupos: Grupo[] = [{ g: ".segmentos", a: ".segmento.ativo" }, { g: ".btn-group", a: ".btn.active, .btn-check:checked + .btn" }];
+const grupoDe = (alvo: Element | null): { c: Element; d: Grupo } | null => {
+  if (!alvo || !alvo.closest) return null;
+  let melhor: { c: Element; d: Grupo } | null = null; // o contêiner mais próximo do clique
+  for (const d of grupos) {
+    const c = alvo.closest(d.g);
+    if (c && (!melhor || melhor.c.contains(c))) melhor = { c, d };
+  }
+  return melhor;
+};
+const ativoDe = (gd: { c: Element; d: Grupo } | null): HTMLElement | null | undefined => gd && [...gd.c.querySelectorAll<HTMLElement>(gd.d.a)].find((el) => el.closest(gd!.d.g) === gd!.c);
 let antes: { r: DOMRect; x: number; y: number } | null = null;
 document.addEventListener("pointerdown", (e) => {
-  const alvo = e.target as Element | null;
-  const g = alvo && alvo.closest ? alvo.closest(GRUPO) : null;
-  const a = ativoDe(g);
+  const gd = grupoDe(e.target as Element | null);
+  const a = ativoDe(gd);
   antes = a ? { r: a.getBoundingClientRect(), x: e.clientX, y: e.clientY } : null;
 }, true);
 document.addEventListener("click", () => {
@@ -42,9 +53,7 @@ document.addEventListener("click", () => {
   // a aba pode demorar a trocar (o painel recalcula): espera até ~1,2 s pela nova escolhida
   let quadros = 0;
   const esperar = (): void => {
-    const el = document.elementFromPoint(v.x, v.y);
-    const g = el && el.closest(GRUPO);
-    const a = ativoDe(g);
+    const a = ativoDe(grupoDe(document.elementFromPoint(v.x, v.y)));
     const r = a && a.getBoundingClientRect();
     const mudou = r && (Math.abs(r.left - v.r.left) > 2 || Math.abs(r.top - v.r.top) > 2);
     if (!mudou) {
@@ -73,7 +82,7 @@ function escorrer(a: HTMLElement, de: DOMRect, r: DOMRect) {
     { duration: 720, pseudoElement: "::before" },
   );
   // o texto da nova aba só fica claro quando a gota chega embaixo dele
-  const irma = [...(a.parentElement?.children || [])].find((x) => x !== a && (x as HTMLElement).offsetParent);
+  const irma = [...(a.parentElement ? a.parentElement.children : [])].find((x) => x !== a && (x as HTMLElement).offsetParent);
   const cor = irma ? getComputedStyle(irma).color : "";
   if (cor) a.animate([{ color: cor }, { color: cor, offset: 0.3 }, {}], { duration: 520, easing: "ease-out" });
 }
@@ -117,6 +126,22 @@ function lente(el: HTMLElement, forca = 38, borda = 26, desfoque = 14) {
   el.style.setProperty("-webkit-backdrop-filter", `url(#${id})`);
 }
 (window as unknown as { lqLente: typeof lente }).lqLente = lente;
+
+/**
+ * API para os outros arquivos do vidro (js/vidro-liquido-*.js):
+ *  Liquido.grupo(contêiner, escolhido)  cadastra um grupo de abas/seletores para a gota;
+ *  Liquido.escorrer(el, deRect, paraRect)  anima o ::before de el saindo de deRect;
+ *  Liquido.lente(el, forca, borda, desfoque)  aplica a lente (Chrome/Edge; tira ao desligar);
+ *  Liquido.mola  a curva de mola (CSS linear()); Liquido.ligado(), Liquido.parado.
+ */
+(window as unknown as { Liquido: unknown }).Liquido = {
+  grupo: (g: string, a: string) => grupos.push({ g, a }),
+  escorrer,
+  lente,
+  mola: MOLA,
+  ligado,
+  parado,
+};
 // ao desligar a chave do vidro, a lente sai dos menus (o estilo é colocado direto no elemento)
 document.addEventListener("vidroalterado", (e) => {
   if ((e as CustomEvent<boolean>).detail) return;

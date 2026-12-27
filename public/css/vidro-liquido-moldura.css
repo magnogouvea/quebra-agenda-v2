@@ -1,0 +1,214 @@
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.98 (css/vidro-liquido-moldura.css). Não edite à mão. */
+/* vidro-liquido-moldura.css — Liquid Glass "líquido" (v6.98). Só vale com html[data-vidro="on"]. Ver css/vidro-liquido.css.
+   O "líquido" das peças COMUNS a todas as páginas (o movimento em JS fica em js/vidro-liquido-moldura.js):
+     1. menus suspensos (Bootstrap/Popper): brotam do lado certo do botão, itens em cascata leve;
+     2. janelas (modal): entram com mola, conteúdo em cascata; fecham encolhendo rápido;
+     3. dicas (tooltip/popover do Bootstrap, se aparecerem);
+     4. <details> (Filtros, árvores, "Técnicos por área"...): abrem e fecham com altura e mola;
+     5. campos: brilho do foco que se espalha; chave (form-switch) com a bolinha que estica como gota;
+     6. topo, menu lateral, fechar (X), sino e rodapé: microinterações.
+   Tudo com :not([data-vidro-print]): na cópia do "Salvar imagem" (html2canvas) nada anima.
+   Animações de transform usam as propriedades "scale"/"translate" (e não "transform") quando o
+   Bootstrap/Popper já posiciona o elemento com transform: assim uma não apaga a outra. */
+html[data-vidro="on"] {
+  --lqm-mola-suave: cubic-bezier(0.3, 1.2, 0.5, 1); /* trocada no JS por uma mola linear() com pouco exagero */
+}
+
+/* ---------- 1. menus suspensos ---------- */
+@keyframes lqm-brotar {
+  0% { opacity: 0; scale: 0.6 0.4; filter: blur(4px); }
+  45% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; scale: 1 1; }
+}
+/* Menu posicionado pelo Popper (filtros do Dashboard/Backlog etc.): o Popper põe "transform: translate()"
+   no estilo do menu; a animação do motor (transform: scale) apagava esse translate e o menu ficava em
+   cima do botão. Aqui a mola vai na propriedade "scale", que soma com o translate. */
+html[data-vidro="on"]:not([data-vidro-print]) .dropdown-menu.show[data-popper-placement] {
+  animation: lqm-brotar var(--lq-tempo) var(--lq-mola) both;
+}
+/* de onde brota: do canto do botão */
+html[data-vidro="on"] .dropdown-menu.show[data-popper-placement="bottom-start"] { transform-origin: top left; }
+html[data-vidro="on"] .dropdown-menu.show[data-popper-placement="bottom-end"] { transform-origin: top right; }
+html[data-vidro="on"] .dropdown-menu.show[data-popper-placement="bottom"] { transform-origin: top center; }
+html[data-vidro="on"] .dropdown-menu.show[data-popper-placement="top-start"] { transform-origin: bottom left; }
+html[data-vidro="on"] .dropdown-menu.show[data-popper-placement="top-end"] { transform-origin: bottom right; }
+html[data-vidro="on"] .dropdown-menu.show[data-popper-placement="top"] { transform-origin: bottom center; }
+html[data-vidro="on"] .dropdown-menu.show[data-popper-placement^="right"] { transform-origin: left top; }
+html[data-vidro="on"] .dropdown-menu.show[data-popper-placement^="left"] { transform-origin: right top; }
+/* menus sem Popper (barra do topo): o "-end" brota da direita (motor), os outros da esquerda */
+html[data-vidro="on"] .dropdown-menu.show:not([data-popper-placement]):not(.dropdown-menu-end) { transform-origin: top left; }
+html[data-vidro="on"] .dropup .dropdown-menu.show:not([data-popper-placement]) { transform-origin: bottom left; }
+/* itens entram em cascata leve (só os primeiros; o resto entra junto) */
+@keyframes lqm-item {
+  from { opacity: 0; translate: 0 -5px; }
+}
+html[data-vidro="on"]:not([data-vidro-print]) .dropdown-menu.show > * {
+  animation: lqm-item 0.32s ease-out 0.06s backwards;
+}
+html[data-vidro="on"]:not([data-vidro-print]) .dropdown-menu.show > :nth-child(2) { animation-delay: 0.09s; }
+html[data-vidro="on"]:not([data-vidro-print]) .dropdown-menu.show > :nth-child(3) { animation-delay: 0.12s; }
+html[data-vidro="on"]:not([data-vidro-print]) .dropdown-menu.show > :nth-child(4) { animation-delay: 0.15s; }
+html[data-vidro="on"]:not([data-vidro-print]) .dropdown-menu.show > :nth-child(5) { animation-delay: 0.18s; }
+html[data-vidro="on"]:not([data-vidro-print]) .dropdown-menu.show > :nth-child(6) { animation-delay: 0.2s; }
+html[data-vidro="on"]:not([data-vidro-print]) .dropdown-menu.show > :nth-child(n + 7) { animation-delay: 0.22s; }
+/* item do menu: desliza um tiquinho no hover, afunda no clique */
+html[data-vidro="on"] .dropdown-item {
+  transition: background-color var(--vidro-transicao), translate 0.4s var(--lq-mola), scale 0.4s var(--lq-mola);
+}
+html[data-vidro="on"] .dropdown-item:hover { translate: 2px 0; }
+html[data-vidro="on"] .dropdown-item:active { scale: 0.97; transition-duration: 0.1s; }
+/* a setinha do botão do menu vira com mola */
+html[data-vidro="on"] .dropdown-toggle::after {
+  transition: rotate 0.45s var(--lq-mola);
+}
+html[data-vidro="on"] .dropdown-toggle.show::after { rotate: 180deg; }
+
+/* ---------- 2. janelas (modal) ---------- */
+/* fechar: encolhe rápido (o Bootstrap espera a transição do .modal, que dura ~0,15–0,2 s) */
+html[data-vidro="on"]:not([data-vidro-print]) .modal.fade {
+  transition: opacity 0.2s linear;
+}
+html[data-vidro="on"]:not([data-vidro-print]) .modal.fade:not(.show) .modal-dialog {
+  transition-duration: 0.2s !important;
+  transition-timing-function: cubic-bezier(0.4, 0, 1, 1) !important;
+}
+/* abrir: cabeçalho, corpo e rodapé sobem em cascata (só no começo: depois não fica transform nenhum) */
+@keyframes lqm-subir {
+  from { opacity: 0; translate: 0 10px; }
+}
+html[data-vidro="on"]:not([data-vidro-print]) .modal.show .modal-content > * {
+  animation: lqm-subir 0.42s var(--lqm-mola-suave) 0.06s backwards;
+}
+html[data-vidro="on"]:not([data-vidro-print]) .modal.show .modal-content > :nth-child(2) { animation-delay: 0.11s; }
+html[data-vidro="on"]:not([data-vidro-print]) .modal.show .modal-content > :nth-child(n + 3) { animation-delay: 0.16s; }
+
+/* ---------- 3. dicas do Bootstrap (o Popper também usa transform: mola no "scale") ---------- */
+@keyframes lqm-dica {
+  from { opacity: 0; scale: 0.7; }
+}
+html[data-vidro="on"]:not([data-vidro-print]) :is(.tooltip, .popover).show {
+  animation: lqm-dica 0.35s var(--lq-mola) both;
+}
+
+/* ---------- 4. <details>: abre e fecha com a altura animada ---------- */
+/* Chrome/Edge 131+ (interpolate-size + ::details-content); nos outros, abre na hora como antes.
+   O recorte (overflow: clip) só vale enquanto mexe (classe .lqm-mexe, posta pelo JS no clique):
+   depois de aberto, menus e dicas de dentro podem sair do quadro normalmente.
+   .rd-detalhes (Painel) é inline e fica de fora. */
+html[data-vidro="on"]:not([data-vidro-print]) details:not(.rd-detalhes) {
+  interpolate-size: allow-keywords;
+}
+html[data-vidro="on"]:not([data-vidro-print]) details:not(.rd-detalhes)::details-content {
+  block-size: 0;
+  opacity: 0;
+  transition:
+    block-size 0.46s var(--lqm-mola-suave),
+    opacity 0.3s ease,
+    content-visibility 0.46s allow-discrete;
+}
+html[data-vidro="on"]:not([data-vidro-print]) details[open]:not(.rd-detalhes)::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+html[data-vidro="on"]:not([data-vidro-print]) details.lqm-mexe:not(.rd-detalhes)::details-content {
+  overflow: clip;
+}
+/* fechar é mais curto e sem mola */
+html[data-vidro="on"]:not([data-vidro-print]) details:not([open]):not(.rd-detalhes)::details-content {
+  transition-duration: 0.26s, 0.2s, 0.26s;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.6, 1), ease, linear;
+}
+/* o título (summary) afunda de leve no clique */
+html[data-vidro="on"] details:not(.rd-detalhes) > summary {
+  transition: background-color var(--vidro-transicao), scale 0.35s var(--lq-mola);
+}
+html[data-vidro="on"] details:not(.rd-detalhes) > summary:active { scale: 0.985; transition-duration: 0.1s; }
+
+/* ---------- 5. campos ---------- */
+/* foco: o brilho nasce forte e se espalha até o anel de foco */
+@keyframes lqm-foco {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--foco) 50%, transparent); }
+  55% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--foco) 14%, transparent); }
+  100% { box-shadow: var(--vidro-anel); }
+}
+html[data-vidro="on"]:not([data-vidro-print]) :is(.form-control, .form-select):focus {
+  animation: lqm-foco 0.55s ease-out;
+}
+html[data-vidro="on"]:not([data-vidro-print]) .form-check-input:focus-visible {
+  animation: lqm-foco 0.55s ease-out;
+}
+/* chave (form-switch): a bolinha corre com mola; enquanto aperta ou troca, estica como uma gota */
+html[data-vidro="on"] .form-switch .form-check-input {
+  transition:
+    background-color var(--vidro-transicao),
+    background-position 0.42s var(--lq-mola),
+    border-color var(--vidro-transicao);
+}
+html[data-vidro="on"]:not([data-vidro-print]) .form-switch .form-check-input:active,
+html[data-vidro="on"]:not([data-vidro-print]) .form-switch .form-check-input.lqm-gota {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 11 8'%3e%3crect x='-3.3' y='-3.3' width='9.6' height='6.6' rx='3.3' fill='%23fff'/%3e%3c/svg%3e");
+}
+/* chave "Liquid Glass" do menu: a bolinha estica ao apertar */
+html[data-vidro="on"] .menu-vidro .menu-chave::after {
+  transition: transform 0.45s var(--lq-mola), width 0.3s var(--lq-mola);
+}
+html[data-vidro="on"] .menu-vidro:active .menu-chave::after { width: calc(1.6rem + 4px); }
+html[data-vidro="on"] .menu-vidro[aria-checked="true"]:active .menu-chave::after {
+  transform: translateX(calc(2.75rem - 1.6rem - 8px));
+}
+
+/* ---------- 6. topo, menu lateral, fechar, sino, rodapé ---------- */
+/* ☰ e sino: mola no hover e no clique */
+html[data-vidro="on"] :is(.btn-menu, .btn-alertas) {
+  transition:
+    background-color var(--vidro-transicao),
+    border-color var(--vidro-transicao),
+    box-shadow var(--vidro-transicao),
+    scale 0.45s var(--lq-mola);
+}
+html[data-vidro="on"] :is(.btn-menu, .btn-alertas):hover { scale: 1.08; }
+html[data-vidro="on"] :is(.btn-menu, .btn-alertas):active { scale: 0.9; transition-duration: 0.12s; }
+html[data-vidro="on"] .btn-alertas:hover .fa-bell { animation: lqm-balanco 0.7s ease-out; transform-origin: 50% 10%; }
+/* a torre da marca balança de leve no hover */
+@keyframes lqm-balanco {
+  0% { rotate: 0deg; }
+  25% { rotate: -12deg; }
+  50% { rotate: 8deg; }
+  75% { rotate: -4deg; }
+  100% { rotate: 0deg; }
+}
+html[data-vidro="on"]:not([data-vidro-print]) .navbar-brand:hover > i {
+  display: inline-block;
+  animation: lqm-balanco 0.7s ease-out;
+  transform-origin: 50% 90%;
+}
+/* menu lateral: páginas deslizam com mola no hover (como os itens) */
+html[data-vidro="on"] .menu-pagina {
+  transition: background-color var(--vidro-transicao), color var(--vidro-transicao), translate 0.45s var(--lq-mola), scale 0.45s var(--lq-mola);
+}
+html[data-vidro="on"] .menu-pagina:hover { translate: 3px 0; }
+html[data-vidro="on"] .menu-pagina:active { scale: 0.96; transition-duration: 0.12s; }
+html[data-vidro="on"] :is(.menu-pagina, .menu-item) > i {
+  transition: scale 0.45s var(--lq-mola);
+}
+html[data-vidro="on"] :is(.menu-pagina, .menu-item):hover > i { scale: 1.15; }
+/* fechar (X): gira um quarto de volta com mola */
+html[data-vidro="on"] .btn-close {
+  transition: background-color var(--vidro-transicao), rotate 0.5s var(--lq-mola), scale 0.4s var(--lq-mola);
+}
+html[data-vidro="on"] .btn-close:hover { rotate: 90deg; }
+html[data-vidro="on"] .btn-close:active { scale: 0.85; transition-duration: 0.1s; }
+/* links do rodapé: o sublinhado nasce do meio */
+html[data-vidro="on"] .footer-info a {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 50% 100% / 0 1px no-repeat;
+  transition: background-size 0.4s var(--lqm-mola-suave), color var(--vidro-transicao);
+}
+html[data-vidro="on"] .footer-info a:hover {
+  text-decoration: none;
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-vidro="on"] details::details-content { transition: none !important; }
+}

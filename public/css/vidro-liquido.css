@@ -1,4 +1,4 @@
-/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.97 (css/vidro-liquido.css). Não edite à mão. */
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v6.98 (css/vidro-liquido.css). Não edite à mão. */
 /* =========================================================
    vidro-liquido.css — a parte "líquida" do Liquid Glass (v6.97).
    Só vale com html[data-vidro="on"]. O movimento vem de js/vidro-liquido.js:
@@ -41,10 +41,12 @@ html[data-vidro="on"] .btn-group > .btn-check:checked + .btn {
   transition: color 0.25s ease 0.12s;
 }
 /* 2. menus que brotam do botão */
+/* usa a propriedade "scale" (não transform): o Bootstrap/Popper posiciona alguns menus com
+   transform: translate(...), e uma animação de transform apagaria essa posição (v6.98) */
 @keyframes lq-brotar {
-  0% { opacity: 0; transform: scale(0.55, 0.35); filter: blur(6px); }
+  0% { opacity: 0; scale: 0.55 0.35; filter: blur(6px); }
   55% { opacity: 1; filter: blur(0); }
-  100% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; scale: 1; }
 }
 html[data-vidro="on"] .dropdown-menu.show {
   transform-origin: top right;
