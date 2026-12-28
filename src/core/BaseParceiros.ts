@@ -370,6 +370,22 @@ class BaseParceiros {
   }
 
   /**
+   * Nome do parceiro para a tela (v7.05): o BI grava cada filial com o final do CNPJ colado no
+   * nome ("CLARO SA4022540", "CLARO S/A 0703", "BRASILCENTER COMUNICACOES0339"), o que separava
+   * o mesmo parceiro em várias linhas. Tira esse número do fim (não o de um código no meio, como
+   * "N6040026"), os espaços dobrados e a pontuação solta, e junta as grafias da Claro em "CLARO S.A".
+   */
+  static nomeParceiroLimpo(nome: any): string {
+    const s = String(nome ?? "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/(?:[\s.]+|(?<=[A-Z]{2}|[/.]A))\d{3,}$/i, "")
+      .replace(/[\s.\-–,/]+$/, "")
+      .trim();
+    return /^CLARO(?:\s*S\.?\s*\/?\s*A\.?)?$/i.test(s) ? "CLARO S.A" : s;
+  }
+
+  /**
    * Tira QUALQUER CNPJ/CPF do texto que vai à tela (LGPD): a base traz o nome do
    * parceiro às vezes com o número colado ("BRASILCENTER COMUNICACOES 02917443001220")
    * e, sem nome, trazia só o CNPJ. Pega formatado e cru, e os rótulos "CNPJ"/"CPF".
@@ -414,7 +430,7 @@ class BaseParceiros {
     const v = vo && vc ? this.juntarRegistro(vc, vo) : vo || vc;
     if (!v) return { parceiro: "", subgrupo: "", canal: "", cnpj: "", vendedor: "", achou: false };
     const cnpj = v[4] || "";
-    const parceiro = this.semCnpj(v[0] || (cnpj && base.nomesCnpj && base.nomesCnpj[cnpj]) || "");
+    const parceiro = this.nomeParceiroLimpo(this.semCnpj(v[0] || (cnpj && base.nomesCnpj && base.nomesCnpj[cnpj]) || ""));
     // Canal: NM_CANAL_VENDA (planilha geral) quando tem; senão o NM_CANAL_VENDA_GRUPO
     return { parceiro, subgrupo: v[1] || "", canal: v[5] || v[3] || "", cnpj, vendedor: v[6] || "", achou: true };
   }

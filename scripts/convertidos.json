@@ -54,8 +54,8 @@
   },
   "BaseParceiros": {
     "farol": "js/services/BaseParceiros.js",
-    "sha256": "737271d8d3dbed5ddef919e33d8057b4b507652946fa51325d66f35c02fee3da",
-    "versao": "7.04"
+    "sha256": "3f4c6e8232200533803725c5237af5e8168aed1ea6bf32121db41961891a61a0",
+    "versao": "7.05"
   },
   "BaseQualificados": {
     "farol": "js/services/BaseQualificados.js",
