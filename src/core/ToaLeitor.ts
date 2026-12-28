@@ -171,6 +171,9 @@ export class ToaLeitor {
       { k: "ibge", h: "Código IBGE" },
       { k: "motivoFech", h: "Motivo de Fechamento Externo" },
       { k: "tecContrato", h: "Tecnologia do Contrato" },
+      // v7.02: NÃO vem do TOA. Hora (ms) em que a atividade sumiu da agenda do dia: posta por
+      // levarSaidas() quando uma atividade do arquivo anterior (mesmo dia) não vem no novo.
+      { k: "saiu", h: "(Farol) Saiu da agenda" },
     ];
   }
 
@@ -522,6 +525,50 @@ export class ToaLeitor {
       dic,
       linhas: r.linhas.map((l) => l.map((v, j) => (indice[j] ? indice[j]!.get(v) : v))),
     };
+  }
+
+  /** Chave de uma atividade numa linha do retrato: a WO; sem ela, contrato + O.S 1. */
+  static chaveLinha(colunas: string[]): (l: string[]) => string {
+    const iw = colunas.indexOf("wo"),
+      ic = colunas.indexOf("ctr"),
+      io = colunas.indexOf("os");
+    return (l) => (iw >= 0 && l[iw]) || `${ic >= 0 ? l[ic] : ""}|${io >= 0 ? l[io] : ""}`;
+  }
+
+  /**
+   * "Saiu da agenda" (v7.02): o TOA não guarda as atividades tiradas da agenda do dia (ex.:
+   * reagendadas) — elas só somem do arquivo. Ao importar um arquivo MAIS NOVO do MESMO dia,
+   * toda atividade do anterior que não veio no novo é levada para o novo com a coluna "saiu"
+   * (hora em que sumiu). As que já tinham saído continuam (guardam a hora da 1ª vez); se a
+   * atividade voltar para a agenda, vem no arquivo novo e deixa de ser levada.
+   * A regra de contagem fica em QuebraService.expandir (aberta que saiu = quebra, como a
+   * cancelada). Muda "novo" e devolve quantas atividades foram levadas.
+   */
+  static levarSaidas(anterior: Retrato | null | undefined, novo: Retrato | null | undefined): number {
+    if (!anterior || !novo || !anterior.linhas || !anterior.linhas.length) return 0;
+    if (!anterior.dataRef || anterior.dataRef !== novo.dataRef) return 0;
+    if (!(Number(novo.arquivo.modificadoEm) > Number(anterior.arquivo.modificadoEm))) return 0;
+    const chaveNova = this.chaveLinha(novo.colunas),
+      chaveAnt = this.chaveLinha(anterior.colunas);
+    const presentes = new Set(novo.linhas.map(chaveNova));
+    if (!novo.colunas.includes("saiu")) {
+      novo.colunas = [...novo.colunas, "saiu"];
+      novo.linhas = novo.linhas.map((l) => [...l, ""]);
+    }
+    const de = novo.colunas.map((k) => anterior.colunas.indexOf(k));
+    const iSaiu = novo.colunas.indexOf("saiu");
+    const quando = String(novo.arquivo.modificadoEm);
+    let n = 0;
+    for (const l of anterior.linhas) {
+      const k = chaveAnt(l);
+      if (presentes.has(k)) continue;
+      presentes.add(k); // a mesma atividade repetida no anterior entra uma vez só
+      const nova = de.map((j) => (j >= 0 ? (l[j] ?? "") : ""));
+      if (!nova[iSaiu]) nova[iSaiu] = quando;
+      novo.linhas.push(nova);
+      n++;
+    }
+    return n;
   }
 
   /** Qual retrato é mais novo: o arquivo do TOA mais recente; empate = importado por último. */

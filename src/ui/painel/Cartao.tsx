@@ -5,6 +5,7 @@ import { useState } from "react";
 import { BaseParceiros } from "../../core/BaseParceiros";
 import { BaseReincidentes } from "../../core/BaseReincidentes";
 import { Historico } from "../../core/Historico";
+import { fmtHora, horaDoToa } from "../../core/utils";
 import { QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
 
@@ -78,6 +79,18 @@ function Selos({ a }: { a: A }) {
       {a.voltou && (
         <span className="selo-atv" title="A volta foi cancelada: a quebra continua valendo">
           Voltou · {QS.infoStatus(a.voltou.st).curto}
+        </span>
+      )}
+      {a.saiuDaAgenda && (
+        <span
+          className="selo-atv"
+          title={`Estava na agenda do dia e sumiu do arquivo do TOA sem terminar (ex.: reagendada). ${
+            a.quebra ? "Conta como quebra, igual à cancelada." : "Neste tipo de atividade não conta como quebra (igual à cancelada)."
+          }`}
+        >
+          <i className="fas fa-right-from-bracket" />
+          Era {QS.infoStatus(a.stAntesDeSair).curto.toLowerCase()}
+          {Number(a.saiu) ? ` · saiu às ${fmtHora(horaDoToa(Number(a.saiu)))}` : ""}
         </span>
       )}
       {a.foraDaConta && (

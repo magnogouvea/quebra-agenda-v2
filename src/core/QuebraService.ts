@@ -25,6 +25,8 @@ class QuebraService {
       { id: "não concluído", rotulo: "Não concluídas", curto: "NÃO CONCLUÍDO", icone: "fa-ban", cor: "#66737c" },
       { id: "suspenso", rotulo: "Suspensas", curto: "SUSPENSO", icone: "fa-pause", cor: "#d14d8a" },
       { id: "cancelado", rotulo: "Canceladas", curto: "CANCELADO", icone: "fa-xmark", cor: "#9aa3a8" },
+      // v7.02: não é status do TOA — a atividade sumiu da agenda do dia (ToaLeitor.levarSaidas)
+      { id: "saiu da agenda", rotulo: "Saíram da agenda", curto: "SAIU DA AGENDA", icone: "fa-right-from-bracket", cor: "#b3261e" },
     ];
   }
 
@@ -105,6 +107,20 @@ class QuebraService {
         a.quebra = true;
         a.canceladaQuebra = true;
         a.foraDaConta = false;
+      }
+      // Saiu da agenda (v7.02): estava na agenda do dia e sumiu do arquivo sem terminar
+      // (ex.: reagendada). Conta como quebra, igual à cancelada (mesma exceção do VT). A que
+      // já estava concluída ou cancelada quando sumiu fica como estava.
+      a.saiuDaAgenda = false;
+      if (a.saiu && !a.concl && !statusCancel.has(String(a.st).toLowerCase())) {
+        a.saiuDaAgenda = true;
+        a.stAntesDeSair = a.st;
+        a.st = "saiu da agenda";
+        a.foraDaConta = false;
+        if (cancelaEhQuebra && !ativsForaCancel.has(semAcento(a.ativ))) {
+          a.concl = true;
+          a.quebra = true;
+        }
       }
       a.endCompleto = this.juntarEndereco(a.end, a.compl);
       a.regional = this.regionalDe(a.uf, a.cid, cfg, semAcento);
@@ -413,7 +429,7 @@ class QuebraService {
         c.tos = a["tos" + suf(n)] || a.tos;
         c.stos = a["stos" + suf(n)] ?? "";
         c.cb = a["cb" + suf(n)] || a.cb;
-        if (!a.canceladaQuebra && a.concl) c.quebra = quebraOs.has(String(c.stos).toLowerCase());
+        if (!a.canceladaQuebra && !a.saiuDaAgenda && a.concl) c.quebra = quebraOs.has(String(c.stos).toLowerCase());
         saida.push(c);
       }
     }

@@ -296,6 +296,9 @@ export default function App() {
       setProg({ f: 1, texto: "Montando o painel…" });
       r.importadoPor = null; // v2: sem login
       const anterior = retratoRef.current;
+      // v7.02: atividades que estavam na agenda do dia (arquivo anterior) e sumiram do novo
+      const saidas = ToaLeitor.levarSaidas(anterior, r);
+      if (saidas) console.info(`Saíram da agenda desde o arquivo anterior: ${saidas} atividade(s) (contam como quebra).`);
       const guardou = await ToaStorage.gravar("retrato", ToaLeitor.compactar(r));
       aplicarRetrato(r, "importado");
       setLista(null);

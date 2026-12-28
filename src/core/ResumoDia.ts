@@ -166,8 +166,11 @@ const ResumoDia = (() => {
 
   const SEM_CODIGO = "(sem código)";
   const CANCELADA = "(cancelada)"; // a cancelada que conta como quebra não tem código de baixa
-  const codigoDaQuebra = (a: Dicionario) => String(a.cb || "").trim() || (a.st === "cancelado" ? CANCELADA : SEM_CODIGO);
-  const rotuloCodigo = (c: string) => (c === CANCELADA ? "Cancelada" : c === SEM_CODIGO ? "Sem código de baixa" : codigoFrase(c));
+  const SAIU = "(saiu da agenda)"; // v7.02: sumiu do arquivo do dia sem terminar (ex.: reagendada)
+  const codigoDaQuebra = (a: Dicionario) =>
+    a.saiuDaAgenda ? SAIU : String(a.cb || "").trim() || (a.st === "cancelado" ? CANCELADA : SEM_CODIGO);
+  const rotuloCodigo = (c: string) =>
+    c === CANCELADA ? "Cancelada" : c === SAIU ? "Saiu da agenda" : c === SEM_CODIGO ? "Sem código de baixa" : codigoFrase(c);
 
   function contarCodigos(lista: any) {
     const out: Dicionario = {};

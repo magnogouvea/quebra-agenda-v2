@@ -14,8 +14,8 @@
   },
   "ToaLeitor": {
     "farol": "js/services/ToaLeitor.js",
-    "sha256": "32288b3482b61514470b3de0416b6767cf4f4e7ffa133c2c106c979945c0a740",
-    "versao": "6.77"
+    "sha256": "21b23b17674bd5f2ead1e0b7faf56ce5f629030d44646459847ba81e587529c9",
+    "versao": "7.02"
   },
   "Acesso": {
     "farol": "js/services/Acesso.js",
@@ -104,13 +104,13 @@
   },
   "QuebraService": {
     "farol": "js/services/QuebraService.js",
-    "sha256": "1fc8facd2a118d0e987097913929112b6531852bbc95483dbe1969ddf8ec2abb",
-    "versao": "6.87"
+    "sha256": "810b26ac03303f6688f7b141adbb2617845da6ac5db7abb34c0668aa4e627d8d",
+    "versao": "7.02"
   },
   "ResumoDia": {
     "farol": "js/services/ResumoDia.js",
-    "sha256": "4cbc022526bec6f38f124ffbdb329810a9d51fee83f89f9bd3fc6023c6af216a",
-    "versao": "6.87"
+    "sha256": "0d888039303c83bfe07854f916bbd4634e80353dc60a7e919de6ff67fbd4d1cd",
+    "versao": "7.02"
   },
   "Textos": {
     "farol": "js/components/Textos.js",
