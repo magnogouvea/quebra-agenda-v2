@@ -1,4 +1,4 @@
-// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/QuebraService.js).
+// CONVERTIDO para TypeScript a partir do Farol v7.03 (js/services/QuebraService.js).
 // Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
 // arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
 // mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
@@ -125,11 +125,13 @@ class QuebraService {
       a.endCompleto = this.juntarEndereco(a.end, a.compl);
       a.regional = this.regionalDe(a.uf, a.cid, cfg, semAcento);
       // PROCV pelo contrato na base de parceiros
-      const p = contratos && a.ctr ? BaseParceiros.dados(parceiros, a.ctr) : null;
+      // v7.03: a O.S da atividade (Número da O.S 1–10) vence o contrato (contrato com várias O.S)
+      const p = contratos && a.ctr ? BaseParceiros.dados(parceiros, a.ctr, [a.os, a.os2, a.os3, a.os4, a.os5, a.os6, a.os7, a.os8, a.os9, a.os10]) : null;
       a.parceiro = p ? p.parceiro : ""; // nome da agenda, nome pelo CNPJ, ou o CNPJ
       a.subgrupo = p ? p.subgrupo : "";
       a.canal = p ? p.canal : ""; // canal de venda (NM_CANAL_VENDA; sem ele, o grupo)
       a.temParceiro = !!(p && p.achou);
+      a.vendedor = p ? p.vendedor : ""; // CÓDIGO do vendedor; o nome nunca aparece na v2 (pública)
       a.subcluster = subcl[semAcento(a.cid)] || "";
       a.janela = a.janela || "";
       return a;
@@ -478,6 +480,8 @@ class QuebraService {
       { id: "parceiro", rotulo: "Parceiro", campo: "parceiro", vazio: "(sem parceiro)", base: true },
       { id: "canal", rotulo: "Canal de venda", campo: "canal", vazio: "(sem canal)", base: true },
       { id: "subgrupo", rotulo: "Subgrupo", campo: "subgrupo", vazio: "(sem subgrupo)", base: true },
+      // v7.03: nome do vendedor — no Farol só no modo Adm. A v2 não tem Adm: o filtro fica escondido
+      { id: "vendedor", rotulo: "Vendedor", campo: "vendedorNome", vazio: "(sem vendedor)", base: true, adm: true },
       { id: "subcluster", rotulo: "Subcluster", campo: "subcluster", vazio: "(sem subcluster)" },
       { id: "cid", rotulo: "Cidade", campo: "cid" },
       { id: "un", rotulo: "U.N (Recurso Pai)", campo: "un" },

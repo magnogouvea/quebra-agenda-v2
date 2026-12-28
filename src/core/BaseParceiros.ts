@@ -1,4 +1,4 @@
-// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/BaseParceiros.js).
+// CONVERTIDO para TypeScript a partir do Farol v7.03 (js/services/BaseParceiros.js).
 // Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
 // arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
 // mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
@@ -23,7 +23,15 @@ import { ToaLeitor } from "./ToaLeitor";
  *    são descartados.
  *
  * Formato guardado: { formato, versao, atualizadoEm, arquivo, importadoPor,
- *                     contratos: { "<contrato>": [parceiro, subgrupo, vistoEm, canal, cnpj, canalVenda] } }
+ *                     contratos: { "<contrato>": [parceiro, subgrupo, vistoEm, canal, cnpj, canalVenda, vendedor] },
+ *                     os: { "<número da O.S>": [o mesmo registro] } }
+ *   vendedor   = CÓDIGO do vendedor (v7.03, codigoVendedor(NM_VENDEDOR)). O NOME nunca vai para
+ *                esta base (ela é lida sem login): no Farol fica na base "nomestec" (só Adm). A v2
+ *                é pública: nunca guarda nem mostra o nome (só o código, quando muito).
+ *   os         = (v7.03) só os contratos com várias O.S de canal/parceiro/vendedor DIFERENTES: a
+ *                atividade do TOA casa primeiro pela O.S (Número da O.S 1–10) e, sem ela, pelo
+ *                contrato. Dentro de um arquivo, o campo preenchido vence o vazio (a mesma O.S
+ *                pode vir em duas linhas, ex.: "Assinatura" e "Novos Domicílios").
  *   subgrupo   = NM_CANAL_VENDA_SUBGRUPO
  *   canal      = NM_CANAL_VENDA_GRUPO
  *   canalVenda = NM_CANAL_VENDA (planilha geral). Na tela, o "Canal" é o canalVenda quando
@@ -52,7 +60,47 @@ class BaseParceiros {
       canal: { cabecalho: "NM_CANAL_VENDA_GRUPO" },
       cnpj: { cabecalho: "NR_CNPJ_PARCEIRO" },
       canalVenda: { cabecalho: "NM_CANAL_VENDA" },
+      vendedor: { cabecalho: "NM_VENDEDOR" },
+      os: { cabecalho: "NR_ORDEM_SERVICO" },
     };
+  }
+
+  /**
+   * Código do vendedor a partir do NOME (v7.03): "V" + hash FNV-1a do nome normalizado (sem
+   * acento, maiúsculas, espaços simples). Só o código vai para as bases que todos leem; o nome
+   * fica na base só-Adm do Farol. O mesmo nome dá sempre o mesmo código, em qualquer computador.
+   */
+  static codigoVendedor(nome: any) {
+    const n = this.nomeVendedorLimpo(nome).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (!n) return "";
+    let h = 0x811c9dc5;
+    for (let i = 0; i < n.length; i++) {
+      h ^= n.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return "V" + h.toString(36).toUpperCase().padStart(7, "0");
+  }
+
+  /** Nome do vendedor como guardado (maiúsculas, espaços simples); "Não informado"/"-1" = vazio. */
+  static nomeVendedorLimpo(v: any) {
+    const s = String(v ?? "").replace(/\s+/g, " ").trim().toUpperCase().slice(0, 80);
+    return /^(N[AÃ]O INFORMADO|-1|0)$/.test(s) ? "" : s;
+  }
+
+  /** Código válido de vendedor ("V" + 7 letras/números) ou "". */
+  static limparCodigoVendedor(v: any) {
+    const s = String(v ?? "").trim().toUpperCase();
+    return /^V[0-9A-Z]{1,12}$/.test(s) ? s : "";
+  }
+
+  /** Chave do vendedor na base de nomes (só Adm, no Farol). */
+  static chaveNomeVendedor(codigo: string) {
+    return codigo ? `V:${codigo}` : "";
+  }
+
+  /** Número da O.S como texto comparável (como o contrato). */
+  static chaveOs(v: any) {
+    return this.chaveContrato(v);
   }
 
   /** A linha de cabeçalho é da planilha geral (NR_CONTRATO + NM_CANAL_VENDA_GRUPO)? */
@@ -87,6 +135,69 @@ class BaseParceiros {
       throw new Error("O arquivo não é um JSON válido.");
     }
     return this.linhasDeObjetos(dados);
+  }
+
+  /** Arquivo .csv / .txt? */
+  static ehNomeCsv(nome: any) {
+    return /\.(csv|txt)$/i.test(String(nome || ""));
+  }
+
+  /** Texto do arquivo: UTF-8 quando é válido; senão a acentuação do Windows (o BI exporta assim). */
+  static textoDeBytes(buf: Uint8Array) {
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(buf).replace(/^\uFEFF/, "");
+    } catch (e: any) {
+      return new TextDecoder("windows-1252").decode(buf);
+    }
+  }
+
+  /**
+   * CSV -> [cabeçalho, ...linhas]. Separador ";" (padrão do BI), "," ou tab, pelo cabeçalho.
+   * Aceita campos entre aspas (com ; e quebra de linha dentro) e aspas duplicadas ("").
+   */
+  static linhasDeCsvTexto(texto: any) {
+    const t = String(texto || "");
+    const fimCab = t.search(/\r?\n/);
+    const cab = fimCab < 0 ? t : t.slice(0, fimCab);
+    const sep = [";", "\t", ","].map((c): [string, number] => [c, cab.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+    const linhas: string[][] = [];
+    let linha: string[] = [];
+    let campo = "";
+    let aspas = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (aspas) {
+        if (c === '"') {
+          if (t[i + 1] === '"') {
+            campo += '"';
+            i++;
+          } else aspas = false;
+        } else campo += c;
+      } else if (c === '"' && campo === "") aspas = true;
+      else if (c === sep) {
+        linha.push(campo);
+        campo = "";
+      } else if (c === "\n" || c === "\r") {
+        if (c === "\r" && t[i + 1] === "\n") i++;
+        linha.push(campo);
+        campo = "";
+        if (linha.some((x) => x !== "")) linhas.push(linha);
+        linha = [];
+      } else campo += c;
+    }
+    linha.push(campo);
+    if (linha.some((x) => x !== "")) linhas.push(linha);
+    return linhas;
+  }
+
+  static async linhasDeCsv(file: Dicionario) {
+    return this.linhasDeCsvTexto(this.textoDeBytes(new Uint8Array(await file.arrayBuffer())));
+  }
+
+  /** Só o cabeçalho de um CSV (para reconhecer a planilha geral sem ler tudo). */
+  static async cabecalhoCsv(file: Dicionario) {
+    const texto = this.textoDeBytes(new Uint8Array(await file.slice(0, 64 * 1024).arrayBuffer()));
+    return this.linhasDeCsvTexto(texto.split(/\r?\n/)[0])[0] || [];
   }
 
   /** Lista de objetos -> [cabeçalho, ...linhas] (cabeçalho = chaves dos primeiros objetos). */
@@ -124,7 +235,7 @@ class BaseParceiros {
 
   /**
    * Processador linha a linha (mesmo jeito do ToaLeitor).
-   *   p.linha(array) ... p.finalizar() -> { contratos, total }
+   *   p.linha(array) ... p.finalizar() -> { contratos, os, total, vendedores }
    */
   static novoProcessador(vistoEm: any, cfg: Dicionario = CONFIG) {
     const self = this;
@@ -136,10 +247,15 @@ class BaseParceiros {
       ["canal", cols.canal],
       ["cnpj", cols.cnpj],
       ["canalVenda", cols.canalVenda],
+      ["vendedor", cols.vendedor],
+      ["os", cols.os],
     ];
     let indices: any = null; // { chave, parceiro, subgrupo }
     let antes = 0;
     const contratos: Dicionario = Object.create(null);
+    const porOs: Dicionario = Object.create(null); // O.S -> registro (v7.03)
+    const osDoContrato: Dicionario<Set<string>> = Object.create(null); // contrato -> Set(O.S)
+    const vendedores: Dicionario<string> = Object.create(null); // código -> NOME (a v2 não guarda nem mostra)
     let total = 0;
 
     return {
@@ -162,22 +278,62 @@ class BaseParceiros {
         total++;
         const val = (k: string) => (indices[k] >= 0 ? ToaLeitor.texto(bruta[indices[k]], 150) : "");
         const naoInf = (v: string) => (/^(n[aã]o informado|-1)$/i.test(v) ? "" : v);
-        contratos[contrato] = [naoInf(val("parceiro")), naoInf(val("subgrupo")), vistoEm, naoInf(val("canal")), self.limparCnpj(val("cnpj")), naoInf(val("canalVenda"))];
+        const nomeVend = self.nomeVendedorLimpo(val("vendedor"));
+        const vend = self.codigoVendedor(nomeVend);
+        if (vend) vendedores[vend] = nomeVend;
+        const reg = [naoInf(val("parceiro")), naoInf(val("subgrupo")), vistoEm, naoInf(val("canal")), self.limparCnpj(val("cnpj")), naoInf(val("canalVenda")), vend];
+        // o mesmo contrato (várias O.S) ou a mesma O.S (duas linhas) aparece mais de uma vez:
+        // o campo preenchido vence o vazio
+        contratos[contrato] = self.juntarRegistro(contratos[contrato], reg);
+        const os = self.chaveOs(val("os"));
+        if (os && os !== "-1") {
+          porOs[os] = self.juntarRegistro(porOs[os], reg);
+          (osDoContrato[contrato] = osDoContrato[contrato] || new Set<string>()).add(os);
+        }
       },
       finalizar() {
         if (!indices) {
           throw new Error(`Não encontrei a coluna ${conf.chave.cabecalho}. Este arquivo é a agenda D-0 Claro Empresas (canal de venda)?`);
         }
         if (!total) throw new Error("A planilha não tem contratos.");
-        return { contratos, total };
+        // guarda por O.S só os contratos cujas O.S divergem (canal, parceiro, vendedor...)
+        const os: Dicionario = Object.create(null);
+        for (const lista of Object.values(osDoContrato)) {
+          if (lista.size < 2) continue;
+          const regs = [...lista].map((o) => porOs[o]);
+          if (regs.some((r) => !self.mesmoRegistro(r, regs[0]))) for (const o of lista) os[o] = porOs[o];
+        }
+        return { contratos, os, total, vendedores };
       },
     };
   }
 
+  /** Registro novo sobre o antigo, campo a campo: o preenchido vence o vazio (vistoEm = o maior). */
+  static juntarRegistro(velho: any[] | null | undefined, novo: any[]) {
+    if (!velho) return novo;
+    const out = novo.map((v, i) => (i === 2 ? Math.max(Number(v) || 0, Number(velho[2]) || 0) : v || velho[i] || ""));
+    return out;
+  }
+
+  /** Dois registros dizem o mesmo (ignorando o vistoEm e os campos vazios)? */
+  static mesmoRegistro(a: any[], b: any[]) {
+    for (const i of [0, 1, 3, 4, 5, 6]) if (a[i] && b[i] && a[i] !== b[i]) return false;
+    return true;
+  }
+
   /** Junta duas bases: para cada contrato vale o visto por último. */
-  static mesclar(a: Dicionario, b: Dicionario) {
+  static mesclar(a: Dicionario | null | undefined, b: Dicionario | null | undefined) {
+    return this._mesclarMapas(a?.contratos, b?.contratos);
+  }
+
+  /** Mesmo que mesclar(), para o mapa por O.S (v7.03). */
+  static mesclarOs(a: Dicionario | null | undefined, b: Dicionario | null | undefined) {
+    return this._mesclarMapas(a?.os, b?.os);
+  }
+
+  static _mesclarMapas(ma: any, mb: any) {
     const out: Dicionario = Object.create(null);
-    for (const fonte of [a?.contratos, b?.contratos]) {
+    for (const fonte of [ma, mb]) {
       if (!fonte) continue;
       for (const [c, v] of Object.entries<any>(fonte)) {
         const x = out[c];
@@ -188,7 +344,7 @@ class BaseParceiros {
         // vale o mais recente, campo a campo: um arquivo sem o nome do parceiro
         // (planilha do backlog) não apaga o nome que veio da agenda
         const [novo, velho] = v[2] > x[2] ? [v, x] : [x, v];
-        out[c] = [novo[0] || velho[0] || "", novo[1] || velho[1] || "", novo[2], novo[3] || velho[3] || "", novo[4] || velho[4] || "", novo[5] || velho[5] || ""];
+        out[c] = [novo[0] || velho[0] || "", novo[1] || velho[1] || "", novo[2], novo[3] || velho[3] || "", novo[4] || velho[4] || "", novo[5] || velho[5] || "", novo[6] || velho[6] || ""];
       }
     }
     return out;
@@ -198,7 +354,7 @@ class BaseParceiros {
   static podar(contratos: any, dias: number, agora = Date.now()) {
     const limite = agora - dias * 86400000;
     const out: Dicionario = Object.create(null);
-    for (const [c, v] of Object.entries<any>(contratos)) if (v[2] >= limite) out[c] = v;
+    for (const [c, v] of Object.entries<any>(contratos || {})) if (v[2] >= limite) out[c] = v;
     return out;
   }
 
@@ -244,23 +400,28 @@ class BaseParceiros {
   }
 
   /**
-   * Dados de um contrato: { parceiro, subgrupo, canal, cnpj, achou }.
+   * Dados de um contrato: { parceiro, subgrupo, canal, cnpj, vendedor, achou }.
+   * oss = Números da O.S da atividade (v7.03): a O.S vence o contrato; vendedor = só o CÓDIGO.
    * parceiro = nome da agenda, ou o nome aprendido pelo CNPJ (SEM o número — veja semCnpj).
    * Nunca devolve CNPJ/CPF à tela: quando só existe o número, parceiro vem vazio.
    */
-  static dados(base: any, contrato: any) {
-    const v = base && contrato ? base.contratos[this.chaveContrato(contrato)] : null;
-    if (!v) return { parceiro: "", subgrupo: "", canal: "", cnpj: "", achou: false };
+  static dados(base: any, contrato: any, oss: any[] | null = null) {
+    const vc = base && contrato ? base.contratos[this.chaveContrato(contrato)] : null;
+    // v7.03: a O.S da atividade (Número da O.S 1–10) vence o contrato; o vazio dela vem do contrato
+    let vo: any = null;
+    if (base && base.os && oss) for (const o of oss) if (o && (vo = base.os[this.chaveOs(o)])) break;
+    const v = vo && vc ? this.juntarRegistro(vc, vo) : vo || vc;
+    if (!v) return { parceiro: "", subgrupo: "", canal: "", cnpj: "", vendedor: "", achou: false };
     const cnpj = v[4] || "";
     const parceiro = this.semCnpj(v[0] || (cnpj && base.nomesCnpj && base.nomesCnpj[cnpj]) || "");
     // Canal: NM_CANAL_VENDA (planilha geral) quando tem; senão o NM_CANAL_VENDA_GRUPO
-    return { parceiro, subgrupo: v[1] || "", canal: v[5] || v[3] || "", cnpj, achou: true };
+    return { parceiro, subgrupo: v[1] || "", canal: v[5] || v[3] || "", cnpj, vendedor: v[6] || "", achou: true };
   }
 
   static montar(contratos: any, extras: Dicionario = {}) {
     let atualizadoEm = 0;
     for (const v of Object.values<any>(contratos)) if (v[2] > atualizadoEm) atualizadoEm = v[2];
-    const base = {
+    const base: Dicionario = {
       formato: this.FORMATO,
       versao: this.VERSAO,
       atualizadoEm,
@@ -268,6 +429,7 @@ class BaseParceiros {
       importadoPor: extras.importadoPor || null,
       contratos,
     };
+    if (extras.os && Object.keys(extras.os).length) base.os = extras.os;
     // não é guardado: refeito a cada montagem (não vai para a pasta)
     Object.defineProperty(base, "nomesCnpj", { value: this.nomesPorCnpj(contratos), enumerable: false, writable: true });
     return base;
@@ -280,19 +442,25 @@ class BaseParceiros {
     // v1 (só parceiro + subgrupo) continua valendo.
     if (Number(b.versao) === 2) return null;
     if (!b.contratos || typeof b.contratos !== "object" || Array.isArray(b.contratos)) return null;
-    const contratos: Dicionario = Object.create(null);
-    let n = 0;
-    for (const [c, v] of Object.entries<any>(b.contratos)) {
-      if (++n > 200000) break;
-      if (!Array.isArray(v) || c === "__proto__" || c === "constructor" || c === "prototype") continue;
-      const visto = Number(v[2]) || 0;
-      contratos[this.chaveContrato(c)] = [String(v[0] ?? "").slice(0, 150), String(v[1] ?? "").slice(0, 150), visto, String(v[3] ?? "").slice(0, 150), this.limparCnpj(v[4]), String(v[5] ?? "").slice(0, 150)];
-    }
+    const limpo = (mapa: any, max: number) => {
+      const out: Dicionario = Object.create(null);
+      let n = 0;
+      for (const [c, v] of Object.entries<any>(mapa || {})) {
+        if (++n > max) break;
+        if (!Array.isArray(v) || c === "__proto__" || c === "constructor" || c === "prototype") continue;
+        const visto = Number(v[2]) || 0;
+        out[this.chaveContrato(c)] = [String(v[0] ?? "").slice(0, 150), String(v[1] ?? "").slice(0, 150), visto, String(v[3] ?? "").slice(0, 150), this.limparCnpj(v[4]), String(v[5] ?? "").slice(0, 150), this.limparCodigoVendedor(v[6])];
+      }
+      return out;
+    };
+    const contratos = limpo(b.contratos, 200000);
+    const os = b.os && typeof b.os === "object" && !Array.isArray(b.os) ? limpo(b.os, 100000) : null;
     const arq = b.arquivo && typeof b.arquivo === "object" ? b.arquivo : {};
     const por = b.importadoPor && typeof b.importadoPor === "object" ? b.importadoPor : null;
     return this.montar(contratos, {
       arquivo: { nome: String(arq.nome || "").slice(0, 200), modificadoEm: Number(arq.modificadoEm) || 0 },
       importadoPor: por ? { id: String(por.id || "").slice(0, 40), nome: String(por.nome || "").slice(0, 60) } : null,
+      os,
     });
   }
 
@@ -300,8 +468,8 @@ class BaseParceiros {
     if (!b) return "";
     const vals = Object.values<any>(b.contratos);
     let soma = 0;
-    for (const v of vals) soma = (soma + (v[2] % 100000) + v[0].length + v[1].length) % 1e12;
-    return `${vals.length}|${b.atualizadoEm}|${soma}`;
+    for (const v of vals) soma = (soma + (v[2] % 100000) + v[0].length + v[1].length + (v[6] ? v[6].length : 0)) % 1e12;
+    return `${vals.length}|${b.atualizadoEm}|${soma}|${b.os ? Object.keys(b.os).length : 0}`;
   }
 
   static tamanho(b: Dicionario | null) {

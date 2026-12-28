@@ -1,10 +1,11 @@
-// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/Dashboard.js).
+// CONVERTIDO para TypeScript a partir do Farol v7.03 (js/services/Dashboard.js).
 // Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
 // arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
 // mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
 // dele (npm run test:farol) conferem.
 import type { Dicionario } from "./tipos";
 import { BacklogService } from "./BacklogService";
+import { BaseParceiros } from "./BaseParceiros";
 import { CONFIG } from "./config";
 import { Historico } from "./Historico";
 import { PastaToa } from "./PastaToa";
@@ -34,7 +35,11 @@ import { ToaStorage } from "./ToaStorage";
  *             1º início do dia (min), último fim do dia (min), iniciadas dentro da janela, iniciadas],
  *            { status no fim do dia: qtd },
  *            { parceiro: [atividades, produtivas, improdutivas] },
- *            { cidade: [atividades, produtivas, improdutivas, concluídas, quebras] }]
+ *            { cidade: [atividades, produtivas, improdutivas, concluídas, quebras] }, ...,
+ *            [21] { código do vendedor: [concluídas, quebras, { código de baixa da quebra: qtd }] }]
+ *   O vendedor (v7.03, dia.v = 10) é só o CÓDIGO (BaseParceiros.codigoVendedor); o nome fica na
+ *   base só-Adm do Farol (a v2 nunca mostra). Não entra na chave da linha (cada venda tem um
+ *   vendedor: viraria uma linha por atividade); fica contado dentro da linha, como a cidade.
  *   dia.v = 2: o dia já tem os endereços de alarme (v6.1); v = 3: também as janelas (v6.8);
  *   v = 4: também QB%, tempos, pontualidade, status e parceiro (v6.9); v = 5: também a cidade (v6.10).
  *   Dias antigos não têm; importando de novo o mesmo arquivo do TOA, o dia é refeito com eles.
@@ -146,7 +151,7 @@ class Dashboard {
   }
 
   /** Resumo do dia a partir das atividades já tratadas (sem as repetidas). */
-  static resumir(retrato: Dicionario, atividades: any, cfg: Dicionario = CONFIG) {
+  static resumir(retrato: Dicionario, atividades: any, cfg: Dicionario = CONFIG, opcoes: Dicionario = {}) {
     const conf = this.conf(cfg);
     const dia = Historico.diaIso(retrato.dataRef, retrato.arquivo && retrato.arquivo.modificadoEm);
     if (!dia) return null;
@@ -172,7 +177,7 @@ class Dashboard {
       const k = `${mascara}|${this.classeDe(a.cap)}|${a.un || ""}|${a.login || ""}|${linhaCred}|${turno}|${cidCh}|${parcCh}|${canalCh}`;
       let g = grupos.get(k);
       if (!g) {
-        g = [mascara, this.classeDe(a.cap), a.un || "", a.login || "", linhaCred, turno, 0, 0, 0, {}, {}, {}, [0, 0, 0, 0, -1, -1, 0, 0, 0, 0], {}, {}, {}, {}, {}, cidCh, parcCh, canalCh];
+        g = [mascara, this.classeDe(a.cap), a.un || "", a.login || "", linhaCred, turno, 0, 0, 0, {}, {}, {}, [0, 0, 0, 0, -1, -1, 0, 0, 0, 0], {}, {}, {}, {}, {}, cidCh, parcCh, canalCh, {}];
         grupos.set(k, g);
       }
       g[6]++;
@@ -237,6 +242,16 @@ class Dashboard {
         pa[0]++;
         if (a.cb) pa[prod ? 1 : 2]++;
       }
+      // por vendedor (v7.03): concluídas, quebras e os códigos das quebras (para o "ofensor")
+      if (a.vendedor && (a.concl || a.quebra)) {
+        const pv = (g[21][a.vendedor] = g[21][a.vendedor] || [0, 0, {}]);
+        if (a.concl) pv[0]++;
+        if (a.quebra) {
+          pv[1]++;
+          const c = String(a.cb || "").slice(0, 80) || (a.saiuDaAgenda ? "(saiu da agenda)" : a.st === "cancelado" ? "(cancelada)" : "(sem código)");
+          pv[2][c] = (pv[2][c] || 0) + 1;
+        }
+      }
       // por cidade: atividades, produtivas, improdutivas, concluídas e quebras (v6.10)
       const cid = cidCh;
       const pc = (g[15][cid] = g[15][cid] || [0, 0, 0, 0, 0]);
@@ -271,8 +286,11 @@ class Dashboard {
     for (const g of grupos.values()) for (const nd of Object.keys(g[16])) if (!nodesComQuebra.has(nd)) delete g[16][nd];
     return {
       dia,
-      v: 9, // v9 (v6.23): passou a guardar "contratos" (lista por técnico). Força regravar ao reanexar
+      v: 10, // v9 (v6.23): "contratos" (lista por técnico); v10 (v7.03): vendedor. Força regravar ao reanexar
       geradoEm: (retrato.arquivo && retrato.arquivo.modificadoEm) || Date.now(),
+      // v7.03: data da base de parceiros usada (canal/parceiro/vendedor). Importar a base de
+      // novo refaz o dia com o MESMO arquivo do TOA (desempate em mesclar)
+      baseEm: Number(opcoes.baseEm) || 0,
       segmentos: segs.map((s: any) => s.id),
       linhas: [...grupos.values()],
       contratos,
@@ -288,7 +306,8 @@ class Dashboard {
         const atual = dias[dia];
         const g = (x: any) => x.geradoEm || 0;
         // vale o arquivo mais novo; no mesmo arquivo, o resumo mais completo (v2 tem os alarmes)
-        if (!atual || g(r) > g(atual) || (g(r) === g(atual) && (r.v || 1) > (atual.v || 1))) dias[dia] = r;
+        const v = (x: any) => x.v || 1;
+        if (!atual || g(r) > g(atual) || (g(r) === g(atual) && (v(r) > v(atual) || (v(r) === v(atual) && (r.baseEm || 0) > (atual.baseEm || 0))))) dias[dia] = r;
       }
     }
     return { formato: this.FORMATO, versao: this.VERSAO, dias };
@@ -372,13 +391,23 @@ class Dashboard {
             if (q[3] && typeof q[3] === "object") for (const [c, n2] of Object.entries<any>(q[3]).slice(0, 60)) if (!["__proto__", "constructor", "prototype"].includes(c)) cods2[txt(c, 80)] = num(n2);
             nodes[txt(k, 40)] = [num(q[0]), num(q[1]), num(q[2]), cods2, txt(q[4], 60)];
           }
+        const vendedores: Dicionario = {};
+        if (l[21] && typeof l[21] === "object")
+          for (const [k, q] of Object.entries<any>(l[21]).slice(0, 2000)) {
+            const cod = BaseParceiros.limparCodigoVendedor(k);
+            if (!cod || !Array.isArray(q)) continue;
+            const cods3: Dicionario = {};
+            if (q[2] && typeof q[2] === "object") for (const [c, n3] of Object.entries<any>(q[2]).slice(0, 60)) if (!["__proto__", "constructor", "prototype"].includes(c)) cods3[txt(c, 80)] = num(n3);
+            vendedores[cod] = [num(q[0]), num(q[1]), cods3];
+          }
         const turno = Number(l[5]);
-        linhas.push([num(l[0]), txt(l[1], 5), txt(l[2], 60), txt(l[3], 30), l[4] ? 1 : 0, [0, 1, 2].includes(turno) ? turno : -1, num(l[6]), num(l[7]), num(l[8]), cods, alarmes, janelas, extra, status, parceiros, cidades, nodes, janTec, txt(l[18], 60), txt(l[19], 80), txt(l[20], 40)]);
+        linhas.push([num(l[0]), txt(l[1], 5), txt(l[2], 60), txt(l[3], 30), l[4] ? 1 : 0, [0, 1, 2].includes(turno) ? turno : -1, num(l[6]), num(l[7]), num(l[8]), cods, alarmes, janelas, extra, status, parceiros, cidades, nodes, janTec, txt(l[18], 60), txt(l[19], 80), txt(l[20], 40), vendedores]);
       }
       dias[dia] = {
         dia,
-        v: [1, 2, 3, 4, 5, 6, 7, 8, 9].includes(Number(r.v)) ? Number(r.v) : 1,
+        v: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(Number(r.v)) ? Number(r.v) : 1,
         geradoEm: Number(r.geradoEm) || 0,
+        baseEm: Number(r.baseEm) || 0,
         segmentos: Array.isArray(r.segmentos) ? r.segmentos.map((s: any) => txt(s, 20)).slice(0, 10) : [],
         linhas,
       };
@@ -398,7 +427,7 @@ class Dashboard {
   static assinatura(h: Dicionario) {
     if (!h) return "";
     return Object.entries<any>(h.dias)
-      .map(([d, r]) => `${d}:${r.geradoEm}:${r.v || 1}`)
+      .map(([d, r]) => `${d}:${r.geradoEm}:${r.v || 1}:${r.baseEm || 0}`)
       .sort()
       .join(",");
   }
@@ -561,6 +590,29 @@ class Dashboard {
       .map((s) => ({ ...s, qb: s.concl ? (s.quebras * 100) / s.concl : null }))
       .sort((a, b) => b.quebras - a.quebras || (b.qb ?? -1) - (a.qb ?? -1) || a.nome.localeCompare(b.nome, "pt-BR"));
     return { linhas, semNome, diasComDado: com.length, diasSemDado: dias.length - com.length };
+  }
+
+  /**
+   * Quebras por vendedor nos dias (v7.03, dias guardados com dia.v >= 10): mesmo formato de
+   * quemQuebra(); "nome" é o CÓDIGO do vendedor (no Farol a tela troca pelo nome, só no modo Adm;
+   * a v2 não usa).
+   */
+  static quemQuebraVendedor(h: Dicionario, dias: any[], segId: any, filtros: Dicionario | null) {
+    const com = dias.filter((d: any) => (h.dias[d].v || 1) >= 10);
+    const soma = new Map<string, any>();
+    for (const d of com)
+      for (const l of this.linhasFiltradas(h.dias[d], segId, filtros))
+        for (const [cod, q] of Object.entries<any>(l[21] || {})) {
+          let s = soma.get(cod);
+          if (!s) soma.set(cod, (s = { nome: cod, concl: 0, quebras: 0, codigos: {} }));
+          s.concl += q[0];
+          s.quebras += q[1];
+          for (const [c, n] of Object.entries<any>(q[2] || {})) s.codigos[c] = (s.codigos[c] || 0) + n;
+        }
+    const linhas = [...soma.values()]
+      .map((s) => ({ ...s, qb: s.concl ? (s.quebras * 100) / s.concl : null }))
+      .sort((a, b) => b.quebras - a.quebras || (b.qb ?? -1) - (a.qb ?? -1) || a.nome.localeCompare(b.nome, "pt-BR"));
+    return { linhas, semNome: 0, diasComDado: com.length, diasSemDado: dias.length - com.length };
   }
 
   /** Por cidade num dia (segmento + filtros): { temDado, cidades: { cidade: { total, prod, improd, concl, quebras } } } */
@@ -907,8 +959,8 @@ class Dashboard {
   }
 
   /** Painel: registra o resumo do dia do arquivo exibido. Devolve o histórico novo. */
-  static async registrar(local: any, retrato: any, atividades: any) {
-    const resumo = this.resumir(retrato, atividades);
+  static async registrar(local: any, retrato: any, atividades: any, opcoes: Dicionario = {}) {
+    const resumo = this.resumir(retrato, atividades, CONFIG, opcoes);
     if (!resumo) return local;
     const novo = this.podar(this.adicionar(local, resumo));
     if (this.assinatura(novo) === this.assinatura(local)) return local;

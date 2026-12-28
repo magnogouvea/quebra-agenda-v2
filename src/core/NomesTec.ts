@@ -1,4 +1,4 @@
-// CONVERTIDO para TypeScript a partir do Farol v6.87 (js/services/NomesTec.js).
+// CONVERTIDO para TypeScript a partir do Farol v7.03 (js/services/NomesTec.js).
 // Não é mais copiado pela sincronização: scripts/convertidos.json guarda o hash do
 // arquivo do Farol usado aqui e "npm run sincronizar" avisa quando ele muda lá (aí a
 // mudança tem de ser trazida para cá à mão). A lógica é a MESMA do Farol; os testes
@@ -18,6 +18,9 @@ import { ToaStorage } from "./ToaStorage";
  *  - definir/nome: mapa login -> nome em memória, usado só para exibir.
  *  - rotuloHtml(login): devolve o <span> pronto — o NOME (Adm) ou a máscara.
  *  - carregar(): lê a base da nuvem (Adm recebe; não-Adm recebe vazio/403).
+ *  - v7.03: no Farol a mesma base guarda o NOME do vendedor, na chave "V:<código>" (o código vem
+ *    de BaseParceiros.codigoVendedor). Login do TOA não tem ":", então as chaves não se misturam.
+ *    A v2 (pública, sem Adm) nunca grava nem mostra esses nomes: nomeVendedor() devolve "".
  *  - aoMudar(cb): quando o acesso muda (liga/desliga Adm), recarrega e re-renderiza.
  */
 class NomesTec {
@@ -92,6 +95,17 @@ class NomesTec {
     if (base && base.formato) this._mapa = base.nomes || {};
     else this._mapa = base && typeof base === "object" ? base : {};
   }
+  /** Junta nomes ao mapa em memória (sem apagar os que já estão: técnicos + vendedores). */
+  static juntar(nomes: Dicionario) {
+    this._mapa = { ...(this._mapa || {}), ...(nomes || {}) };
+  }
+
+  /** NOME do vendedor pelo código, só quando o nome pode aparecer (Adm que não ocultou). */
+  static nomeVendedor(codigo: string) {
+    if (!codigo || !this.mostraNome()) return "";
+    return this.nome(`V:${codigo}`);
+  }
+
   static limpar() {
     this._mapa = null;
   }
@@ -163,7 +177,9 @@ class NomesTec {
 
   /** Grava a base (só Adm/editor conseguem no servidor) juntando com o que já existe. */
   static async gravar(nomes: any) {
-    const base = this.montar(nomes || {});
+    // Na nuvem o servidor junta com o que já está lá. Sem nuvem (modo local) a base é
+    // regravada inteira: junta com o que está em memória para não perder técnicos/vendedores.
+    const base = this.montar(typeof ToaStorage !== "undefined" && ToaStorage.nuvem ? nomes || {} : { ...(this._mapa || {}), ...(nomes || {}) });
     if (!this.tamanho(base)) return false;
     return ToaStorage.gravar("nomestec", base);
   }

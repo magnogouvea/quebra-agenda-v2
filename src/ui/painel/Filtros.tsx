@@ -1,6 +1,7 @@
 // Filtros do Painel — versão React do renderFiltros/renderRegionalFiltro do Farol:
 // troca de regional (só as que têm o mínimo de atividades) e os campos de
-// QuebraService.FILTROS (subcluster só se cadastrado; parceiro/canal/subgrupo só com a base).
+// QuebraService.FILTROS (subcluster só se cadastrado; parceiro/canal/subgrupo só com a base;
+// os "adm" — vendedor — nunca: a v2 é pública e não mostra nome de vendedor).
 // Marcado = entra na conta; desmarcar manda o valor para "excluidos".
 import { useState } from "react";
 import { CONFIG, fmtNum, QuebraService as QS } from "../domain";
@@ -35,7 +36,7 @@ export function Filtros({
   const ativos = Object.values(excluidos).filter((s) => s && s.size).length;
   const temSub = Object.keys(CONFIG.subclusterPorCidade || {}).length > 0;
   const temBase = base.some((a) => a.parceiro || a.canal || a.subgrupo);
-  const campos = QS.FILTROS.filter((f: any) => (f.id !== "subcluster" || temSub) && (!f.base || temBase));
+  const campos = QS.FILTROS.filter((f: any) => (f.id !== "subcluster" || temSub) && (!f.base || temBase) && !f.adm);
   const regionais = regionaisComDados(todasGerais, regional);
   const principal = regional === CONFIG.regiao;
 
