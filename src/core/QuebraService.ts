@@ -131,7 +131,8 @@ class QuebraService {
       a.subgrupo = p ? p.subgrupo : "";
       // Grupo do canal (v7.06, NM_CANAL_VENDA_GRUPO): grupoReal = o nome; grupo = o que o painel
       // agrupa (o local, ou "REMOTOS" para Receptivo, Ativo, DAC, Canais Eletrônicos...)
-      const gc = BaseParceiros.grupoCanal(p ? p.grupo : "", !!(p && p.achou));
+      // v7.07: com a base carregada, quem não tem grupo (fora da base ou sem contrato) é "Não Informado"
+      const gc = BaseParceiros.grupoCanal(p ? p.grupo : "", !!contratos);
       a.grupoReal = gc.grupo;
       a.grupo = gc.chave;
       a.remoto = gc.remoto;

@@ -92,7 +92,8 @@ class BaseParceiros {
    * Grupo do canal de venda (NM_CANAL_VENDA_GRUPO, coluna AJ) — v7.06: LOCAIS (venda presencial)
    * e REMOTOS (todos os demais: Receptivo, Ativo, DAC, Canais Eletrônicos, Distribuidor...).
    * Comparação sem acento e pelo começo do nome ("Porta Porta Exclusivo" e "Porta Porta
-   * Indireto" são locais). O contrato na base sem grupo ("Não Informado") é LOCAL.
+   * Indireto" são locais). Sem grupo ("Não Informado", contrato fora da base ou sem contrato) é
+   * "Não Informado" e LOCAL — v7.07: "sem grupo" e "Não Informado" viraram uma linha só.
    */
   static get GRUPOS_LOCAIS(): string[] {
     return ["AGENTE AUTORIZADO", "PORTA PORTA", "LOJAS PROPRIAS", "CANAIS EXCLUSIVO", "VAREJO", "OUTROS", "NAO INFORMADO"];
@@ -106,8 +107,8 @@ class BaseParceiros {
   }
 
   /**
-   * { grupo, chave, remoto } de um contrato: grupo = o nome do grupo ("Não Informado" quando o
-   * contrato está na base sem grupo; "" fora da base); chave = o que o Painel agrupa (o grupo
+   * { grupo, chave, remoto } de um contrato: grupo = o nome do grupo ("Não Informado" quando não
+   * tem grupo e a base está carregada; "" sem base); chave = o que o Painel agrupa (o grupo
    * local, ou "REMOTOS" para todos os remotos juntos).
    */
   static grupoCanal(grupo: any, achou: boolean): { grupo: string; chave: string; remoto: boolean } {
