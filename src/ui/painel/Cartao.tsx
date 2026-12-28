@@ -86,7 +86,7 @@ function Selos({ a }: { a: A }) {
         </span>
       )}
       {a.ipfixo && (
-        <span className="selo-atv" title={String(a.ipfixo)}>
+        <span className="selo-atv selo-ipfixo" title={String(a.ipfixo)}>
           <i className="fas fa-network-wired" />
           IP fixo
         </span>

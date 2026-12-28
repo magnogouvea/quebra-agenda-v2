@@ -1118,8 +1118,24 @@ details.arv-no[open] > .arv-resumo {
   border-radius: var(--radius-sm);
   white-space: nowrap;
 }
+/* selo com texto longo (ex.: "Qualificado · observação"): quebra a linha dentro do cartão em vez de
+   passar da borda (v7.01) */
+.selo-atv.selo-ok {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
 .selo-atv i {
+  flex: none;
   font-size: 0.68rem;
+}
+/* IP fixo: ícone no roxo do alarme de IP fixo (v7.01) */
+.selo-atv.selo-ipfixo i {
+  color: var(--fibra-violeta, #7a3fb0);
+}
+[data-bs-theme="dark"] .selo-atv.selo-ipfixo i {
+  color: #c4a1e6;
 }
 .selo-atv.selo-critico {
   color: #fff;
