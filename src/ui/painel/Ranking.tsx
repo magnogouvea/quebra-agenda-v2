@@ -31,6 +31,7 @@ interface Dim {
 }
 const DIMENSOES: Dim[] = [
   { id: "subcluster", rotulo: "Subcluster", vazio: "(sem subcluster)" },
+  { id: "uf", rotulo: "UF", vazio: "(sem UF)" }, // v7.08
   { id: "cid", rotulo: "Cidade", vazio: "(sem cidade)" },
   { id: "un", rotulo: "U.N", vazio: "(sem U.N)" },
   { id: "parceiro", rotulo: "Parceiro", vazio: "(sem parceiro)", base: true },
