@@ -150,7 +150,7 @@ export function Lista({
               {comBase && (
                 <>
                   <th>Parceiro</th>
-                  <th>Subgrupo</th>
+                  <th>Grupo</th>
                 </>
               )}
             </tr>
@@ -243,7 +243,15 @@ export function Lista({
                     <td className="col-parceiro" title={a.parceiro}>
                       {a.parceiro}
                     </td>
-                    <td>{a.subgrupo}</td>
+                    <td title={a.subgrupo || ""}>
+                      {a.grupoReal || ""}
+                      {a.grupoReal && (
+                        <>
+                          <br />
+                          <small className="texto-suave">{a.remoto ? "remoto" : "local"}</small>
+                        </>
+                      )}
+                    </td>
                   </>
                 )}
               </tr>

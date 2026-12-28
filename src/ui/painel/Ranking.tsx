@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { buscaCombina, corFaixa, fmtNum, fmtPct } from "../../core/utils";
 import { CONFIG, QuebraService as QS } from "../domain";
+import { BaseParceiros } from "../../core/BaseParceiros";
 import type { Atividade } from "../types";
 import { Arvore, type Coluna, type NoArvore } from "./Arvore";
 import { BadgeStatus, Cartoes } from "./Cartao";
@@ -34,7 +35,7 @@ const DIMENSOES: Dim[] = [
   { id: "un", rotulo: "U.N", vazio: "(sem U.N)" },
   { id: "parceiro", rotulo: "Parceiro", vazio: "(sem parceiro)", base: true },
   { id: "canal", rotulo: "Canal", vazio: "(sem canal)", base: true },
-  { id: "subgrupo", rotulo: "Subgrupo", vazio: "(sem subgrupo)", base: true },
+  { id: "grupo", rotulo: "Grupo", vazio: "(sem grupo)", base: true }, // v7.06: grupo (coluna AJ); remotos juntos
 ];
 
 // Horário em que a quebra foi baixada no TOA: fim da atividade (ou início, se não tiver)
@@ -237,9 +238,9 @@ export function Ranking({ lista, regionalPrincipal = true, abrir }: { lista: Ati
     const grupos = (soQb ? todos.filter((g: any) => g.quebras > 0) : todos)
       .map((g: any, i: number) => ({ g, pos: i + 1 }))
       .filter((x: any) => buscaCombina(x.g.chave, busca));
-    return grupos.map(({ g, pos }: { g: any; pos: number }): NoArvore => {
+    const noDoGrupo = (g: any, pos: number, pai = ""): NoArvore => {
       const f = QS.faixa(g.qb);
-      const base = `${dim.id}:${g.chave}`;
+      const base = `${dim.id}:${pai}${g.chave}`;
       // modo "todos": códigos de baixa por total (o 1º é o maior ofensor)
       const cods = modo === "todos" ? QS.agrupar(g.itens.filter((a: Atividade) => a.cb), "cb", "total", "(sem código)") : null;
       const ofensor = cods && cods.length ? cods[0] : null;
@@ -274,6 +275,26 @@ export function Ranking({ lista, regionalPrincipal = true, abrir }: { lista: Ati
         vazio: modo === "todos" ? "Sem baixas, pendentes, em rota ou iniciadas" : "Sem quebras, pendentes, em rota ou iniciadas",
         filhos: filhosDoGrupo(base, g, modo, cods),
       };
+    };
+    return grupos.map(({ g, pos }: { g: any; pos: number }): NoArvore => {
+      const no = noDoGrupo(g, pos);
+      // v7.06: a linha REMOTOS (Receptivo, Ativo, DAC, Canais Eletrônicos...) abre em cada grupo remoto
+      if (dim.id === "grupo" && g.chave === BaseParceiros.REMOTOS) {
+        const nomes = [...new Set(g.itens.map((a: Atividade) => a.grupoReal))].sort().join(", ");
+        no.titulo = (
+          <>
+            {no.titulo}
+            <span className="rank-motivo" title="Grupos de venda remota">
+              Remotos: {nomes}
+            </span>
+          </>
+        );
+        no.filhos = () => [
+          ...QS.agrupar(g.itens, "grupoReal", "qb", "(sem grupo)").map((sg: any, i: number) => noDoGrupo(sg, i + 1, "REMOTOS|")),
+          ...nosAFazer(`${dim.id}:${g.chave}`, g),
+        ];
+      }
+      return no;
     });
   }, [lista, dim.id, dim.vazio, modo, soQb, busca]);
 

@@ -1,4 +1,4 @@
-/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v7.05 (css/quebra.css). Não edite à mão. */
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v7.06 (css/quebra.css). Não edite à mão. */
 /* =========================================================
    quebra.css — página Painel (index.html)
    As cores e medidas (var(--...)) ficam no tema.css.
@@ -946,6 +946,15 @@ details.arv-no[open] > .arv-resumo {
   flex-wrap: nowrap;
 }
 .ranking-barras > .arv-no > .arv-resumo > .arv-linha {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+/* v7.06: a linha REMOTOS abre nos grupos remotos, também em colunas, na mesma linha do ▸ */
+.ranking-barras .arv-no .arv-resumo:has(> .arv-linha) {
+  flex-wrap: nowrap;
+}
+.ranking-barras .arv-no .arv-resumo > .arv-linha {
   width: auto;
   flex: 1;
   min-width: 0;

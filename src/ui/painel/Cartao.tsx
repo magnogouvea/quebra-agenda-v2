@@ -328,7 +328,7 @@ export function Cartao({ atividade }: { atividade: Atividade }) {
           </div>
         </div>
       )}
-      {(a.parceiro || a.subgrupo || a.canal) && (
+      {(a.parceiro || a.subgrupo || a.canal || a.grupoReal) && (
         <div className="atv-meta atv-parceiro">
           <span>
             <i className="fas fa-handshake" /> Parceiro: <b>{a.parceiro || "—"}</b>
@@ -338,8 +338,9 @@ export function Cartao({ atividade }: { atividade: Atividade }) {
               <i className="fas fa-store" /> Canal: <b>{a.canal}</b>
             </span>
           )}
-          <span>
-            <i className="fas fa-diagram-project" /> Subgrupo: <b>{a.subgrupo || "—"}</b>
+          <span title={`Grupo do canal de venda${a.subgrupo ? ` · subgrupo: ${a.subgrupo}` : ""}`}>
+            <i className="fas fa-diagram-project" /> Grupo: <b>{a.grupoReal || "—"}</b>
+            {a.grupoReal && <span className="selo-atv ms-1">{a.remoto ? "Remoto" : "Local"}</span>}
           </span>
         </div>
       )}

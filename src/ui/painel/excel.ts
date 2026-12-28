@@ -44,6 +44,8 @@ export function linhaExcel(a: A): Record<string, unknown> {
     "Endereço": a.endCompleto,
     Parceiro: a.parceiro,
     "Canal de venda": a.canal || "",
+    Grupo: a.grupoReal || "",
+    "Local / remoto": a.grupoReal ? (a.remoto ? "Remoto" : "Local") : "",
     Subgrupo: a.subgrupo,
   };
 }

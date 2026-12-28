@@ -88,6 +88,35 @@ class BaseParceiros {
     return /^(N[AÃ]O INFORMADO|-1|0)$/.test(s) ? "" : s;
   }
 
+  /**
+   * Grupo do canal de venda (NM_CANAL_VENDA_GRUPO, coluna AJ) — v7.06: LOCAIS (venda presencial)
+   * e REMOTOS (todos os demais: Receptivo, Ativo, DAC, Canais Eletrônicos, Distribuidor...).
+   * Comparação sem acento e pelo começo do nome ("Porta Porta Exclusivo" e "Porta Porta
+   * Indireto" são locais). O contrato na base sem grupo ("Não Informado") é LOCAL.
+   */
+  static get GRUPOS_LOCAIS(): string[] {
+    return ["AGENTE AUTORIZADO", "PORTA PORTA", "LOJAS PROPRIAS", "CANAIS EXCLUSIVO", "VAREJO", "OUTROS", "NAO INFORMADO"];
+  }
+  static get REMOTOS(): string {
+    return "REMOTOS";
+  }
+  static ehGrupoLocal(grupo: any): boolean {
+    const g = String(grupo ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toUpperCase();
+    return this.GRUPOS_LOCAIS.some((l) => g === l || g.startsWith(`${l} `));
+  }
+
+  /**
+   * { grupo, chave, remoto } de um contrato: grupo = o nome do grupo ("Não Informado" quando o
+   * contrato está na base sem grupo; "" fora da base); chave = o que o Painel agrupa (o grupo
+   * local, ou "REMOTOS" para todos os remotos juntos).
+   */
+  static grupoCanal(grupo: any, achou: boolean): { grupo: string; chave: string; remoto: boolean } {
+    const g = String(grupo || "").trim() || (achou ? "Não Informado" : "");
+    if (!g) return { grupo: "", chave: "", remoto: false };
+    const remoto = !this.ehGrupoLocal(g);
+    return { grupo: g, chave: remoto ? this.REMOTOS : g, remoto };
+  }
+
   /** Código válido de vendedor ("V" + 7 letras/números) ou "". */
   static limparCodigoVendedor(v: any) {
     const s = String(v ?? "").trim().toUpperCase();
@@ -428,11 +457,11 @@ class BaseParceiros {
     let vo: any = null;
     if (base && base.os && oss) for (const o of oss) if (o && (vo = base.os[this.chaveOs(o)])) break;
     const v = vo && vc ? this.juntarRegistro(vc, vo) : vo || vc;
-    if (!v) return { parceiro: "", subgrupo: "", canal: "", cnpj: "", vendedor: "", achou: false };
+    if (!v) return { parceiro: "", subgrupo: "", canal: "", grupo: "", cnpj: "", vendedor: "", achou: false };
     const cnpj = v[4] || "";
     const parceiro = this.nomeParceiroLimpo(this.semCnpj(v[0] || (cnpj && base.nomesCnpj && base.nomesCnpj[cnpj]) || ""));
     // Canal: NM_CANAL_VENDA (planilha geral) quando tem; senão o NM_CANAL_VENDA_GRUPO
-    return { parceiro, subgrupo: v[1] || "", canal: v[5] || v[3] || "", cnpj, vendedor: v[6] || "", achou: true };
+    return { parceiro, subgrupo: v[1] || "", canal: v[5] || v[3] || "", grupo: v[3] || "", cnpj, vendedor: v[6] || "", achou: true };
   }
 
   static montar(contratos: any, extras: Dicionario = {}) {

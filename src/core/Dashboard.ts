@@ -173,7 +173,9 @@ class Dashboard {
       // dimensões que viram filtro no Dashboard (v8): cidade, parceiro e canal entram na chave da linha
       const cidCh = String(a.cid || "").trim().toUpperCase().slice(0, 60) || "(sem cidade)";
       const parcCh = String(a.parceiro || "").slice(0, 80) || "(sem parceiro)";
-      const canalCh = String(a.canal || "").slice(0, 40) || "(sem canal)";
+      // v7.06: o "canal" do Dashboard passa a ser o GRUPO (coluna AJ): cada grupo local, e os
+      // remotos (Receptivo, Ativo, DAC, Canais Eletrônicos...) juntos em "REMOTOS"
+      const canalCh = String(a.grupo || a.canal || "").slice(0, 40) || "(sem canal)";
       const k = `${mascara}|${this.classeDe(a.cap)}|${a.un || ""}|${a.login || ""}|${linhaCred}|${turno}|${cidCh}|${parcCh}|${canalCh}`;
       let g = grupos.get(k);
       if (!g) {

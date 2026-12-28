@@ -54,8 +54,8 @@
   },
   "BaseParceiros": {
     "farol": "js/services/BaseParceiros.js",
-    "sha256": "3f4c6e8232200533803725c5237af5e8168aed1ea6bf32121db41961891a61a0",
-    "versao": "7.05"
+    "sha256": "bd43522466969afcc16676486bb9068d8b2a7eca80ec0d0549128e45f08b5017",
+    "versao": "7.06"
   },
   "BaseQualificados": {
     "farol": "js/services/BaseQualificados.js",
@@ -74,8 +74,8 @@
   },
   "Dashboard": {
     "farol": "js/services/Dashboard.js",
-    "sha256": "40ea7ed303c266ba0a81f47ceeddda084bc6c08aa07c098ce6333bbeff9076f5",
-    "versao": "7.03"
+    "sha256": "2557bb8210fdf8de131ddfabdd82727556d25edf32946d74fa5d41276fa4cdd9",
+    "versao": "7.06"
   },
   "LeitorXlsx": {
     "farol": "js/services/LeitorXlsx.js",
@@ -104,8 +104,8 @@
   },
   "QuebraService": {
     "farol": "js/services/QuebraService.js",
-    "sha256": "db4a45af72a9ec54c67337fc14013471a3f588dae5ea8625a1f00807ea3b1cbf",
-    "versao": "7.03"
+    "sha256": "f19973fdb2bc6df3df0fb477fdef8fa31c06605a52afb8043341e3c28efdc7eb",
+    "versao": "7.06"
   },
   "ResumoDia": {
     "farol": "js/services/ResumoDia.js",

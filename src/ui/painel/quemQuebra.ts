@@ -12,7 +12,8 @@ export interface LinhaQuem {
 }
 
 /** De onde sai o campo. Sem a base de parceiros, o canal vem da coluna "Canal de Venda" do TOA, se houver. */
-export function campoCanal(lista: Atividade[]): "canal" | "canalVenda" | null {
+export function campoCanal(lista: Atividade[]): "grupo" | "canal" | "canalVenda" | null {
+  if (lista.some((a) => a.grupo)) return "grupo"; // v7.06: grupo (coluna AJ), remotos juntos
   if (lista.some((a) => a.canal)) return "canal";
   return lista.some((a) => a.canalVenda) ? "canalVenda" : null;
 }

@@ -61,7 +61,7 @@ export function QuemQuebra({ lista, abrir, onImportar }: { lista: Atividade[]; a
   const temParceiro = lista.some((a) => a.parceiro);
   return (
     <div className="row g-3 mb-4">
-      <Quadro id="canais" titulo="Canais que mais quebram" singular="canal" lista={lista} campo={campoCanal(lista)} abrir={abrir} onImportar={onImportar} />
+      <Quadro id="canais" titulo="Grupos que mais quebram" singular="grupo" lista={lista} campo={campoCanal(lista)} abrir={abrir} onImportar={onImportar} />
       <Quadro id="parceiros" titulo="Parceiros que mais quebram" singular="parceiro" lista={lista} campo={temParceiro ? "parceiro" : null} abrir={abrir} onImportar={onImportar} />
     </div>
   );

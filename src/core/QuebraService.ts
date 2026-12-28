@@ -129,6 +129,12 @@ class QuebraService {
       const p = contratos && a.ctr ? BaseParceiros.dados(parceiros, a.ctr, [a.os, a.os2, a.os3, a.os4, a.os5, a.os6, a.os7, a.os8, a.os9, a.os10]) : null;
       a.parceiro = p ? p.parceiro : ""; // nome da agenda, nome pelo CNPJ, ou o CNPJ
       a.subgrupo = p ? p.subgrupo : "";
+      // Grupo do canal (v7.06, NM_CANAL_VENDA_GRUPO): grupoReal = o nome; grupo = o que o painel
+      // agrupa (o local, ou "REMOTOS" para Receptivo, Ativo, DAC, Canais Eletrônicos...)
+      const gc = BaseParceiros.grupoCanal(p ? p.grupo : "", !!(p && p.achou));
+      a.grupoReal = gc.grupo;
+      a.grupo = gc.chave;
+      a.remoto = gc.remoto;
       a.canal = p ? p.canal : ""; // canal de venda (NM_CANAL_VENDA; sem ele, o grupo)
       a.temParceiro = !!(p && p.achou);
       a.vendedor = p ? p.vendedor : ""; // CÓDIGO do vendedor; o nome nunca aparece na v2 (pública)
@@ -479,7 +485,7 @@ class QuebraService {
       { id: "uf", rotulo: "UF", campo: "uf" },
       { id: "parceiro", rotulo: "Parceiro", campo: "parceiro", vazio: "(sem parceiro)", base: true },
       { id: "canal", rotulo: "Canal de venda", campo: "canal", vazio: "(sem canal)", base: true },
-      { id: "subgrupo", rotulo: "Subgrupo", campo: "subgrupo", vazio: "(sem subgrupo)", base: true },
+      { id: "grupo", rotulo: "Grupo (local / remotos)", campo: "grupo", vazio: "(sem grupo)", base: true }, // v7.06: no lugar do subgrupo
       // v7.03: nome do vendedor — no Farol só no modo Adm. A v2 não tem Adm: o filtro fica escondido
       { id: "vendedor", rotulo: "Vendedor", campo: "vendedorNome", vazio: "(sem vendedor)", base: true, adm: true },
       { id: "subcluster", rotulo: "Subcluster", campo: "subcluster", vazio: "(sem subcluster)" },
