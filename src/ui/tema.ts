@@ -56,7 +56,13 @@ window.alternarTema = () => {
 };
 window.toggleDarkMode = window.alternarTema;
 
+// ----- Animações (Farol v7.01): fazem parte do sistema, para todos (sem chave). html[data-anima="on"]
+// liga o movimento de public/css/vidro-liquido*.css e ./vidroLiquido*.ts; só "reduzir movimento" desliga.
+document.documentElement.setAttribute("data-anima", "on");
+
 // ----- Visual "Liquid Glass" (Farol v6.94): html[data-vidro="on"], public/css/vidro*.css -----
+// Farol v7.01: DESATIVADO (estava pesado). A chave sai do menu e o vidro fica desligado para todos.
+export const VIDRO_DISPONIVEL = false;
 // Chave "quebra-agenda:vidro" (on|off), desligado por padrão; também pela URL: ?vidro=on / ?vidro=off.
 // Ao alternar, dispara document "vidroalterado" (detail: true | false).
 const CHAVE_VIDRO = "quebra-agenda:vidro";
@@ -72,6 +78,7 @@ export function vidroLigado(): boolean {
 }
 
 function vidroSalvo(): boolean {
+  if (!VIDRO_DISPONIVEL) return false;
   try {
     return localStorage.getItem(CHAVE_VIDRO) === "on";
   } catch {
@@ -85,6 +92,7 @@ function aplicarVidro(ligado: boolean) {
 }
 
 window.alternarVidro = () => {
+  if (!VIDRO_DISPONIVEL) return;
   const novo = !vidroLigado();
   try {
     localStorage.setItem(CHAVE_VIDRO, novo ? "on" : "off");

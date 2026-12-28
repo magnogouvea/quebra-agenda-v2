@@ -1,4 +1,4 @@
-// Versão TypeScript do js/vidro-liquido.js do Farol v7.00 (feita à mão: é tela, não regra).
+// Versão TypeScript do js/vidro-liquido.js do Farol v7.01 (feita à mão: é tela, não regra).
 // Importado em main.tsx. O CSS (public/css/vidro-liquido*.css) vem pela sincronização.
 /**
  * vidro-liquido — a parte "líquida" do Liquid Glass (v6.97). Só age com html[data-vidro="on"].
@@ -9,10 +9,13 @@
  *    canvas do tamanho do elemento. Só Chrome/Edge aplicam filtro SVG no backdrop-filter.
  */
 const raiz = document.documentElement;
-const ligado = () => raiz.getAttribute("data-vidro") === "on";
+// Farol v7.01: o movimento vale para todos (html[data-anima="on"], de ./tema); a lente e o modo
+// leve continuam só do vidro (html[data-vidro="on"], hoje desativado)
+const ligado = () => raiz.getAttribute("data-anima") === "on";
+const vidro = () => raiz.getAttribute("data-vidro") === "on";
 const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // modo leve (máquina fraca, ./vidroProtecao.ts): sem animações em JS nem lente (Farol v7.00)
-const leve = () => raiz.hasAttribute("data-vidro-leve");
+const leve = () => vidro() && raiz.hasAttribute("data-vidro-leve");
 
 // mola amortecida como função linear() do CSS (passa um pouco do ponto e volta)
 function mola(z = 0.5, oscil = 1.6): string {
@@ -68,6 +71,54 @@ document.addEventListener("click", () => {
   requestAnimationFrame(esperar);
 }, true);
 
+/**
+ * Gota "emprestada" (v7.01, Farol sem vidro): o vidro desenha a gota com CSS próprio de cada
+ * grupo; sem ele, copia o visual que o item escolhido já tem (fundo, borda, cantos, sombra)
+ * para o ::before só enquanto escorre, e devolve tudo no fim. Devolve a função que desfaz,
+ * ou null quando não há o que escorrer (item sem fundo, ou que já usa o ::before).
+ */
+const LADOS = ["Top", "Right", "Bottom", "Left"];
+const PROPS = ["--lqg-bg", "--lqg-img", "--lqg-raio", "--lqg-sombra", "--lqg-b", "--lqg-bc", "--lqg-inset"];
+function emprestarGota(el: HTMLElement): (() => void) | null {
+  if (vidro()) return () => {};
+  const antes = getComputedStyle(el, "::before").content;
+  if (antes && antes !== "none" && antes !== "normal") return null;
+  const cs = getComputedStyle(el);
+  const semCor = /^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor);
+  if (semCor && cs.backgroundImage === "none") return null;
+  // cada lado com a sua borda (ex.: a faixa do Backlog tem só a barra colorida em cima)
+  const ler = (k: string) => cs.getPropertyValue(k);
+  const larg = LADOS.map((l) => ler(`border-${l.toLowerCase()}-width`)), cores = LADOS.map((l) => ler(`border-${l.toLowerCase()}-color`));
+  const v = [cs.backgroundColor, cs.backgroundImage, cs.borderRadius, cs.boxShadow, larg.join(" "), cores.join(" "),
+    larg.map((w) => `-${w}`).join(" ")];
+  PROPS.forEach((p, i) => el.style.setProperty(p, v[i]));
+  const mexidos: [HTMLElement, string, string][] = [];
+  const camada = (x: HTMLElement, z: string) => {
+    const c = getComputedStyle(x);
+    mexidos.push([x, x.style.position, x.style.zIndex]);
+    if (c.position === "static") x.style.position = "relative";
+    x.style.zIndex = z;
+  };
+  camada(el, "0");
+  // os vizinhos ficam acima da gota: ela passa por baixo e o texto deles não some
+  const irmaos = el.parentElement ? ([...el.parentElement.children] as HTMLElement[]) : [];
+  if (irmaos.length <= 30) irmaos.forEach((x) => x !== el && camada(x, "1"));
+  el.classList.add("lq-gota");
+  return () => {
+    el.classList.remove("lq-gota");
+    PROPS.forEach((p) => el.style.removeProperty(p));
+    mexidos.forEach(([x, p, z]) => { x.style.position = p; x.style.zIndex = z; });
+  };
+}
+// anima o ::before com a gota emprestada (sem vidro) e devolve tudo ao terminar
+function animarGota(el: HTMLElement, quadros: Keyframe[], opcoes: KeyframeAnimationOptions) {
+  const desfaz = emprestarGota(el);
+  if (!desfaz) return null;
+  const an = el.animate(quadros, { ...opcoes, pseudoElement: "::before" });
+  an.finished.then(desfaz, desfaz);
+  return an;
+}
+
 function escorrer(a: HTMLElement, de: DOMRect, r: DOMRect) {
   const oL = de.left - r.left, oR = de.right - r.left, nW = r.width;
   const dir = r.left > de.left ? 1 : -1;
@@ -76,14 +127,16 @@ function escorrer(a: HTMLElement, de: DOMRect, r: DOMRect) {
   const mR = dir > 0 ? oR + 0.8 * (nW - oR) : oR + 0.25 * (nW - oR);
   const dy = de.top - r.top;
   const caixa = (l: number, rr: number, y = 0, sy = 1) => `translate(${l}px, ${y}px) scale(${(rr - l) / nW}, ${sy})`;
-  a.animate(
+  const an = animarGota(
+    a,
     [
       { transform: caixa(oL, oR, dy), offset: 0, easing: "cubic-bezier(.5,0,.6,1)" },
       { transform: caixa(mL, mR, dy * 0.4, 0.86), offset: 0.38, easing: MOLA },
       { transform: caixa(0, nW), offset: 1 },
     ],
-    { duration: 720, pseudoElement: "::before" },
+    { duration: 720 },
   );
+  if (!an) return;
   // o texto da nova aba só fica claro quando a gota chega embaixo dele
   const irma = [...(a.parentElement ? a.parentElement.children : [])].find((x) => x !== a && (x as HTMLElement).offsetParent);
   const cor = irma ? getComputedStyle(irma).color : "";
@@ -114,7 +167,7 @@ function mapa(w: number, h: number, borda: number): string {
   return c.toDataURL();
 }
 function lente(el: HTMLElement, forca = 38, borda = 26, desfoque = 14) {
-  if (!suporta || !ligado() || leve() || !el.offsetWidth) return;
+  if (!suporta || !vidro() || leve() || !el.offsetWidth) return;
   const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
   if (el.dataset.lq === `${w}x${h}`) return;
   if (!svg) {
@@ -152,6 +205,7 @@ function lente(el: HTMLElement, forca = 38, borda = 26, desfoque = 14) {
   grupo: (g: string, a: string) => grupos.push({ g, a }),
   escorrer,
   lente,
+  animarGota,
   mola: MOLA,
   ligado,
   get parado() { return reduz || leve(); },

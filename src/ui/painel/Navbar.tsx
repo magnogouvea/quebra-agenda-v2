@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { vidroLigado } from "../tema";
+import { VIDRO_DISPONIVEL, vidroLigado } from "../tema";
 import { APP_NOME, APP_VERSION } from "../../core/utils";
 
 // Marca do Farol (v6.99): redesenho em vetor da referência do dono, inspirada no Farol da
@@ -160,7 +160,7 @@ export function Navbar({
             <i data-icone-tema className="fas fa-moon" aria-hidden="true"></i>
             <span>Tema claro / escuro</span>
           </button>
-          <ChaveVidro />
+          {VIDRO_DISPONIVEL && <ChaveVidro />}
         </div>
       </div>
     </>
