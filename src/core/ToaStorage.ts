@@ -69,7 +69,7 @@ class ToaStorage {
       case "reincidentes":
         return (s: Dicionario | null, l: Dicionario) => BaseReincidentes.montar(BaseReincidentes.mesclar(s, l), { atualizadoEm: Date.now(), arquivo: (l && l.arquivo) || (s && s.arquivo), importadoPor: (l && l.importadoPor) || (s && s.importadoPor) });
       case "parceiros":
-        return (s: Dicionario, l: Dicionario) => BaseParceiros.montar(BaseParceiros.mesclar(s, l), { atualizadoEm: Date.now(), arquivo: (l && l.arquivo) || (s && s.arquivo), importadoPor: (l && l.importadoPor) || (s && s.importadoPor) });
+        return (s: Dicionario, l: Dicionario) => BaseParceiros.montar(BaseParceiros.mesclar(s, l), { atualizadoEm: Date.now(), arquivo: (l && l.arquivo) || (s && s.arquivo), importadoPor: (l && l.importadoPor) || (s && s.importadoPor), os: BaseParceiros.mesclarOs(s, l) });
       case "retrato":
         return (s: any, l: any) => this._retratoMaisNovo(s, l); // o arquivo do TOA mais novo vence
       case "qualificados":

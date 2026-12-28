@@ -405,7 +405,7 @@ export default function App() {
         <ul className="dropdown-menu dropdown-menu-end acoes-menu" aria-labelledby="btn-acoes-menu">
           <li>
             <button type="button" className="dropdown-item" id="btn-novo-arquivo" onClick={() => inputRef.current?.click()}>
-              <i className="fas fa-file-upload fa-fw me-2"></i>Anexar arquivo do TOA ou agenda D-0
+              <i className="fas fa-file-upload fa-fw me-2"></i>Anexar arquivo do TOA ou planilha do backlog
             </button>
           </li>
           <li>

@@ -9,7 +9,8 @@ import { ToaLeitor } from "./ToaLeitor";
 /**
  * BaseParceiros — o "PROCV" do painel.
  *
- * Lê a agenda D-0 Claro Empresas (aba "Base") — ou a planilha do backlog (aba
+ * Lê a planilha geral do backlog (v7.04: a única que chega; .csv do BI, com NM_PARCEIRO e
+ * NM_VENDEDOR) — ou a agenda D-0 Claro Empresas antiga (aba "Base"), ou a planilha do backlog (aba
  * "Planilha1", reconhecida pelo cabeçalho) — e guarda, para cada contrato:
  *   PARCEIRO (NM_PARCEIRO, o nome da empresa; só a agenda tem),
  *   SUBGRUPO (NM_CANAL_VENDA_SUBGRUPO) e CANAL DE VENDA (NM_CANAL_VENDA_GRUPO).
@@ -293,7 +294,7 @@ class BaseParceiros {
       },
       finalizar() {
         if (!indices) {
-          throw new Error(`Não encontrei a coluna ${conf.chave.cabecalho}. Este arquivo é a agenda D-0 Claro Empresas (canal de venda)?`);
+          throw new Error(`Não encontrei a coluna ${conf.chave.cabecalho}. Este arquivo é a planilha geral do backlog (canal de venda)?`);
         }
         if (!total) throw new Error("A planilha não tem contratos.");
         // guarda por O.S só os contratos cujas O.S divergem (canal, parceiro, vendedor...)

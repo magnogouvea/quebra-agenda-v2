@@ -19,7 +19,7 @@ function Quadro({ id, titulo, singular, lista, campo, abrir, onImportar }: { id:
         {!r ? (
           <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onImportar}>
             <i className="fas fa-file-upload me-1" aria-hidden="true" />
-            Importar agenda D-0
+            Importar planilha do backlog
           </button>
         ) : (
           <>

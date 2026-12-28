@@ -54,8 +54,8 @@
   },
   "BaseParceiros": {
     "farol": "js/services/BaseParceiros.js",
-    "sha256": "be8bff43c75b48c310326414006acc81a7e8685eb85393172866d7fd1bedc185",
-    "versao": "7.03"
+    "sha256": "737271d8d3dbed5ddef919e33d8057b4b507652946fa51325d66f35c02fee3da",
+    "versao": "7.04"
   },
   "BaseQualificados": {
     "farol": "js/services/BaseQualificados.js",
@@ -119,8 +119,8 @@
   },
   "ToaStorage": {
     "farol": "js/services/ToaStorage.js",
-    "sha256": "2ec5c4dfaf871b785ea4d344e865cef6066dc1ab0be39e4525abea9c1fbf5f5e",
-    "versao": "6.94"
+    "sha256": "3cd35669333d1e56b4633c51a72589fb49b24ad2cef63ef9fbb9a90621416354",
+    "versao": "7.04"
   },
   "Visitas": {
     "farol": "js/services/Visitas.js",
