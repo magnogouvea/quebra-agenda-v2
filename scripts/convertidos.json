@@ -54,8 +54,8 @@
   },
   "BaseParceiros": {
     "farol": "js/services/BaseParceiros.js",
-    "sha256": "300dffd96d23fb3d4f1e1428f32232c5cf9e70721e4be6abf690bac40d0924a9",
-    "versao": "7.07"
+    "sha256": "3aa066301e2aa214f99abf3369eff8e3ea8a5c121d27e0db12211310fdfc5d75",
+    "versao": "7.14"
   },
   "BaseQualificados": {
     "farol": "js/services/BaseQualificados.js",
@@ -74,8 +74,8 @@
   },
   "Dashboard": {
     "farol": "js/services/Dashboard.js",
-    "sha256": "2557bb8210fdf8de131ddfabdd82727556d25edf32946d74fa5d41276fa4cdd9",
-    "versao": "7.06"
+    "sha256": "883836b917d375d11dcc79d64deef2ad78dcba8b7368437a2e40397066fa0285",
+    "versao": "7.14"
   },
   "LeitorXlsx": {
     "farol": "js/services/LeitorXlsx.js",

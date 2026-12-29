@@ -118,6 +118,73 @@ class BaseParceiros {
     return { grupo: g, chave: remoto ? this.REMOTOS : g, remoto };
   }
 
+  /**
+   * v7.14: canal de venda (NM_CANAL_VENDA, em maiúsculas) → grupo (NM_CANAL_VENDA_GRUPO), tirado da
+   * planilha do backlog. Serve para traduzir o "canal" guardado nos dias antigos do Dashboard
+   * (antes da v7.06 ele guardava o canal, não o grupo).
+   */
+  static get GRUPO_DO_CANAL(): Record<string, string> {
+    return {
+      "AA - ACOES ESPECIAIS": "Agente Autorizado",
+      "AGENTE AUTORIZ - REGIONAL CTF": "Distribuidor",
+      "AGENTE AUTORIZADO": "Porta Porta Indireto",
+      "AGENTE AUTORIZADO - ACE": "Canais Exclusivo Empresas",
+      "AGENTE AUTORIZADO - CLARO": "Agente Autorizado",
+      "AGENTE AUTORIZADO - CTF": "Ativo",
+      "AGENTE AUTORIZADO - NACIONAL": "Receptivo",
+      "AGENTE AUTORIZADO - PME": "Canais Exclusivo Empresas",
+      "APP_COMERCIAL_FLEX": "Outros",
+      "ATIVO - ACOES ESPECIAIS": "Ativo",
+      "ATIVO - MIGRACAO": "DAC",
+      "ATIVO AQUISICAO INDIRETO": "Ativo",
+      "ATIVO LOCAL": "Ativo",
+      "ATIVO LOCAL GB": "Ativo",
+      "ATIVO NACIONAL": "Ativo",
+      "ATP": "Lojas Proprias",
+      "ATP - ATP/RECEP/FUNC OPER": "Lojas Proprias",
+      "BACKOFFICE": "DAC",
+      "CHAT": "Receptivo",
+      "CRN - ADEQUACAO DE PACOTE": "DAC",
+      "CRN LOCAL": "DAC",
+      "CRN NACIONAL": "DAC",
+      "D2D - CONDOMINIO": "Porta Porta Exclusivo",
+      "D2D - CONVERSAO MDU": "Outros",
+      "D2D - ESPECIALISTA": "Porta Porta Exclusivo",
+      "D2D - PME": "Canais Exclusivo Empresas",
+      "EMBRATEL CORPORATIVO": "Outros",
+      "FUNCIONARIO": "DAC",
+      "INSIDE SALES": "Canais Exclusivo Empresas",
+      "INTERNET": "Canais Eletronicos",
+      "LOJAS - CLARO": "Lojas Proprias",
+      "LOJAS - CLARO AA": "Porta Porta Indireto",
+      "NOWONLINE": "Outros",
+      "OUVIDORIA": "DAC",
+      "POS VENDA": "Outros",
+      "RETENCAO/REVERSAO": "DAC",
+      "RETENÇÃO": "DAC",
+      "SAC SINERGIA": "DAC",
+      "TECNICA": "Outros",
+      "TLV NAC - RECEP RENTABILIZACAO": "Receptivo",
+      "TLV NACIONAL - RECEPTIVO": "Receptivo",
+      "TOP PME": "Canais Exclusivo Empresas",
+      "VAREJO": "Varejo",
+    };
+  }
+
+  /**
+   * Chave de grupo (como o Painel agrupa: o grupo local, ou "REMOTOS") de um "canal" guardado num
+   * dia antigo do Dashboard. Nome de grupo vale como está; canal conhecido vira o grupo dele;
+   * "(sem canal)", "REMOTOS" e o que não for conhecido ficam como estão.
+   */
+  static grupoDoCanalGuardado(canal: any): string {
+    const c = String(canal ?? "").trim();
+    if (!c || c.startsWith("(") || c === this.REMOTOS) return c;
+    const sem = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+    const grupos = ["Agente Autorizado", "Ativo", "Canais Eletronicos", "Canais Exclusivo Empresas", "DAC", "Distribuidor", "Lojas Proprias", "Não Informado", "Outros", "Porta Porta Exclusivo", "Porta Porta Indireto", "Receptivo", "Varejo"];
+    const g = grupos.find((x) => sem(x) === sem(c)) || this.GRUPO_DO_CANAL[c.toUpperCase()];
+    return g ? this.grupoCanal(g, true).chave : c;
+  }
+
   /** Código válido de vendedor ("V" + 7 letras/números) ou "". */
   static limparCodigoVendedor(v: any) {
     const s = String(v ?? "").trim().toUpperCase();

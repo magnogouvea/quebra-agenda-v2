@@ -337,6 +337,13 @@ class Dashboard {
 
   /** Confere um histórico lido da pasta ou do navegador. Devolve o histórico limpo ou null. */
   static validar(h: Dicionario) {
+    // v7.14: nome do parceiro limpo como no Painel ("(sem parceiro)" fica como está)
+    const nomeParc = (n: any): string => {
+      const t = String(n ?? "");
+      return !t || t.startsWith("(") ? t : BaseParceiros.nomeParceiroLimpo(t) || t;
+    };
+    // v7.14: o "canal" dos dias antigos (antes da v7.06) vira o grupo, como nos dias novos
+    const grupoCh = (c: any): string => BaseParceiros.grupoDoCanalGuardado(c);
     if (!h || typeof h !== "object" || h.formato !== this.FORMATO || !h.dias || typeof h.dias !== "object") return null;
     const amanha = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
     const num = (v: any) => Math.max(0, Math.floor(Number(v) || 0));
@@ -381,7 +388,13 @@ class Dashboard {
         if (l[13] && typeof l[13] === "object") for (const [k, q] of Object.entries<any>(l[13]).slice(0, 20)) if (!["__proto__", "constructor", "prototype"].includes(k)) status[txt(k, 20)] = num(q);
         const parceiros: Dicionario = {};
         if (l[14] && typeof l[14] === "object")
-          for (const [k, q] of Object.entries<any>(l[14]).slice(0, 200)) if (Array.isArray(q) && !["__proto__", "constructor", "prototype"].includes(k)) parceiros[txt(k, 80)] = [num(q[0]), num(q[1]), num(q[2])];
+          for (const [k, q] of Object.entries<any>(l[14]).slice(0, 200)) {
+            if (!Array.isArray(q) || ["__proto__", "constructor", "prototype"].includes(k)) continue;
+            // v7.14: o mesmo nome limpo do Painel (filiais "CLARO SA4022540" → "CLARO S.A"), somando
+            const nome = txt(nomeParc(k), 80);
+            const ant = parceiros[nome] || [0, 0, 0];
+            parceiros[nome] = [ant[0] + num(q[0]), ant[1] + num(q[1]), ant[2] + num(q[2])];
+          }
         const cidades: Dicionario = {};
         if (l[15] && typeof l[15] === "object")
           for (const [k, q] of Object.entries<any>(l[15]).slice(0, 300)) if (Array.isArray(q) && !["__proto__", "constructor", "prototype"].includes(k)) cidades[txt(k, 60)] = [num(q[0]), num(q[1]), num(q[2]), num(q[3]), num(q[4])];
@@ -403,7 +416,7 @@ class Dashboard {
             vendedores[cod] = [num(q[0]), num(q[1]), cods3];
           }
         const turno = Number(l[5]);
-        linhas.push([num(l[0]), txt(l[1], 5), txt(l[2], 60), txt(l[3], 30), l[4] ? 1 : 0, [0, 1, 2].includes(turno) ? turno : -1, num(l[6]), num(l[7]), num(l[8]), cods, alarmes, janelas, extra, status, parceiros, cidades, nodes, janTec, txt(l[18], 60), txt(l[19], 80), txt(l[20], 40), vendedores]);
+        linhas.push([num(l[0]), txt(l[1], 5), txt(l[2], 60), txt(l[3], 30), l[4] ? 1 : 0, [0, 1, 2].includes(turno) ? turno : -1, num(l[6]), num(l[7]), num(l[8]), cods, alarmes, janelas, extra, status, parceiros, cidades, nodes, janTec, txt(l[18], 60), txt(nomeParc(l[19]), 80), txt(grupoCh(l[20]), 40), vendedores]);
       }
       dias[dia] = {
         dia,
