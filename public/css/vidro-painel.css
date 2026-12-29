@@ -1,4 +1,4 @@
-/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v7.10 (css/vidro-painel.css). Não edite à mão. */
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v7.11 (css/vidro-painel.css). Não edite à mão. */
 /* =========================================================
    vidro-painel.css — Liquid Glass (TESTE) no Painel (index.html).
    Ver css/vidro.css (variáveis e fundo). Só vale com html[data-vidro="on"].
@@ -524,8 +524,7 @@ html[data-vidro="on"] .al-todas:hover {
 }
 
 /* =========================================================
-   10. Modo TV (telão): sempre escuro, então o vidro aqui tem tons próprios
-   (não usa as variáveis do tema, que podem estar no claro).
+   10. Modo TV (telão): tons próprios de vidro (escuro por padrão; v7.11: claro no tema claro).
    ========================================================= */
 html[data-vidro="on"] .modo-tv {
   --vidro-painel-tv-fundo: rgba(22, 30, 40, 0.55);
@@ -600,6 +599,47 @@ html[data-vidro="on"] .modo-tv .tv-btn {
 }
 html[data-vidro="on"] .modo-tv .tv-btn:hover {
   background: rgba(255, 255, 255, 0.14);
+}
+
+/* v7.11: no layout novo, o vidro fica no quadro da direita, no painel fixo e na faixa de baixo
+   (o ranking/pareto/evolução já estão dentro do quadro: sem caixa dupla). */
+html[data-vidro="on"] .modo-tv .tv-meio .tv-corpo,
+html[data-vidro="on"] .modo-tv .tv-ticker {
+  background-color: var(--vidro-painel-tv-fundo);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 45%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border-color: var(--vidro-painel-tv-borda);
+  box-shadow: var(--vidro-painel-tv-brilho), var(--vidro-painel-tv-sombra);
+}
+html[data-vidro="on"] .modo-tv .tv-ticker {
+  border-left: 0.3em solid var(--faixa-critico);
+}
+html[data-vidro="on"] .modo-tv .tv-meio .tv-rank,
+html[data-vidro="on"] .modo-tv .tv-meio .tv-pareto,
+html[data-vidro="on"] .modo-tv .tv-meio .tv-evo {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* v7.11: Modo TV no tema CLARO */
+html[data-vidro="on"][data-bs-theme="light"] .modo-tv {
+  --vidro-painel-tv-fundo: rgba(255, 255, 255, 0.72);
+  --vidro-painel-tv-borda: rgba(16, 24, 32, 0.12);
+  --vidro-painel-tv-brilho: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --vidro-painel-tv-sombra: 0 10px 30px rgba(31, 58, 82, 0.12);
+  background:
+    radial-gradient(60rem 40rem at 6% -10%, rgba(91, 147, 224, 0.18), transparent 70%),
+    radial-gradient(50rem 36rem at 100% 0%, rgba(167, 122, 216, 0.14), transparent 70%),
+    radial-gradient(56rem 40rem at 80% 110%, rgba(60, 188, 193, 0.14), transparent 70%),
+    radial-gradient(120% 120% at 50% 0%, #ffffff 0%, #eef2f6 65%);
+}
+html[data-vidro="on"][data-bs-theme="light"] .modo-tv .tv-rank-barra,
+html[data-vidro="on"][data-bs-theme="light"] .modo-tv .tv-pareto-barra {
+  background: rgba(16, 24, 32, 0.08);
 }
 
 /* =========================================================
