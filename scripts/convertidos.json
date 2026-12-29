@@ -104,8 +104,8 @@
   },
   "QuebraService": {
     "farol": "js/services/QuebraService.js",
-    "sha256": "e490658386abacb95a62a69fbdc3bdca6ef2afd921a4005894fe43c3dd5d2924",
-    "versao": "7.07"
+    "sha256": "1edd62fe9b31da7be141040a03c5b3e16c4979eae28a3e243c9c543ed52f47f9",
+    "versao": "7.13"
   },
   "ResumoDia": {
     "farol": "js/services/ResumoDia.js",

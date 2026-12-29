@@ -46,6 +46,38 @@ class QuebraService {
    * Retrato (colunas + linhas) -> lista de atividades prontas para o painel.
    * parceiros: base de parceiros (BaseParceiros) para o "PROCV" pelo contrato, ou null.
    */
+  /**
+   * v7.13: subclusters do Nordeste (RNE), como na planilha "Produtividade ND | PME". Ficam aqui
+   * (e não no config.js) e se somam ao subclusterPorCidade do config. Cidade em maiúsculas, sem acento.
+   */
+  static get SUBCLUSTER_NE(): Record<string, string> {
+    return {
+      ARAPIRACA: "AIR",
+      "MARECHAL DEODORO": "MHD",
+      MACEIO: "MCO",
+      AQUIRAZ: "AQZ/ESB",
+      EUSEBIO: "AQZ/ESB",
+      FORTALEZA: "FLA",
+      "JUAZEIRO DO NORTE": "JNE",
+      SOBRAL: "SOL",
+      "JOAO PESSOA": "JPE/CBD",
+      CABEDELO: "JPE/CBD",
+      "CAMPINA GRANDE": "CGE",
+      CARUARU: "CRU",
+      "JABOATAO DOS GUARARAPES": "JCR",
+      "CABO DE SANTO AGOSTINHO": "JCR",
+      RECIFE: "JCR",
+      OLINDA: "OLP",
+      PAULISTA: "OLP",
+      PETROLINA: "PTA",
+      PARNAIBA: "PNA",
+      TERESINA: "TSA",
+      MOSSORO: "MRO",
+      NATAL: "NTL/PWN",
+      PARNAMIRIM: "NTL/PWN",
+    };
+  }
+
   static expandir(retrato: Dicionario, cfg: Dicionario = CONFIG, parceiros: any = null) {
     const contratos = parceiros ? parceiros.contratos : null;
     const cols = retrato.colunas;
@@ -63,7 +95,7 @@ class QuebraService {
       for (const s of cfg.segmentos || [])
         if (s.canceladaForaDaQuebra)
           for (const t of [...(s.tiposAtividade || []), ...(s.tiposAtividadeNorm || [])]) ativsForaCancel.add(semAcento(t));
-    const subcl = Object.fromEntries(Object.entries<any>(cfg.subclusterPorCidade || {}).map(([c, s]) => [semAcento(c), s]));
+    const subcl = Object.fromEntries(Object.entries<any>({ ...this.SUBCLUSTER_NE, ...(cfg.subclusterPorCidade || {}) }).map(([c, s]) => [semAcento(c), s]));
     // codigosTos (O.S 1–10) só é usado por segmentos com qualquerTipoOS (ex.: aba BL).
     // Se nenhum segmento precisa, não vale pagar 10 regex por atividade em cada carga.
     const precisaCodigosTos = (cfg.segmentos || []).some((s: any) => s.qualquerTipoOS);

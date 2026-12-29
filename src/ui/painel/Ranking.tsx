@@ -228,7 +228,7 @@ export function Ranking({ lista, regionalPrincipal = true, regional = "", abrir 
   }, [pref]);
   const temBase = useMemo(() => lista.some((a) => a.parceiro || a.canal || a.subgrupo), [lista]);
   // subclusters só estão cadastrados para a regional principal
-  const dims = DIMENSOES.filter((d) => (!d.base || temBase) && (d.id !== "subcluster" || regionalPrincipal));
+  const dims = DIMENSOES.filter((d) => (!d.base || temBase) && (d.id !== "subcluster" || regionalPrincipal || lista.some((a) => a.subcluster))); // v7.13: Nordeste também
   const dim = dims.find((d) => d.id === pref.dim) || dims[0];
   const temSub = Object.keys(CONFIG.subclusterPorCidade || {}).length > 0;
   const { modo, soQb } = pref;

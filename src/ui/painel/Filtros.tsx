@@ -34,7 +34,7 @@ export function Filtros({
 }) {
   const [abertos, setAbertos] = useState<Set<string>>(() => new Set());
   const ativos = Object.values(excluidos).filter((s) => s && s.size).length;
-  const temSub = Object.keys(CONFIG.subclusterPorCidade || {}).length > 0;
+  const temSub = base.some((a) => a.subcluster); // v7.13: só onde há subcluster (RBS e Nordeste)
   const temBase = base.some((a) => a.parceiro || a.canal || a.subgrupo);
   const campos = QS.FILTROS.filter((f: any) => (f.id !== "subcluster" || temSub) && (!f.base || temBase) && !f.adm);
   const regionais = regionaisComDados(todasGerais, regional);
