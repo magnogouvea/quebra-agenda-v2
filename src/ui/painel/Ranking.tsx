@@ -35,7 +35,7 @@ const DIMENSOES: Dim[] = [
   { id: "cid", rotulo: "Cidade", vazio: "(sem cidade)" },
   { id: "un", rotulo: "U.N", vazio: "(sem U.N)" },
   { id: "parceiro", rotulo: "Parceiro", vazio: "(sem parceiro)", base: true },
-  { id: "canal", rotulo: "Canal", vazio: "(sem canal)", base: true },
+  { id: "subgrupo", rotulo: "Subgrupo", vazio: "(sem subgrupo)", base: true }, // v7.15: no lugar do Canal
   { id: "grupo", rotulo: "Grupo", vazio: "(sem grupo)", base: true }, // v7.06: grupo (coluna AJ); remotos juntos
 ];
 
