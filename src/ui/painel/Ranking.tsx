@@ -216,7 +216,7 @@ function lerPref(): { dim: string; modo: Modo; soQb: boolean } {
   }
 }
 
-export function Ranking({ lista, regionalPrincipal = true, abrir }: { lista: Atividade[]; regionalPrincipal?: boolean; abrir: (l: ListaAberta) => void }) {
+export function Ranking({ lista, regionalPrincipal = true, regional = "", abrir }: { lista: Atividade[]; regionalPrincipal?: boolean; regional?: string; abrir: (l: ListaAberta) => void }) {
   const [pref, setPref] = useState(lerPref);
   const [busca, setBusca] = useState("");
   useEffect(() => {
@@ -239,6 +239,27 @@ export function Ranking({ lista, regionalPrincipal = true, abrir }: { lista: Ati
     const grupos = (soQb ? todos.filter((g: any) => g.quebras > 0) : todos)
       .map((g: any, i: number) => ({ g, pos: i + 1 }))
       .filter((x: any) => buscaCombina(x.g.chave, busca));
+    // v7.09: cruzamento sem clicar — na visão Grupo, em quais UFs houve quebra. Só no Nordeste (RNE), por enquanto.
+    const CRUZA: Record<string, { campo: string; rotulo: string; vazio: string }> = {
+      grupo: { campo: "uf", rotulo: "Quebras por UF", vazio: "(sem UF)" },
+    };
+    const cruzado = (g: any): ReactNode => {
+      const cz = CRUZA[dim.id];
+      if (!cz || !g.quebras || regional !== "RNE") return null;
+      const n = new Map<string, number>();
+      for (const a of g.itens as Atividade[]) if (a.quebra) n.set(String(a[cz.campo] || cz.vazio), (n.get(String(a[cz.campo] || cz.vazio)) || 0) + 1);
+      const chips = [...n].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "pt-BR"));
+      return (
+        <span className="rank-cruzado" title={cz.rotulo}>
+          {cz.rotulo}:
+          {chips.map(([k, q]) => (
+            <span key={k} className="chip-cruzado">
+              {k} <b>{fmtNum(q)}</b>
+            </span>
+          ))}
+        </span>
+      );
+    };
     const noDoGrupo = (g: any, pos: number, pai = ""): NoArvore => {
       const f = QS.faixa(g.qb);
       const base = `${dim.id}:${pai}${g.chave}`;
@@ -264,6 +285,7 @@ export function Ranking({ lista, regionalPrincipal = true, abrir }: { lista: Ati
                 {motivo.texto}: <b>{motivo.conta}</b>
               </span>
             )}
+            {cruzado(g)}
           </>
         ),
         celulas: [
@@ -297,7 +319,7 @@ export function Ranking({ lista, regionalPrincipal = true, abrir }: { lista: Ati
       }
       return no;
     });
-  }, [lista, dim.id, dim.vazio, modo, soQb, busca]);
+  }, [lista, dim.id, dim.vazio, modo, soQb, busca, regional]);
 
   // busca: as atividades encontradas (por qualquer campo), embaixo dos grupos
   const achadas = useMemo(() => (busca.trim() ? lista.filter((a) => buscaCombina(textoDaAtividade(a), busca)) : []), [lista, busca]);

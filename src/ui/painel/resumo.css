@@ -631,3 +631,33 @@
     border-radius: 4px;
   }
 }
+
+/* v7.09: cruzamento UF × grupo, embaixo do nome (sem precisar abrir a linha) */
+.arv-resumo .arv-titulo .rank-cruzado {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.35rem;
+  padding-left: 2.15rem;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  font-stretch: normal;
+  color: var(--text-secondary);
+}
+.chip-cruzado {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #b3261e 35%, transparent);
+  background: color-mix(in srgb, #b3261e 8%, transparent);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.chip-cruzado b {
+  color: #b3261e;
+  font-weight: 700;
+}
+[data-bs-theme="dark"] .chip-cruzado b {
+  color: #ff8a80;
+}

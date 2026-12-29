@@ -614,7 +614,7 @@ export default function App() {
                   <Avisos lista={filtrada} abrir={setLista} />
 
                   <div className="mb-4">
-                    <Ranking lista={filtrada} regionalPrincipal={regional === CONFIG.regiao} abrir={setLista} />
+                    <Ranking lista={filtrada} regionalPrincipal={regional === CONFIG.regiao} regional={regional} abrir={setLista} />
                   </div>
 
                   <div className="row g-3 mb-4">
