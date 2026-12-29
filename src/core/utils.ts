@@ -35,6 +35,12 @@ export function escapeHtml(valor: unknown): string {
     .replace(/'/g, "&#39;");
 }
 
+/** v7.10 (Farol): contrato com link para a página Contrato. A v2 não tem essa página: só o texto. */
+export function linkContrato(ctr: unknown, texto?: string): string {
+  const c = String(ctr ?? "").trim();
+  return escapeHtml((texto === undefined ? c : texto) || "—");
+}
+
 // Mensagem rápida no canto da tela. O texto é SEMPRE escapado.
 export function showToast(mensagem: string, tipo: TipoToast | string = "info", titulo = ""): void {
   let container = document.getElementById("toast-container");

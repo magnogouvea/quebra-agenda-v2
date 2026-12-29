@@ -1,4 +1,4 @@
-/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v7.09 (css/quebra.css). Não edite à mão. */
+/* GERADO por scripts/sincronizar-nucleo.ts a partir do Farol v7.10 (css/quebra.css). Não edite à mão. */
 /* =========================================================
    quebra.css — página Painel (index.html)
    As cores e medidas (var(--...)) ficam no tema.css.
@@ -2671,4 +2671,17 @@ body.tv-aberto {
 }
 .topo-painel .kpis-passado [data-kpi="total"]:hover {
   background: var(--bg-secondary);
+}
+
+/* v7.10: número do contrato com link para a página Contrato */
+a.link-ctr {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+}
+a.link-ctr:hover,
+a.link-ctr:focus-visible {
+  color: var(--bs-link-color, #0d6efd);
+  text-decoration-color: currentColor;
 }
