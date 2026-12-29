@@ -5,11 +5,11 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { buscaCombina, corFaixa, fmtNum, fmtPct } from "../../core/utils";
 import { CONFIG, QuebraService as QS } from "../domain";
 import { BaseParceiros } from "../../core/BaseParceiros";
+import { ResumoDia } from "../../core/ResumoDia";
 import type { Atividade } from "../types";
 import { Arvore, type Coluna, type NoArvore } from "./Arvore";
 import { BadgeStatus, Cartoes } from "./Cartao";
 import { textoDaAtividade, type ListaAberta } from "./Lista";
-import { motivoPrincipal } from "./motivo.ts";
 
 // O que ainda não foi baixado no TOA: uma coluna para cada situação, com a cor dela
 // (a mesma do "Como está o dia"). curto: nome da coluna em telas estreitas.
@@ -247,7 +247,20 @@ export function Ranking({ lista, regionalPrincipal = true, regional = "", abrir 
       const cz = CRUZA[dim.id];
       if (!cz || !g.quebras || regional !== "RNE") return null;
       const n = new Map<string, number>();
-      for (const a of g.itens as Atividade[]) if (a.quebra) n.set(String(a[cz.campo] || cz.vazio), (n.get(String(a[cz.campo] || cz.vazio)) || 0) + 1);
+      const cods = new Map<string, Map<string, number>>(); // v7.12: códigos de baixa de cada UF
+      for (const a of g.itens as Atividade[]) {
+        if (!a.quebra) continue;
+        const k = String(a[cz.campo] || cz.vazio);
+        n.set(k, (n.get(k) || 0) + 1);
+        const c = ResumoDia.codigoCurto(ResumoDia.codigoDaQuebra(a));
+        if (!cods.has(k)) cods.set(k, new Map());
+        cods.get(k)!.set(c, (cods.get(k)!.get(c) || 0) + 1);
+      }
+      const txtCods = (k: string) =>
+        [...cods.get(k)!]
+          .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "pt-BR"))
+          .map(([c, q]) => (q > 1 ? `${c} ×${q}` : c))
+          .join(", ");
       const chips = [...n].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "pt-BR"));
       return (
         <span className="rank-cruzado" title={cz.rotulo}>
@@ -255,6 +268,7 @@ export function Ranking({ lista, regionalPrincipal = true, regional = "", abrir 
           {chips.map(([k, q]) => (
             <span key={k} className="chip-cruzado">
               {k} <b>{fmtNum(q)}</b>
+              <span className="cz-cods"> · {txtCods(k)}</span>
             </span>
           ))}
         </span>
@@ -265,9 +279,7 @@ export function Ranking({ lista, regionalPrincipal = true, regional = "", abrir 
       const base = `${dim.id}:${pai}${g.chave}`;
       // modo "todos": códigos de baixa por total (o 1º é o maior ofensor)
       const cods = modo === "todos" ? QS.agrupar(g.itens.filter((a: Atividade) => a.cb), "cb", "total", "(sem código)") : null;
-      const ofensor = cods && cods.length ? cods[0] : null;
-      const ofensorQb = ofensor ? ofensor.itens.filter((a: Atividade) => a.quebra).length : 0;
-      const motivo = ofensor ? null : motivoPrincipal(g.itens); // no modo "todos" já aparece o maior ofensor
+      // v7.12: sem a linha de ofensor/motivo (pedido do setor)
       return {
         id: base,
         classe: f ? `faixa-${f.chave}` : "",
@@ -275,16 +287,6 @@ export function Ranking({ lista, regionalPrincipal = true, regional = "", abrir 
           <>
             <span className={`rank-pos ${f ? `faixa-${f.chave}` : "faixa-vazio"}`}>{pos}</span>
             <strong>{g.chave}</strong>
-            {ofensor && (
-              <span className="arv-ofensor" title="Código de baixa mais frequente do grupo (por total de baixas)">
-                Maior ofensor: <ChipCod cod={ofensor.chave} ok={!ofensorQb} /> <b>{fmtNum(ofensor.total)}</b>
-              </span>
-            )}
-            {motivo && (
-              <span className="rank-motivo" title={motivo.dica}>
-                {motivo.texto}: <b>{motivo.conta}</b>
-              </span>
-            )}
             {cruzado(g)}
           </>
         ),

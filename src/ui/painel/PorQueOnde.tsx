@@ -1,4 +1,5 @@
 // "Por que quebrou" (motivos × dias anteriores) e "Janelas do dia" (prazo e o que falta iniciar).
+import { ResumoDia } from "../../core/ResumoDia";
 import { useMemo } from "react";
 import { fmtHora } from "../../core/utils";
 import { fmtNum, QuebraService as QS } from "../domain";
@@ -23,7 +24,10 @@ export function Motivos({ lista, dias, dia, segmento, regional, temFiltro, abrir
       {total ? null : <p className="texto-suave">Nenhuma quebra</p>}
       {linhas.slice(0, MOSTRA).map((l) => (
         <button key={l.cod} type="button" className="pq-motivo" title={`${l.cod || "Sem código de baixa"}. Ver a lista`} onClick={() => abrir({ titulo: `Quebras · ${l.cod || "sem código de baixa"}`, filtro: (a) => a.quebra && String(a.cb || "").trim() === l.cod })}>
-          <span className="pq-nome">{codigoFrase(l.cod)}</span>
+          <span className="pq-nome">
+            {ResumoDia.numeroCodigo(l.cod) ? `${ResumoDia.numeroCodigo(l.cod)} · ` : ""}
+            {codigoFrase(l.cod)}
+          </span>
           <span className="pq-n">{fmtNum(l.n)}</span>
           <span className="pq-barra">
             <i style={{ width: `${(l.pct * 100) / maior}%` }} />

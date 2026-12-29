@@ -661,3 +661,7 @@
 [data-bs-theme="dark"] .chip-cruzado b {
   color: #ff8a80;
 }
+.chip-cruzado .cz-cods {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

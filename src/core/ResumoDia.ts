@@ -172,6 +172,19 @@ const ResumoDia = (() => {
   const rotuloCodigo = (c: string) =>
     c === CANCELADA ? "Cancelada" : c === SAIU ? "Saiu da agenda" : c === SEM_CODIGO ? "Sem código de baixa" : codigoFrase(c);
 
+  /** v7.12: só o número do código de baixa ("106 - CLIENTE AUSENTE" → "106"); "" sem número. */
+  const numeroCodigo = (c: any): string => {
+    const m = /^\s*([A-Z0-9]{2,6})\s*-/i.exec(String(c || ""));
+    return m ? m[1].toUpperCase() : "";
+  };
+  /** "106 · Cliente ausente" (ou só o rótulo, sem número: "Cancelada", "Sem código de baixa"). */
+  const rotuloComNumero = (c: string): string => {
+    const n = numeroCodigo(c);
+    return n ? `${n} · ${rotuloCodigo(c)}` : rotuloCodigo(c);
+  };
+  /** Rótulo curto para chip: o número ("106") ou, sem número, o rótulo ("Cancelada"). */
+  const codigoCurto = (c: string): string => numeroCodigo(c) || rotuloCodigo(c);
+
   function contarCodigos(lista: any) {
     const out: Dicionario = {};
     for (const a of lista) if (a.quebra) out[codigoDaQuebra(a)] = (out[codigoDaQuebra(a)] || 0) + 1;
@@ -235,7 +248,7 @@ const ResumoDia = (() => {
 
   return {
     distanciaDoLimite, textoDoLimite, metaDoDia, textoDaMeta, partesDoDia, partesDoHistorico, fimDaJanela, minutoDosDados,
-    filtrosDeAcao, porIniciar, janelasDoDia, SEM_JANELA, minutoTexto, haQuanto, codigoDaQuebra, rotuloCodigo, contarCodigos, motivo, compararMotivos,
+    filtrosDeAcao, porIniciar, janelasDoDia, SEM_JANELA, minutoTexto, haQuanto, codigoDaQuebra, rotuloCodigo, numeroCodigo, rotuloComNumero, codigoCurto, contarCodigos, motivo, compararMotivos,
   };
 })();
 
