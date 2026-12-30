@@ -73,5 +73,8 @@ export function compararMotivos(lista: Atividade[], dias: DiasMotivos, dia: stri
       return { cod, n, pct, antes, acima: antes !== null && n >= 5 && pct - antes >= 5 };
     })
     .sort((a, b) => b.n - a.n || a.cod.localeCompare(b.cod, "pt-BR", { numeric: true }));
-  return { linhas, total, dias: totalAntes ? anteriores.length : 0 };
+  // v7.17: fatia de cada código nos dias anteriores (para o "era" por área responsável)
+  const antesPorCodigo: Record<string, number> = {};
+  if (totalAntes) for (const [c, q] of Object.entries(soma)) antesPorCodigo[c] = (q * 100) / totalAntes;
+  return { linhas, total, dias: totalAntes ? anteriores.length : 0, antesPorCodigo };
 }

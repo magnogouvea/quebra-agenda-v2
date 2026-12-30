@@ -1,6 +1,6 @@
 // "Por que quebrou" (motivos × dias anteriores) e "Janelas do dia" (prazo e o que falta iniciar).
 import { ResumoDia } from "../../core/ResumoDia";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { fmtHora } from "../../core/utils";
 import { fmtNum, QuebraService as QS } from "../domain";
 import type { Atividade } from "../types";
@@ -15,14 +15,29 @@ const pct = (v: number) => `${Math.round(v)}%`;
 
 export function Motivos({ lista, dias, dia, segmento, regional, temFiltro, abrir }: { lista: Atividade[]; dias: DiasMotivos; dia: string; segmento: string; regional: string; temFiltro: boolean; abrir: Abrir }) {
   // os dias guardados não têm os filtros da tela: com filtro, comparar enganaria
-  const { linhas, total, dias: nDias } = useMemo(() => compararMotivos(lista, temFiltro ? {} : dias, dia, segmento, regional), [lista, dias, dia, segmento, regional, temFiltro]);
+  const [visao, setVisao] = useState<"motivos" | "responsaveis">("motivos");
+  const { linhas, total, dias: nDias, antesPorCodigo } = useMemo(() => compararMotivos(lista, temFiltro ? {} : dias, dia, segmento, regional), [lista, dias, dia, segmento, regional, temFiltro]);
   const maior = linhas[0]?.pct || 1;
   const resto = linhas.slice(MOSTRA);
   return (
     <section className="painel h-100 pq" id="motivos">
-      <h2 title={nDias ? `Comparado a ${nDias} dia(s) anterior(es) importado(s)` : undefined}>Por que quebrou</h2>
+      <div className="pq-cab">
+        <h2 title={nDias ? `Comparado a ${nDias} dia(s) anterior(es) importado(s)` : undefined}>Por que quebrou</h2>
+        {total ? (
+          <div className="btn-group btn-group-sm" role="group" aria-label="Ver por">
+            {(["motivos", "responsaveis"] as const).map((v) => (
+              <button key={v} type="button" className={`btn ${visao === v ? "btn-primary" : "btn-outline-primary"}`} data-pq-visao={v} aria-pressed={visao === v} onClick={() => setVisao(v)}>
+                {v === "motivos" ? "Motivos" : "Responsáveis"}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
       {total ? null : <p className="texto-suave">Nenhuma quebra</p>}
-      {linhas.slice(0, MOSTRA).map((l) => (
+      {total && visao === "responsaveis" ? (
+        <Responsaveis linhas={linhas} antesPorCodigo={antesPorCodigo} abrir={abrir} />
+      ) : null}
+      {visao === "responsaveis" ? null : linhas.slice(0, MOSTRA).map((l) => (
         <button key={l.cod} type="button" className="pq-motivo" title={`${l.cod || "Sem código de baixa"}. Ver a lista`} onClick={() => abrir({ titulo: `Quebras · ${l.cod || "sem código de baixa"}`, filtro: (a) => a.quebra && String(a.cb || "").trim() === l.cod })}>
           <span className="pq-nome">
             {ResumoDia.numeroCodigo(l.cod) ? `${ResumoDia.numeroCodigo(l.cod)} · ` : ""}
@@ -38,12 +53,39 @@ export function Motivos({ lista, dias, dia, segmento, regional, temFiltro, abrir
           </span>
         </button>
       ))}
-      {resto.length ? (
+      {visao === "motivos" && resto.length ? (
         <p className="texto-suave mb-0 mt-2">
           Outros {resto.length} {resto.length === 1 ? "motivo" : "motivos"}: {fmtNum(resto.reduce((s, l) => s + l.n, 0))} quebras
         </p>
       ) : null}
     </section>
+  );
+}
+
+// v7.17: as quebras juntadas por área responsável (técnica, comercial, cliente / agendamento)
+function Responsaveis({ linhas, antesPorCodigo, abrir }: { linhas: { cod: string; n: number; pct: number }[]; antesPorCodigo: Record<string, number>; abrir: Abrir }) {
+  const areas = ResumoDia.compararResponsaveis(linhas, antesPorCodigo);
+  const maior = Math.max(1, ...areas.map((g) => g.n));
+  return (
+    <>
+      {areas.map((g) => (
+        <button key={g.id} type="button" className="pq-motivo pq-area" title="Ver a lista" onClick={() => abrir({ titulo: `Quebras · ${g.rotulo}`, filtro: (a) => a.quebra && ResumoDia.areaDaQuebra(String(a.cb || "").trim()) === g.id })}>
+          <span className="pq-nome">{g.rotulo}</span>
+          <span className="pq-n">{fmtNum(g.n)}</span>
+          <span className="pq-barra">
+            <i style={{ width: `${(g.n * 100) / maior}%`, background: g.cor }} />
+          </span>
+          <span className="pq-pct">
+            {g.pct === null ? null : <strong>{pct(g.pct)}</strong>}
+            {g.antes !== null ? <span className={g.acima ? "pq-acima" : ""}>, {g.antes ? `era ${pct(g.antes)}` : "não havia"}</span> : null}
+          </span>
+          <span className="pq-cods">{g.codigos.map((c) => `${ResumoDia.numeroCodigo(c.cod) || codigoFrase(c.cod)}${c.n > 1 ? ` ×${fmtNum(c.n)}` : ""}`).join(" · ")}</span>
+        </button>
+      ))}
+      <p className="texto-suave mb-0 mt-2 small">
+        Área de cada código pela tabela de quebras técnicas: técnica = Redes, MDU, Implantação e Instalação; comercial = Comercial; o resto (cliente ausente, desistência, cancelada...) fica em cliente / agendamento.
+      </p>
+    </>
   );
 }
 

@@ -243,12 +243,45 @@ const ResumoDia = (() => {
         return { cod, n, pct, antes, acima: antes !== null && pct !== null && n >= 5 && pct - antes >= 5 };
       })
       .sort((a, b) => b.n - a.n || a.cod.localeCompare(b.cod, "pt-BR", { numeric: true }));
-    return { linhas, dias, canceladas };
+    // v7.17: antesPorCodigo = fatia (%) de cada código nos dias anteriores, inclusive os que não quebraram hoje
+    const antesPorCodigo: Record<string, number> = {};
+    if (totalAntes) for (const [c, q] of Object.entries<any>(soma)) antesPorCodigo[c] = (q * 100) / totalAntes;
+    return { linhas, dias, canceladas, antesPorCodigo };
+  }
+
+  /** v7.17: as áreas responsáveis, na ordem em que aparecem (a área de cada código vem de Dashboard.areaDoCodigo). */
+  const AREAS = [
+    { id: "tecnica", rotulo: "Área técnica", cor: "#1c5fb8" },
+    { id: "comercial", rotulo: "Comercial", cor: "#e07800" },
+    { id: "cliente", rotulo: "Cliente / agendamento", cor: "#66737c" },
+  ];
+  /** Área da quebra pelo código (a cancelada, sem código, e a que saiu da agenda ficam com o cliente / agendamento). */
+  const areaDaQuebra = (cod: string): string => (cod === CANCELADA || cod === SAIU || cod === SEM_CODIGO ? "cliente" : Dashboard.areaDoCodigo(cod));
+
+  /**
+   * v7.17: "Por que quebrou" por responsável: junta as linhas de compararMotivos() por área.
+   * pct soma as fatias dos códigos de hoje; antes soma as fatias de TODOS os códigos dos dias
+   * anteriores (antesPorCodigo; null quando não há dias para comparar).
+   */
+  function compararResponsaveis(linhas: { cod: string; n: number; pct: number | null }[], antesPorCodigo: Record<string, number> | null = null) {
+    const temAntes = !!antesPorCodigo && Object.keys(antesPorCodigo).length > 0;
+    const por = new Map(AREAS.map((a) => [a.id, { ...a, n: 0, pct: null as number | null, antes: (temAntes ? 0 : null) as number | null, codigos: [] as { cod: string; n: number }[] }]));
+    for (const l of linhas) {
+      const g = por.get(areaDaQuebra(l.cod))!;
+      g.n += l.n;
+      if (l.pct !== null) g.pct = (g.pct || 0) + l.pct;
+      g.codigos.push({ cod: l.cod, n: l.n });
+    }
+    if (temAntes) for (const [c, v] of Object.entries(antesPorCodigo!)) por.get(areaDaQuebra(c))!.antes! += v;
+    return [...por.values()]
+      .filter((g) => g.n)
+      .map((g) => ({ ...g, acima: g.antes !== null && g.pct !== null && g.n >= 5 && g.pct - g.antes >= 5 }));
   }
 
   return {
     distanciaDoLimite, textoDoLimite, metaDoDia, textoDaMeta, partesDoDia, partesDoHistorico, fimDaJanela, minutoDosDados,
     filtrosDeAcao, porIniciar, janelasDoDia, SEM_JANELA, minutoTexto, haQuanto, codigoDaQuebra, rotuloCodigo, numeroCodigo, rotuloComNumero, codigoCurto, contarCodigos, motivo, compararMotivos,
+    AREAS, areaDaQuebra, compararResponsaveis,
   };
 })();
 

@@ -665,3 +665,23 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+/* v7.17: "Por que quebrou" com as abas Motivos | Responsáveis */
+.pq-cab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.pq-cab h2 {
+  margin: 0;
+}
+.pq-cab + * {
+  margin-top: 0.5rem;
+}
+.pq-cods {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
