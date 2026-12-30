@@ -249,14 +249,23 @@ const ResumoDia = (() => {
     return { linhas, dias, canceladas, antesPorCodigo };
   }
 
-  /** v7.17: as áreas responsáveis, na ordem em que aparecem (a área de cada código vem de Dashboard.areaDoCodigo). */
+  /** v7.17: as áreas responsáveis, na ordem em que aparecem. */
   const AREAS = [
     { id: "tecnica", rotulo: "Área técnica", cor: "#1c5fb8" },
     { id: "comercial", rotulo: "Comercial", cor: "#e07800" },
-    { id: "cliente", rotulo: "Cliente / agendamento", cor: "#66737c" },
   ];
-  /** Área da quebra pelo código (a cancelada, sem código, e a que saiu da agenda ficam com o cliente / agendamento). */
-  const areaDaQuebra = (cod: string): string => (cod === CANCELADA || cod === SAIU || cod === SEM_CODIGO ? "cliente" : Dashboard.areaDoCodigo(cod));
+  /** v7.18: códigos que são da área técnica no "Por que quebrou", fora da tabela de quebras técnicas (rua não cabeada). */
+  const TECNICA_TAMBEM = new Set(["305", "316"]);
+  /**
+   * Área da quebra pelo código: técnica = equipes Redes, MDU, Implantação e Instalação da tabela de quebras
+   * técnicas (Dashboard.areaDoCodigo), mais a rua não cabeada; todo o resto é do comercial (v7.18: o que era
+   * "cliente / agendamento" também é do comercial), inclusive cancelada, sem código e saiu da agenda.
+   */
+  const areaDaQuebra = (cod: string): string => {
+    if (cod === CANCELADA || cod === SAIU || cod === SEM_CODIGO) return "comercial";
+    if (TECNICA_TAMBEM.has(numeroCodigo(cod))) return "tecnica";
+    return Dashboard.areaDoCodigo(cod) === "tecnica" ? "tecnica" : "comercial";
+  };
 
   /**
    * v7.17: "Por que quebrou" por responsável: junta as linhas de compararMotivos() por área.

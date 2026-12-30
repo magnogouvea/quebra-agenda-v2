@@ -83,7 +83,7 @@ function Responsaveis({ linhas, antesPorCodigo, abrir }: { linhas: { cod: string
         </button>
       ))}
       <p className="texto-suave mb-0 mt-2 small">
-        Área de cada código pela tabela de quebras técnicas: técnica = Redes, MDU, Implantação e Instalação; comercial = Comercial; o resto (cliente ausente, desistência, cancelada...) fica em cliente / agendamento.
+        Área técnica = códigos das equipes Redes, MDU, Implantação e Instalação (tabela de quebras técnicas), mais rua não cabeada (305 e 316). Todo o resto é do Comercial, inclusive cliente ausente, desistência, cadastro e cancelada.
       </p>
     </>
   );

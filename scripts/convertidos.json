@@ -109,8 +109,8 @@
   },
   "ResumoDia": {
     "farol": "js/services/ResumoDia.js",
-    "sha256": "f0dcd038d0a158c4b98fe685a2320ecd163ebd5ac471f2574cf50f02f56aa1b3",
-    "versao": "7.17"
+    "sha256": "9af73418274465aa359ac7d923304d28f57023a6a55f520a6f44e1671346e5fc",
+    "versao": "7.18"
   },
   "Textos": {
     "farol": "js/components/Textos.js",
