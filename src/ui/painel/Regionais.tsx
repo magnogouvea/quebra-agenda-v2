@@ -1,7 +1,7 @@
 // Aba "Regionais" (comparação entre as regionais) — versão React do renderRegionais
 // (js/painel/regionais.js) e de Graficos.regionais / regionaisEvolucao (js/graficos.js) do Farol.
 import Chart from "chart.js/auto";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Historico, type HistoricoDados } from "../../core/Historico";
 import { agruparPor, corFaixa } from "../../core/utils";
 import { CONFIG, fmtNum, fmtPct, QuebraService as QS } from "../domain";
@@ -9,6 +9,33 @@ import type { Atividade } from "../types";
 import { Grafico } from "./Graficos";
 
 type Linha = { sigla: string; ufs: string; m: any; revertidas: number };
+
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+/**
+ * v7.16: o gráfico no MÊS do arquivo. Soma, por regional, os dias do mês guardados no histórico;
+ * o dia do arquivo aberto entra com os números ao vivo (linhasDia), não com o que foi guardado.
+ */
+function regionaisDoMes(h: HistoricoDados, segId: string, linhasDia: Linha[], hoje: string) {
+  const mes = (hoje || Historico.ultimosDias(h, 1)[0] || "").slice(0, 7);
+  if (!mes) return { mes: "", dias: [] as string[], linhas: [] as Linha[] };
+  const dias = Object.keys((h as any)?.dias || {}).filter((d) => d.startsWith(mes) && d !== hoje).sort();
+  const aoVivo = new Map(linhasDia.map((l) => [l.sigla, l.m]));
+  const minimo = CONFIG.minimoAtividadesRegional || 0;
+  const linhas: Linha[] = Object.keys(CONFIG.regionais || {})
+    .map((sigla) => {
+      let total = 0, concl = 0, quebras = 0;
+      for (const d of dias) {
+        const n = Historico.daRegional(h, d, segId, sigla);
+        if (n) { total += n[0] || 0; concl += n[1] || 0; quebras += n[2] || 0; }
+      }
+      const v = aoVivo.get(sigla);
+      if (v) { total += v.total; concl += v.concl; quebras += v.quebras; }
+      return { sigla, ufs: "", revertidas: 0, m: { total, concl, quebras, qb: concl ? (quebras * 100) / concl : null } };
+    })
+    .filter((l) => l.m.total >= Math.max(1, minimo));
+  return { mes, dias: (hoje ? [...dias, hoje] : dias).sort(), linhas };
+}
 
 function PillQb({ qb, comRotulo = false }: { qb: number | null; comRotulo?: boolean }) {
   const f = QS.faixa(qb);
@@ -166,12 +193,14 @@ export function Regionais({
   segmento,
   historico,
   ufsDoArquivo,
+  diaArquivo = "",
   onVoltar,
 }: {
   todasGerais: Atividade[];
   segmento: string;
   historico: HistoricoDados;
   ufsDoArquivo?: string[];
+  diaArquivo?: string;
   onVoltar: () => void;
 }) {
   const seg = QS.segmento(segmento);
@@ -206,7 +235,12 @@ export function Regionais({
     };
   }, [todasGerais, seg]);
   const { linhas, poucas, minimo, semDados, tot, revTot } = r;
-  const cfgBarras = useMemo(() => (linhas.length ? cfgRegionais(linhas) : null), [linhas]);
+  const [periodo, setPeriodo] = useState<"dia" | "mes">("dia");
+  const doMes = periodo === "mes";
+  const mes = useMemo(() => (doMes ? regionaisDoMes(historico, seg.id, linhas, diaArquivo) : null), [doMes, historico, seg.id, linhas, diaArquivo]);
+  const rotMes = mes && mes.mes ? `${MESES[Number(mes.mes.slice(5, 7)) - 1]}/${mes.mes.slice(0, 4)}` : "";
+  const barras = doMes ? mes!.linhas : linhas;
+  const cfgBarras = useMemo(() => (barras.length ? cfgRegionais(barras) : null), [barras]);
   const cfgEvol = useMemo(() => cfgRegionaisEvolucao(historico, seg.id, linhas.map((l) => l.sigla)), [historico, seg.id, linhas]);
   const soPrincipal = ufsDoArquivo && !ufsDoArquivo.some((u) => !(CONFIG.regionais[CONFIG.regiao]?.ufs || []).includes(u));
 
@@ -216,26 +250,49 @@ export function Regionais({
         <div className="painel-titulo d-flex flex-wrap justify-content-between align-items-center gap-2">
           <h2 className="mb-0" id="regionais-titulo">
             Desempenho por regional · {seg.rotulo}
+            {doMes ? ` · ${rotMes || "mês"}` : ""}
           </h2>
-          <button type="button" className="btn btn-sm btn-outline-primary" id="btn-voltar-painel" onClick={onVoltar}>
-            <i className="fas fa-arrow-left me-1" />
-            Voltar ao painel
-          </button>
+          <div className="d-flex flex-wrap gap-2 ms-auto">
+            <div className="btn-group btn-group-sm" role="group" aria-label="Período do gráfico" id="regionais-periodo">
+              {(["dia", "mes"] as const).map((p) => (
+                <button key={p} type="button" className={`btn ${periodo === p ? "btn-primary" : "btn-outline-primary"}`} data-periodo={p} aria-pressed={periodo === p} onClick={() => setPeriodo(p)}>
+                  {p === "dia" ? "Dia" : "Mês"}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="btn btn-sm btn-outline-primary" id="btn-voltar-painel" onClick={onVoltar}>
+              <i className="fas fa-arrow-left me-1" />
+              Voltar ao painel
+            </button>
+          </div>
         </div>
         <LegendaFaixas />
         <p className="small text-muted mb-1" id="regionais-nota">
-          {semDados.length ? (
+          {doMes ? (
+            mes!.dias.length ? (
+              <>
+                Soma do mês:{" "}
+                {mes!.dias.length === 1
+                  ? `1 dia com arquivo (${Historico.rotuloDia(mes!.dias[0])})`
+                  : `${fmtNum(mes!.dias.length)} dias com arquivo (${Historico.rotuloDia(mes!.dias[0])} a ${Historico.rotuloDia(mes!.dias[mes!.dias.length - 1])})`}
+                , conforme o histórico guardado a cada importação. Os cartões e a tabela abaixo continuam no dia do arquivo.
+              </>
+            ) : (
+              "Ainda não há dias guardados neste mês."
+            )
+          ) : null}
+          {!doMes && semDados.length ? (
             <>
               Sem atividades neste arquivo: <strong>{semDados.join(", ")}</strong> (vêm em outra exportação do TOA).{" "}
             </>
           ) : null}
-          {poucas.length ? (
+          {!doMes && poucas.length ? (
             <>
               Fora da comparação por terem menos de {minimo} atividades:{" "}
               <strong>{poucas.map((l) => `${l.sigla} (${l.m.total})`).join(", ")}</strong>.{" "}
             </>
           ) : null}
-          {soPrincipal ? (
+          {!doMes && soPrincipal ? (
             <strong>Este arquivo foi importado só com a regional principal: importe o arquivo do TOA de novo para ver todas.</strong>
           ) : null}
         </p>

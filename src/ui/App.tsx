@@ -590,6 +590,7 @@ export default function App() {
                   segmento={segmento}
                   historico={historico}
                   ufsDoArquivo={ufsArquivo}
+                  diaArquivo={Historico.diaIso(retrato?.dataRef, retrato?.arquivo?.modificadoEm)}
                   onVoltar={() => setVisao("painel")}
                 />
               ) : (
