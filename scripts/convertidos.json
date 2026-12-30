@@ -119,8 +119,8 @@
   },
   "ToaStorage": {
     "farol": "js/services/ToaStorage.js",
-    "sha256": "3cd35669333d1e56b4633c51a72589fb49b24ad2cef63ef9fbb9a90621416354",
-    "versao": "7.04"
+    "sha256": "8785c08cfd59a198b9018f78ae930b30c90f27b5e782c5e2aef417429a07c29e",
+    "versao": "7.19"
   },
   "Visitas": {
     "farol": "js/services/Visitas.js",

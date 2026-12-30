@@ -37,6 +37,15 @@ class ToaStorage {
     return new Set(["backlog", "dashboard", "historico", "reincidentes", "parceiros", "retrato", "qualificados", "contatosqualif", "nomestec", "antiquebra", "agendad1", "capacidade", "visitas"]);
   }
 
+  /** v7.19: base de reincidentes de uma das outras regionais ("reincidentes_RNE"...). */
+  static ehReincRegional(chave: any): boolean {
+    return /^reincidentes_[A-Za-z]{3}$/.test(String(chave || ""));
+  }
+  /** A base vai para a nuvem quando a API está disponível? */
+  static vaiParaNuvem(chave: any): boolean {
+    return this.TIPOS_NUVEM.has(chave) || this.ehReincRegional(chave);
+  }
+
   /** Decide (uma vez) se estamos na nuvem: há API /api respondendo? */
   static async iniciarNuvem() {
     if (this._prontaNuvem) return this.nuvem;
@@ -59,6 +68,7 @@ class ToaStorage {
 
   /** Função de "juntar" de cada base (reaproveita a lógica que já existe). */
   static mesclaDe(chave: any): ((atual: any, novos: any) => any) | null | undefined {
+    if (this.ehReincRegional(chave)) return this.mesclaDe("reincidentes"); // v7.19: mesma juntada
     switch (chave) {
       case "backlog":
         return (s: Dicionario, l: Dicionario) => BacklogService.mesclar(s, l);
@@ -113,6 +123,7 @@ class ToaStorage {
       capacidade: "a capacidade",
       visitas: "as visitas por contrato",
     };
+    if (this.ehReincRegional(chave)) return `a base de reincidentes da ${String(chave).slice(13).toUpperCase()}`;
     return nomes[chave] || chave;
   }
 
@@ -143,7 +154,7 @@ class ToaStorage {
   // ---------- leitura/gravação (roteia nuvem x local) ----------
 
   static async ler(chave: string) {
-    if (this.TIPOS_NUVEM.has(chave)) {
+    if (this.vaiParaNuvem(chave)) {
       await this.iniciarNuvem();
       if (this.nuvem) {
         try {
@@ -159,7 +170,7 @@ class ToaStorage {
 
   /** valor undefined = apagar/limpar. Devolve true se gravou. */
   static async gravar(chave: string, valor: any) {
-    if (this.TIPOS_NUVEM.has(chave)) {
+    if (this.vaiParaNuvem(chave)) {
       await this.iniciarNuvem();
       if (this.nuvem) {
         try {
